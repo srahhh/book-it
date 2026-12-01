@@ -88,10 +88,10 @@ label{font-weight:600;font-size:14px}
 .illo:has(img) span{display:none}
 .bleed{position:relative;margin:-4px -24px 0;aspect-ratio:390/242;color:var(--paper)}
 .bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bleed .over{position:absolute;left:24px;bottom:64px;display:flex;flex-direction:column;gap:8px}
-.bleed h1{font-weight:400;max-width:220px}
+.bleed .over{position:absolute;left:24px;top:24px;display:flex;flex-direction:column;gap:8px}
+.bleed h1{font-weight:400;max-width:220px;font-size:36px}
 .bleed img,.bleed .over{will-change:transform}
-.card.overlap{margin-top:-72px;z-index:2;will-change:transform}
+.card.overlap{margin-top:-48px;z-index:2;will-change:transform}
 .overlap .claim{opacity:0;transform:translateY(18px);transition:opacity .4s ease,transform .4s ease}
 .overlap .claim.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.overlap .claim{opacity:1;transform:none;transition:none}}
@@ -198,7 +198,8 @@ label{font-weight:600;font-size:14px}
   .app{max-width:720px}
   main{padding:36px 48px 48px}
   .bleed{margin:-4px -48px 0}
-  .bleed .over{left:48px}
+  .bleed .over{left:48px;top:36px}
+  .bleed h1{font-size:40px}
   .illo:has(img){min-height:0;max-width:560px}
   .btn{max-width:360px}
   .stack>.btn,main>.btn,.col>.btn,.btn.wide{width:100%;align-self:flex-start}
@@ -240,7 +241,8 @@ label{font-weight:600;font-size:14px}
   main.wide>.stack:first-of-type h1,main.wide .head-h1{font-size:48px}
 
   .bleed{margin:0;border-radius:12px;overflow:hidden}
-  .bleed .over{left:40px}
+  .bleed .over{left:40px;top:48px}
+  .card.overlap{margin-top:-72px}
   .card.overlap{margin-left:24px;margin-right:24px}
   .illo:has(img){max-width:none}
 }
@@ -411,7 +413,7 @@ function cards(mode){
     ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank them before '+m.day+'.' : 'A vote needs at least two.'}</p>
        <div class="strip">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
-       <div class="row"><button class="btn" data-go="shortlist">Read about them</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
+       <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
     : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn" data-go="shortlist">Add options</button>`}
   </section>
   <section class="card y stack">
@@ -507,7 +509,7 @@ dashboard: (mode) => `
 
 shortlist: () => `
   ${head(['dashboard','home'])}
-  <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Have a read, then rank them. We count the votes together on '+S.meeting.day+'.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
+  <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Explore these options, then rank the ones you\'d most want to read.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
   <div class="grid2">${S.list.map(id => { const b = BOOKS[id]; return `
     <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
@@ -531,7 +533,7 @@ rank: () => S.ranked && !S.editing ? `
   <div class="row"><button class="btn p" data-act="edit">Change my ranking</button><button class="btn" data-go="dashboard">Done</button></div>
   <p class="sub">Hosting? <button class="back" data-go="reveal">Open the count</button></p>` : `
   ${head(['shortlist','shortlist'])}
-  <div class="stack"><p class="mono">Favorite on top</p><h1>Rank them</h1><p>Drag to reorder, or use the arrows.</p></div>
+  <div class="stack"><p class="mono">Favorite on top</p><h1>Rank them</h1><p>With 1 being the option you most want to read: drag to reorder, or use the arrows.</p></div>
   <ol class="rank" id="rank">${S.order.map(id => { const b = BOOKS[id]; return `
     <li data-id="${id}">${cover(b,44)}<div class="t"><h3>${esc(b.t)}</h3><p class="sub">${b.g}</p></div>
     <div class="mv"><button data-mv="-1" aria-label="Move ${esc(b.t)} up">↑</button><button data-mv="1" aria-label="Move ${esc(b.t)} down">↓</button></div></li>`}).join('')}</ol>
@@ -902,11 +904,13 @@ function rollIn(){
 }
 function parallax(){
   const card = $('#bring-list'), art = document.querySelector('.bleed img'), over = document.querySelector('.bleed .over');
-  if (!card || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!card || !over || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // the list may ride up over the art, but always stops 16px below the title
+  const now = +(card.style.transform.match(/-?[\d.]+/) || [0])[0];
+  const room = Math.max(0, card.getBoundingClientRect().top - now - over.getBoundingClientRect().bottom - 16);
   const y = Math.min(Math.max(scrollY, 0), 160);
-  card.style.transform = `translateY(${-y * .35}px)`;
+  card.style.transform = `translateY(${-Math.min(y * .35, room)}px)`;
   if (art) art.style.transform = `translateY(${y * .25}px)`;
-  if (over) over.style.transform = `translateY(${y * .1}px)`;
 }
 addEventListener('scroll', () => { if (route === 'bring') requestAnimationFrame(parallax); }, {passive:true});
 matchMedia('(min-width:960px)').addEventListener('change', () => render());
