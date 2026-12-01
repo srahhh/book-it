@@ -191,6 +191,7 @@ label{font-weight:600;font-size:14px}
 
 /* layout wrappers: invisible on phones, columns on desktop */
 .cols,.col,.grid2,.masonry{display:contents}
+.desk-only{display:none}
 .late{order:1}
 .side-only{display:none}
 
@@ -213,6 +214,8 @@ label{font-weight:600;font-size:14px}
   .app{max-width:none;margin:0;display:block;min-height:calc(100vh - 44px)}
   .app.side{display:grid;grid-template-columns:256px minmax(0,1fr);background:linear-gradient(90deg,var(--paper-2) 254px,var(--ink) 254px 256px,var(--paper) 256px)}
   .tabs[hidden]{display:none}
+  .vote .strip{gap:16px}
+  .vote .strip .cover{--w:110px !important}
   main{--w:680px;padding:40px max(48px,calc((100% - var(--w))/2)) 64px;gap:36px}
   main.wide{--w:1120px}
   main.slim{--w:560px}
@@ -233,13 +236,16 @@ label{font-weight:600;font-size:14px}
   .app.side .top:has(.av.me):not(:has(.back)){display:none}
 
   .late{order:0}
-  .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:48px;align-items:start}
-  .vote{padding:32px 32px 34px;gap:22px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"lead side" "vote vote";gap:40px 48px;align-items:stretch}
+  .cols>.lead{grid-area:lead;display:flex;flex-direction:column;gap:36px}
+  .cols>.lead>.hero,.cols>.lead>section:last-child{flex:1}
+  .cols>.side{grid-area:side;display:flex;flex-direction:column;justify-content:space-between;gap:36px}
+  .cols>.vote{grid-area:vote}
+  .desk-only{display:inline-block}
+  .mob-only{display:none !important}
+  /* the vote: words on the left, big covers filling the right */
   .vote h2{font-size:34px}
-  .vote .strip{gap:16px}
-  .vote .strip .cover{--w:118px !important}
-  .vote .btn{min-width:200px}
-  main.wide .shelf{grid-template-columns:repeat(8,minmax(0,1fr))}
+  main.wide .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .col{display:flex;flex-direction:column;gap:36px;min-width:0}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
   .masonry{display:block;columns:2;column-gap:32px}
@@ -252,6 +258,14 @@ label{font-weight:600;font-size:14px}
   .card.overlap{margin-top:-72px}
   .card.overlap{margin-left:24px;margin-right:24px}
   .illo:has(img){max-width:none}
+}
+@media (min-width:1200px){
+  main.wide .shelf{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .vote:has(.strip){display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.2fr);column-gap:48px;row-gap:18px;align-content:start;padding:32px 36px 36px}
+  .vote:has(.strip)>*{grid-column:1}
+  .vote:has(.strip)>.strip{grid-column:2;grid-row:1/span 4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));gap:20px;overflow:visible;padding:0;align-self:center}
+  .vote:has(.strip) .strip .cover{width:100%;--w:140px !important}
+  .vote:has(.strip)>.row:last-child{align-self:end;flex-direction:column;align-items:stretch}
 }
 </style>
 </head>
@@ -393,10 +407,10 @@ function hero(mode){
       ${[['in','I\'m in'],['maybe','Maybe'],['out','Can\'t make it']].map(([k,l]) => `<button class="chip" data-act="rsvp" data-v="${k}" aria-pressed="${S.rsvp===k}">${l}</button>`).join('')}
     </div>
     <p class="sub">${S.rsvp==='in'?(m.pill==='Just booked'?'You\'re the first one in.':'You and 4 others are in.'):S.rsvp==='out'?'Noted. We\'ll save you the gossip.':m.pill==='Just booked'?'No replies yet.':'4 are in so far.'}</p>
-    <div class="row" style="gap:20px"><button class="back" data-act="cal">Add to calendar</button><button class="back" data-act="tell">Tell the group</button></div>
+    <div class="row" style="gap:20px"><button class="back" data-act="cal">Add to calendar</button><button class="back" data-act="tell">Tell the group</button>${m.reading ? `<button class="back desk-only" data-act="open" data-v="${esc(m.reading.t)}">Add notes</button>` : ''}</div>
     ${S.flash ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}`}
   </section>
-  ${m.reading ? `<button class="back ic" data-act="open" data-v="${esc(m.reading.t)}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z" fill="#FFD92E" stroke="#1E2A78" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5l3 3" stroke="#1E2A78" stroke-width="1.6"/></svg>Add notes</button>` : ''}`;
+  ${m.reading ? `<button class="back ic mob-only" data-act="open" data-v="${esc(m.reading.t)}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z" fill="#FFD92E" stroke="#1E2A78" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5l3 3" stroke="#1E2A78" stroke-width="1.6"/></svg>Add notes</button>` : ''}`;
 }
 
 // the shortlist and bring list belong to the next meeting; with no meeting booked there are none
@@ -412,7 +426,7 @@ const turn = k => S.meeting ? new Date(S.meeting.date.getFullYear(), S.meeting.d
 const upFor = () => new Date(S.meeting.date.getFullYear(), S.meeting.date.getMonth()+1, 1).toLocaleDateString('en-US',{month:'long'});
 function cards(mode, which){
   const m = S.meeting;
-  if (mode === 'unset' || !m) return which === 'bring' ? '' : `<section class="card flat stack"><h2>Book options</h2><p class="sub">Book options and the bring list open up once the next meeting is booked.</p></section>`;
+  if (mode === 'unset' || !m) return which === 'bring' ? '' : `<section class="card flat stack vote"><h2>Book options</h2><p class="sub">Book options and the bring list open up once the next meeting is booked.</p></section>`;
   const n = S.list.length, cl = S.bring.filter(b => b.v);
   if (which === 'bring') return `
   <section class="card y stack">
@@ -425,7 +439,7 @@ function cards(mode, which){
     <div class="row between"><h2>${S.official ? upFor()+"'s book" : 'Up for '+upFor()}</h2><span class="mono">${S.official ? 'Decided' : n+(n===1?' option':' options')}</span></div>
     ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank them before '+m.day+'.' : 'A vote needs at least two.'}</p>
-       <div class="strip">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
+       <div class="strip" style="--n:${Math.min(n,5)}">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
     : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn" data-go="shortlist">Add options</button>`}
   </section>`;
@@ -485,12 +499,12 @@ invite: () => `
 
 dashboard: (mode) => `
   ${head()}
-  <div class="cols"><div class="col">
+  <div class="cols"><div class="col lead">
   ${setup()}
   ${hero(mode)}
-
+  </div>
   ${cards(mode)}
-  </div><div class="col side">
+  <div class="col side">
 
   <section class="stack late">
     <h2>Hosting order</h2>
