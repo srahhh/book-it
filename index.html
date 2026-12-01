@@ -191,6 +191,7 @@ label{font-weight:600;font-size:14px}
 
 /* layout wrappers: invisible on phones, columns on desktop */
 .cols,.col,.grid2,.masonry{display:contents}
+.late{order:1}
 .side-only{display:none}
 
 /* tablet: a roomier single column */
@@ -231,9 +232,15 @@ label{font-weight:600;font-size:14px}
   .top .av.me{margin-left:auto}
   .app.side .top:has(.av.me):not(:has(.back)){display:none}
 
-  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}
+  .late{order:0}
+  .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:48px;align-items:start}
+  .vote{padding:32px 32px 34px;gap:22px}
+  .vote h2{font-size:34px}
+  .vote .strip{gap:16px}
+  .vote .strip .cover{--w:118px !important}
+  .vote .btn{min-width:200px}
+  main.wide .shelf{grid-template-columns:repeat(8,minmax(0,1fr))}
   .col{display:flex;flex-direction:column;gap:36px;min-width:0}
-  .col .shelf{grid-template-columns:repeat(4,1fr)}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
   .masonry{display:block;columns:2;column-gap:32px}
   .masonry>*{break-inside:avoid;margin-bottom:32px}
@@ -403,23 +410,24 @@ const host = () => ROTA[S.hostIdx][0];
 const order = () => ROTA.slice(S.hostIdx).concat(ROTA.slice(0, S.hostIdx));
 const turn = k => S.meeting ? new Date(S.meeting.date.getFullYear(), S.meeting.date.getMonth()+k, 1).toLocaleDateString('en-US',{month:'short'}) : '';
 const upFor = () => new Date(S.meeting.date.getFullYear(), S.meeting.date.getMonth()+1, 1).toLocaleDateString('en-US',{month:'long'});
-function cards(mode){
+function cards(mode, which){
   const m = S.meeting;
-  if (mode === 'unset' || !m) return `<section class="card flat stack"><h2>Book options</h2><p class="sub">Book options and the bring list open up once the next meeting is booked.</p></section>`;
+  if (mode === 'unset' || !m) return which === 'bring' ? '' : `<section class="card flat stack"><h2>Book options</h2><p class="sub">Book options and the bring list open up once the next meeting is booked.</p></section>`;
   const n = S.list.length, cl = S.bring.filter(b => b.v);
+  if (which === 'bring') return `
+  <section class="card y stack">
+    <div class="row between"><h2>Who's bringing what</h2><span class="mono">${cl.length} of ${S.bring.length}</span></div>
+    <p class="sub">${cl.length ? cl.slice(0,3).map(b=>esc(b.w)).join(', ')+(cl.length>3?' and others have':cl.length>1||cl[0].w==='You'?' have':' has')+' claimed something.' : 'Nobody has claimed anything yet.'}</p>
+    <button class="btn p" data-go="bring">See the list</button>
+  </section>`;
   return `
-  <section class="card stack">
+  <section class="card stack vote">
     <div class="row between"><h2>${S.official ? upFor()+"'s book" : 'Up for '+upFor()}</h2><span class="mono">${S.official ? 'Decided' : n+(n===1?' option':' options')}</span></div>
     ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank them before '+m.day+'.' : 'A vote needs at least two.'}</p>
        <div class="strip">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
     : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn" data-go="shortlist">Add options</button>`}
-  </section>
-  <section class="card y stack">
-    <div class="row between"><h2>Who's bringing what</h2><span class="mono">${cl.length} of ${S.bring.length}</span></div>
-    <p class="sub">${cl.length ? cl.slice(0,3).map(b=>esc(b.w)).join(', ')+(cl.length>3?' and others have':cl.length>1||cl[0].w==='You'?' have':' has')+' claimed something.' : 'Nobody has claimed anything yet.'}</p>
-    <button class="btn p" data-go="bring">See the list</button>
   </section>`;
 }
 // past reads on home: sortable, nine to a page, removable in edit mode
@@ -482,9 +490,9 @@ dashboard: (mode) => `
   ${hero(mode)}
 
   ${cards(mode)}
-  </div><div class="col">
+  </div><div class="col side">
 
-  <section class="stack">
+  <section class="stack late">
     <h2>Hosting order</h2>
     ${ROTA.length < 2 ? '<p class="sub">Just you so far. The order fills in as people join, and everyone takes a turn.</p>' : ''}
     <div class="rota">
@@ -492,8 +500,10 @@ dashboard: (mode) => `
     </div>
     <button class="back" style="align-self:flex-start" data-go="club">Manage Club</button>
   </section>
+  ${cards(mode, 'bring')}
+  </div></div>
 
-  <section class="stack">
+  <section class="stack late">
     <div class="row between"><h2>What we've read</h2><span class="mono">${PAST.length} ${PAST.length===1?'book':'books'}</span></div>
     ${PAST.length ? shelf() : '<p class="sub">Nothing yet. Each book lands here after its meeting. Been meeting a while? Add the books you\'ve already read.</p>'}
     ${S.adding ? `<div class="card flat stack">
@@ -504,8 +514,7 @@ dashboard: (mode) => `
     : `<button class="back" style="align-self:flex-start" data-act="adding">Add a book we read</button>`}
     ${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}
     ${HISTORY.length ? `<button class="back" style="align-self:flex-start" data-go="history">See every book we've ranked</button>` : ''}
-  </section>
-  </div></div>`,
+  </section>`,
 
 shortlist: () => `
   ${head(['dashboard','home'])}
