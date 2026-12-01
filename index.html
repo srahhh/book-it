@@ -36,7 +36,7 @@ button{cursor:pointer}
 .proto a{color:var(--paper);text-decoration:none;padding:4px 10px;border:1px solid rgba(252,251,248,.4);border-radius:999px}
 .proto a[aria-current="page"]{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
 
-.app{position:relative;max-width:420px;margin:0 auto;min-height:calc(100% - 44px);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.app{position:relative;max-width:420px;margin:0 auto;min-height:calc(100% - 44px);background:var(--paper);display:flex;flex-direction:column;overflow:clip}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.18;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .16 0 0 0 0 .47 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 main{flex:1;padding:28px 24px 40px;display:flex;flex-direction:column;gap:32px}
@@ -188,6 +188,61 @@ label{font-weight:600;font-size:14px}
 .tabs{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:2px solid var(--ink)}
 .tabs a{padding:12px 4px;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:13px}
 .tabs a[aria-current="page"]{background:var(--yellow)}
+
+/* layout wrappers: invisible on phones, columns on desktop */
+.cols,.col,.grid2,.masonry{display:contents}
+.side-only{display:none}
+
+/* tablet: a roomier single column */
+@media (min-width:600px){
+  .app{max-width:720px}
+  main{padding:36px 48px 48px}
+  .bleed{margin:-4px -48px 0}
+  .bleed .over{left:48px}
+  .illo:has(img){min-height:0;max-width:560px}
+  .illo:has(img) img{position:static;display:block;height:auto}
+}
+
+/* desktop web app: sidebar nav, content centered beside it */
+@media (min-width:960px){
+  body{background:var(--paper)}
+  .app{max-width:none;margin:0;display:block;min-height:calc(100vh - 44px)}
+  .app.side{display:grid;grid-template-columns:256px minmax(0,1fr);background:linear-gradient(90deg,var(--paper-2) 254px,var(--ink) 254px 256px,var(--paper) 256px)}
+  .tabs[hidden]{display:none}
+  main.wide .btn.wide{width:auto;align-self:flex-start;padding-inline:56px}
+  main{--w:680px;padding:40px max(48px,calc((100% - var(--w))/2)) 64px;gap:36px}
+  main.wide{--w:1120px}
+  main.slim{--w:560px}
+  .app.side main{grid-column:2;grid-row:1}
+
+  .tabs{grid-column:1;grid-row:1;position:sticky;top:44px;bottom:auto;align-self:start;height:calc(100vh - 44px);display:flex;flex-direction:column;gap:4px;padding:24px 16px;border-top:0;background:none}
+  .tabs a{text-align:left;padding:12px 16px;border-radius:999px;font-size:17px;border:2px solid transparent}
+  .tabs a:hover{border-color:var(--ink)}
+  .tabs a[aria-current="page"]{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .side-only{display:block}
+  .tabs .side-logo{padding:0;margin:0 0 4px -12px;border:0}
+  .tabs .side-logo:hover{border-color:transparent}
+  .tabs .side-logo img{width:110px;height:auto;display:block}
+  .tabs .side-club{padding:0 16px 18px;margin-bottom:10px;border-bottom:2px dotted var(--ink);font-size:14px}
+  .tabs .side-gap{margin-top:auto}
+  .app.side .top .wordmark{display:none}
+  .top .av.me{margin-left:auto}
+  .app.side .top:has(.av.me):not(:has(.back)){display:none}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:36px;min-width:0}
+  .col .shelf{grid-template-columns:repeat(4,1fr)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+  .masonry{display:block;columns:2;column-gap:32px}
+  .masonry>*{break-inside:avoid;margin-bottom:32px}
+  .masonry>*:last-child{margin-bottom:0}
+  main.wide>.stack:first-of-type h1,main.wide .head-h1{font-size:48px}
+
+  .bleed{margin:0;border-radius:12px;overflow:hidden}
+  .bleed .over{left:40px}
+  .card.overlap{margin-left:24px;margin-right:24px}
+  .illo:has(img){max-width:none}
+}
 </style>
 </head>
 <body>
@@ -199,7 +254,9 @@ label{font-weight:600;font-size:14px}
   <div class="grain" aria-hidden="true"></div>
   <main id="screen"></main>
   <nav class="tabs" id="tabs" aria-label="Club">
+    <a class="side-only side-logo" href="#dashboard" aria-label="Book It home"><img src="assets/logo-book.png" alt="Book It"></a><p class="side-only side-club mono" id="side-club"></p>
     <a href="#dashboard" data-tab="dashboard reminder unset">Home</a><a href="#shortlist" data-tab="shortlist rank reveal history">Vote</a><a href="#bring" data-tab="bring">Bring</a><a href="#notes" data-tab="notes">Notes</a>
+    <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile">Your profile</a>
   </nav>
 </div>
 
@@ -366,13 +423,13 @@ function cards(mode){
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
   const list = S.sort === 'az' ? [...PAST].sort((a,b) => key(a).localeCompare(key(b))) : PAST;
-  const pages = Math.max(1, Math.ceil(list.length / 9)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
+  const per = matchMedia('(min-width:960px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between">
       <div class="row" role="group" aria-label="Sort">${[['recent','Most recent'],['az','A to Z']].map(([k,l]) => `<button class="chip" data-act="sort" data-v="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('')}</div>
       <button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button>
     </div>
-    <div class="shelf">${list.slice(S.shelfPage*9, S.shelfPage*9+9).map(b => S.editShelf
+    <div class="shelf">${list.slice(S.shelfPage*per, S.shelfPage*per+per).map(b => S.editShelf
       ? `<div class="tile">${cover(b,108)}<span>${esc(b.t)}</span>${S.confirm === 'past:'+b.t
           ? `<span class="sub">Its notes go too.</span><button class="back" data-act="rmpast" data-v="${esc(b.t)}">Yes, remove</button><button class="back" data-act="cancel">Keep</button>`
           : `<button class="back" data-act="ask" data-v="past:${esc(b.t)}" aria-label="Remove ${esc(b.t)}">Remove</button>`}</div>`
@@ -408,7 +465,7 @@ invite: () => `
     <label for="join-name">What should we call you?</label>
     <input type="text" id="join-name" placeholder="First name is plenty" value="${esc(S.name)}">
     <button class="btn wide" data-act="join">Join the club</button>
-    <p class="sub">No account, email or password. This phone will remember you.</p>
+    <p class="sub">No account, email or password. This device will remember you.</p>
   </div>
   <div class="stack">
     <button class="back" style="align-self:flex-start" data-act="member">I'm already a member</button>
@@ -417,10 +474,12 @@ invite: () => `
 
 dashboard: (mode) => `
   ${head()}
+  <div class="cols"><div class="col">
   ${setup()}
   ${hero(mode)}
 
   ${cards(mode)}
+  </div><div class="col">
 
   <section class="stack">
     <h2>Hosting order</h2>
@@ -442,19 +501,20 @@ dashboard: (mode) => `
     : `<button class="back" style="align-self:flex-start" data-act="adding">Add a book we read</button>`}
     ${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}
     ${HISTORY.length ? `<button class="back" style="align-self:flex-start" data-go="history">See every book we've ranked</button>` : ''}
-  </section>`,
+  </section>
+  </div></div>`,
 
 shortlist: () => `
   ${head(['dashboard','home'])}
   <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Have a read, then rank them. We count the votes together on '+S.meeting.day+'.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
-  ${S.list.map(id => { const b = BOOKS[id]; return `
+  <div class="grid2">${S.list.map(id => { const b = BOOKS[id]; return `
     <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
       <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre">${b.g}</span></span></div></div>
       <p>${esc(b.b)}</p>
       ${b.n?`<p class="note"><b>${host()} says:</b> ${esc(b.n)}</p>`:''}
       ${S.list.length?`<button class="back" style="align-self:flex-start" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}
-    </article>`}).join('')}
+    </article>`}).join('')}</div>
   ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack">
     <div class="row between"><label for="add-book">Host only: add another option</label><span class="mono">${S.list.length} of ${MAX}</span></div>
     <input type="text" id="add-book" placeholder="Paste a link or type a title">
@@ -553,11 +613,11 @@ V.history = () => {
     <div class="row" role="group" aria-label="Show">${[[false,'All options'],[true,'Winners only']].map(([k,l]) => `<button class="chip" data-act="hpicks" data-v="${k}" aria-pressed="${S.histPicks===k}">${l}</button>`).join('')}</div>
     <div class="row" role="group" aria-label="Suggested by"><button class="chip" data-act="hwho" data-v="" aria-pressed="${!S.histWho}">Everyone</button>${who.map(w => `<button class="chip" data-act="hwho" data-v="${w}" aria-pressed="${S.histWho===w}">${w}</button>`).join('')}</div>
   </div>
-  ${shown.length ? shown.map((h,i) => `<section class="card ${i%3===1?'y':i%3===2?'b':''} stack hist">
+  ${shown.length ? '<div class="masonry">' + shown.map((h,i) => `<section class="card ${i%3===1?'y':i%3===2?'b':''} stack hist">
     <div class="row between"><h2>${h.m}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
     ${h.note ? `<p class="sub">${h.note}</p>` : ''}
     <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}</a><span class="sub">${esc(b.a)} · from ${esc(b.s)}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
-  </section>`).join('') : '<p class="sub">Nothing matches. Try everyone or all options.</p>'}`;
+  </section>`).join('') + '</div>' : '<p class="sub">Nothing matches. Try everyone or all options.</p>'}`;
 };
 
 V.club = () => `
@@ -644,7 +704,7 @@ V.start = () => `
     <div class="stack" style="gap:8px"><label for="st-desc">What's it like? (optional)</label><textarea id="st-desc" rows="3" maxlength="200" placeholder="Some friends, one book a month, and a table full of wine, noms, cheer, and chatting!"></textarea>
       <p class="sub">New people see this when you invite them. You can change it later.</p></div>
     <button class="btn wide" data-act="create">Start the club</button>
-    <p class="sub">No account, email or password. This phone will remember you.</p>
+    <p class="sub">No account, email or password. This device will remember you.</p>
   </div>
   ${S.pasting ? `<div class="card flat stack">
     <label for="inv-link">Paste your invite link</label>
@@ -682,9 +742,13 @@ function render(){
   $('#screen').innerHTML = !S.meeting && ['shortlist','rank','reveal','bring'].includes(r) ? gate('Book the next meeting first','Book options and the bring list belong to a meeting.','dashboard','Go to home')
     : S.list.length < 2 && ['rank','reveal'].includes(r) ? noVote()
     : V[r]();
-  $('#tabs').hidden = r === 'invite' || r === 'left' || r === 'start';
+  const bare = r === 'invite' || r === 'left' || r === 'start';
+  $('#tabs').hidden = bare;
+  document.querySelector('.app').classList.toggle('side', !bare);
+  $('#screen').className = bare ? 'slim' : ['dashboard','reminder','unset','shortlist','history'].includes(r) && $('#screen').querySelector('.cols, .grid2, .masonry') ? 'wide' : '';
+  $('#side-club').textContent = S.club;
   document.querySelectorAll('.proto a').forEach(a => a.getAttribute('href') === '#'+r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab.split(' ').includes(r) ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('.tabs a').forEach(a => (a.dataset.tab||'').split(' ').includes(r) ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   if (r === 'rank') drag();
   if (r === 'bring') rollIn();
 }
@@ -832,6 +896,7 @@ function parallax(){
   if (over) over.style.transform = `translateY(${y * .1}px)`;
 }
 addEventListener('scroll', () => { if (route === 'bring') requestAnimationFrame(parallax); }, {passive:true});
+matchMedia('(min-width:960px)').addEventListener('change', () => render());
 render();
 
 // real covers: look each book up on Open Library by title and author; placeholders stay if this fails
