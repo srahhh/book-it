@@ -200,6 +200,8 @@ label{font-weight:600;font-size:14px}
   .bleed{margin:-4px -48px 0}
   .bleed .over{left:48px}
   .illo:has(img){min-height:0;max-width:560px}
+  .btn{max-width:360px}
+  .stack>.btn,main>.btn,.col>.btn,.btn.wide{width:100%;align-self:flex-start}
   .illo:has(img) img{position:static;display:block;height:auto}
 }
 
@@ -209,7 +211,6 @@ label{font-weight:600;font-size:14px}
   .app{max-width:none;margin:0;display:block;min-height:calc(100vh - 44px)}
   .app.side{display:grid;grid-template-columns:256px minmax(0,1fr);background:linear-gradient(90deg,var(--paper-2) 254px,var(--ink) 254px 256px,var(--paper) 256px)}
   .tabs[hidden]{display:none}
-  main.wide .btn.wide{width:auto;align-self:flex-start;padding-inline:56px}
   main{--w:680px;padding:40px max(48px,calc((100% - var(--w))/2)) 64px;gap:36px}
   main.wide{--w:1120px}
   main.slim{--w:560px}
@@ -278,14 +279,14 @@ const BOOKS = {
 // every month's options, from the club's tracking sheet. Host is shown only where the sheet names one.
 // p: the book that won; s: who suggested it; open: vote not counted yet
 const HISTORY = [
-  {m:'December', host:'Jenna', open:true, books:[{t:'Mad Mabel',a:'Sally Hepworth',s:'Hope'}]},
-  {m:'November', host:'Hope', books:[{t:'The Correspondent',a:'Virginia Evans',s:'Hayley',p:1},{t:'Kin',a:'Tayari Jones',s:'Hayley'},{t:'Look What You Made Me Do',a:'John Lanchester',s:'Hayley'},{t:'The Moonflowers',a:'Abigail Rose-Marie',s:'Hayley'},{t:'The Mad Wife',a:'Meagan Church',s:'Hayley'}]},
-  {m:'October', host:'Hayley', books:[{t:'The Parisian Heist',a:'Jo Piazza',s:'Ariel',p:1},{t:'The Great Alone',a:'Kristin Hannah',s:'Hayley'}]},
-  {m:'September', host:'Ariel', books:[{t:'Everything Was Beautiful and Nothing Hurt',a:'Ben Reeves',s:'Sarah',p:1},{t:'Castle of Water',a:'Dane Huckelbridge',s:'Ariel'},{t:'Early Morning Riser',a:'Katherine Heiny',s:'Ariel'},{t:'Ms. Mebel Goes Back to the Chopping Block',a:'Jesse Q. Sutanto',s:'Ariel'}]},
-  {m:'August', books:[{t:'The Lion Women of Tehran',a:'Marjan Kamali',s:'Jenna',p:1},{t:'Broken Country',a:'Clare Leslie Hall',s:'Ardelle'},{t:'American Dirt',a:'Jeanine Cummins',s:'Ardelle'},{t:'Daughters of the Sun and Moon',a:'Lisa See',s:'Ardelle'},{t:'Dolly All the Time',a:'Annabel Monaghan',s:'Ardelle'},{t:'The Calamity Club',a:'Kathryn Stockett',s:'Ardelle'},{t:'The Measure',a:'Nikki Erlick',s:'Ardelle'},{t:'The Parisian Heist',a:'Jo Piazza',s:'Ardelle'},{t:'What We Tried to Bury Grows Here',a:'Julian Zabalbeascoa',s:'Sarah'},{t:'Luminous Bodies',a:'Devon Jerrold',s:'Sarah'},{t:'What Came West',a:'Josh Weil',s:'Sarah'},{t:'Geek Love',a:'Katherine Dunn',s:'Sarah'}]},
-  {m:'July', books:[{t:'Wild Dark Shore',a:'Charlotte McConaghy',s:'Jenna',p:1},{t:'The Frozen River',a:'Ariel Lawhon',s:'Jenna'}]},
-  {m:'June', books:[{t:'Yesteryear',a:'Caro Claire Burke',s:'Staci',p:1},{t:'In Her Defense',a:'Philippa Malicka',s:'Staci'},{t:'The Nightingale',a:'Kristin Hannah',s:'Staci'},{t:'Broken Country',a:'Clare Leslie Hall',s:'Jenna'},{t:'First Lie Wins',a:'Ashley Elston',s:'Jenna'},{t:'A Thousand Splendid Suns',a:'Khaled Hosseini',s:'Jenna'},{t:'How Much of These Hills Is Gold',a:'C Pam Zhang',s:'Jenna'},{t:'The Women',a:'Kristin Hannah',s:'Jenna'}]},
-  {m:'May', books:[{t:'James',a:'Percival Everett',s:'Ariel',p:1},{t:'Headshot',a:'Rita Bullwinkel',s:'Ariel'},{t:'Poor Deer',a:'Claire Oshetsky',s:'Ariel'},{t:'Under a Neon Sun',a:'Kate Gale',s:'Ariel'}]},
+  {m:'December', y:2026, host:'Jenna', open:true, books:[{t:'Mad Mabel',a:'Sally Hepworth',s:'Hope'}]},
+  {m:'November', y:2026, host:'Hope', books:[{t:'The Correspondent',a:'Virginia Evans',s:'Hayley',p:1},{t:'Kin',a:'Tayari Jones',s:'Hayley'},{t:'Look What You Made Me Do',a:'John Lanchester',s:'Hayley'},{t:'The Moonflowers',a:'Abigail Rose-Marie',s:'Hayley'},{t:'The Mad Wife',a:'Meagan Church',s:'Hayley'}]},
+  {m:'October', y:2026, host:'Hayley', books:[{t:'The Parisian Heist',a:'Jo Piazza',s:'Ariel',p:1},{t:'The Great Alone',a:'Kristin Hannah',s:'Hayley'}]},
+  {m:'September', y:2026, host:'Ariel', books:[{t:'Everything Was Beautiful and Nothing Hurt',a:'Ben Reeves',s:'Sarah',p:1},{t:'Castle of Water',a:'Dane Huckelbridge',s:'Ariel'},{t:'Early Morning Riser',a:'Katherine Heiny',s:'Ariel'},{t:'Ms. Mebel Goes Back to the Chopping Block',a:'Jesse Q. Sutanto',s:'Ariel'}]},
+  {m:'August', y:2026, books:[{t:'The Lion Women of Tehran',a:'Marjan Kamali',s:'Jenna',p:1},{t:'Broken Country',a:'Clare Leslie Hall',s:'Ardelle'},{t:'American Dirt',a:'Jeanine Cummins',s:'Ardelle'},{t:'Daughters of the Sun and Moon',a:'Lisa See',s:'Ardelle'},{t:'Dolly All the Time',a:'Annabel Monaghan',s:'Ardelle'},{t:'The Calamity Club',a:'Kathryn Stockett',s:'Ardelle'},{t:'The Measure',a:'Nikki Erlick',s:'Ardelle'},{t:'The Parisian Heist',a:'Jo Piazza',s:'Ardelle'},{t:'What We Tried to Bury Grows Here',a:'Julian Zabalbeascoa',s:'Sarah'},{t:'Luminous Bodies',a:'Devon Jerrold',s:'Sarah'},{t:'What Came West',a:'Josh Weil',s:'Sarah'},{t:'Geek Love',a:'Katherine Dunn',s:'Sarah'}]},
+  {m:'July', y:2026, books:[{t:'Wild Dark Shore',a:'Charlotte McConaghy',s:'Jenna',p:1},{t:'The Frozen River',a:'Ariel Lawhon',s:'Jenna'}]},
+  {m:'June', y:2026, books:[{t:'Yesteryear',a:'Caro Claire Burke',s:'Staci',p:1},{t:'In Her Defense',a:'Philippa Malicka',s:'Staci'},{t:'The Nightingale',a:'Kristin Hannah',s:'Staci'},{t:'Broken Country',a:'Clare Leslie Hall',s:'Jenna'},{t:'First Lie Wins',a:'Ashley Elston',s:'Jenna'},{t:'A Thousand Splendid Suns',a:'Khaled Hosseini',s:'Jenna'},{t:'How Much of These Hills Is Gold',a:'C Pam Zhang',s:'Jenna'},{t:'The Women',a:'Kristin Hannah',s:'Jenna'}]},
+  {m:'May', y:2026, books:[{t:'James',a:'Percival Everett',s:'Ariel',p:1},{t:'Headshot',a:'Rita Bullwinkel',s:'Ariel'},{t:'Poor Deer',a:'Claire Oshetsky',s:'Ariel'},{t:'Under a Neon Sun',a:'Kate Gale',s:'Ariel'}]},
   {m:'Earlier', note:'The sheet has no months for these.', books:[{t:'Tomorrow, and Tomorrow, and Tomorrow',a:'Gabrielle Zevin',s:'Hayley',p:1},{t:'The God of the Woods',a:'Liz Moore',s:'Hope',p:1},{t:'The Road to Tender Hearts',a:'Annie Hartnett',s:'Sarah',p:1},{t:'All the Glimmering Stars',a:'Mark Sullivan',s:'Ardelle',p:1},{t:'Isola',a:'Allegra Goodman',s:'Jenna',p:1},{t:'The Housemaid',a:'Freida McFadden',s:'Staci',p:1},{t:'All the Colors of the Dark',a:'Chris Whitaker',s:'Ariel',p:1},{t:'Culpability',a:'Bruce Holsinger',s:'Hayley',p:1},{t:'The Wedding People',a:'Alison Espach',s:'Hope',p:1},{t:'The Waters',a:'Bonnie Jo Campbell',s:'Ariel'},{t:'Heartwood',a:'Amity Gaige',s:'Ariel'},{t:'Life in Sing Sing',a:'Jonathan Conyers',s:'Hayley'},{t:'Once in a Millennial',a:'Kate Kennedy',s:'Hayley'},{t:'A Spark of Light',a:'Jodi Picoult',s:'Hayley'},{t:'A Little Life',a:'Hanya Yanagihara',s:'Hayley'}]}
 ];
 const gr = b => 'https://www.goodreads.com/search?q=' + encodeURIComponent(b.t + ' ' + b.a);
@@ -411,12 +412,12 @@ function cards(mode){
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank them before '+m.day+'.' : 'A vote needs at least two.'}</p>
        <div class="strip">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Read about them</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
-    : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn p" data-go="shortlist">Add options</button>`}
+    : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn" data-go="shortlist">Add options</button>`}
   </section>
   <section class="card y stack">
     <div class="row between"><h2>Who's bringing what</h2><span class="mono">${cl.length} of ${S.bring.length}</span></div>
-    <p class="sub">${cl.length ? cl.slice(0,3).map(b=>esc(b.w)).join(', ')+(cl.length>3?' and others have':cl.length>1?' have':' has')+' claimed something.' : 'Nobody has claimed anything yet.'}</p>
-    <button class="btn y" data-go="bring">See the list</button>
+    <p class="sub">${cl.length ? cl.slice(0,3).map(b=>esc(b.w)).join(', ')+(cl.length>3?' and others have':cl.length>1||cl[0].w==='You'?' have':' has')+' claimed something.' : 'Nobody has claimed anything yet.'}</p>
+    <button class="btn p" data-go="bring">See the list</button>
   </section>`;
 }
 // past reads on home: sortable, nine to a page, removable in edit mode
@@ -602,22 +603,33 @@ notes: () => {
 // every month's options, newest first: who suggested what, and which one won
 V.history = () => {
   if (!HISTORY.length) return gate('No votes yet', 'After your first count, every option and its winner shows up here, month by month.', 'shortlist', 'Go to the vote');
+  const yr = h => h.y || 'Earlier', years = [...new Set(HISTORY.map(yr))];   // newest first; undated months last
+  if (!years.includes(S.histYear)) S.histYear = years[0];
+  const yi = years.indexOf(S.histYear), page = HISTORY.filter(h => yr(h) === S.histYear);
   const who = [...new Set(HISTORY.flatMap(h => h.books.map(b => b.s)))].sort();
-  const all = HISTORY.flatMap(h => h.books), picks = all.filter(b => b.p);
-  const shown = HISTORY.map(h => ({...h, books: h.books.filter(b => (!S.histPicks || b.p) && (!S.histWho || b.s === S.histWho))})).filter(h => h.books.length);
+  const all = page.flatMap(h => h.books), picks = all.filter(b => b.p), people = new Set(all.map(b => b.s));
+  const shown = page.map(h => ({...h, books: h.books.filter(b => (!S.histPicks || b.p) && (!S.histWho || b.s === S.histWho))})).filter(h => h.books.length);
+  const label = y => y === 'Earlier' ? 'Earlier' : String(y);
+  const pager = years.length < 2 ? '' : `<nav class="row between" aria-label="Years">
+    <button class="back" data-act="hyear" data-v="${years[yi+1] ?? ''}" ${yi>=years.length-1?'disabled':''} aria-label="Older year">‹ ${yi<years.length-1 ? label(years[yi+1]) : 'Older'}</button>
+    <span class="sub">${label(S.histYear)}</span>
+    <button class="back" data-act="hyear" data-v="${years[yi-1] ?? ''}" ${yi===0?'disabled':''} aria-label="Newer year">${yi>0 ? label(years[yi-1]) : 'Newer'} ›</button></nav>`;
   return `
   ${head(['shortlist','the vote'])}
   <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Every book we've ranked</h1><p>Each month's options, who put them forward, and which one won.</p></div>
-  <div class="tally2"><div><b>${all.length}</b><span class="sub">suggested</span></div><div><b>${picks.length}</b><span class="sub">picked</span></div><div><b>${who.length}</b><span class="sub">people</span></div></div>
+  <div class="stack" style="gap:12px"><h2>${S.histYear === 'Earlier' ? 'Earlier, undated' : 'In ' + S.histYear}</h2>
+  <div class="tally2"><div><b>${all.length}</b><span class="sub">suggested</span></div><div><b>${picks.length}</b><span class="sub">picked</span></div><div><b>${people.size}</b><span class="sub">people</span></div></div></div>
   <div class="stack" style="gap:12px">
     <div class="row" role="group" aria-label="Show">${[[false,'All options'],[true,'Winners only']].map(([k,l]) => `<button class="chip" data-act="hpicks" data-v="${k}" aria-pressed="${S.histPicks===k}">${l}</button>`).join('')}</div>
     <div class="row" role="group" aria-label="Suggested by"><button class="chip" data-act="hwho" data-v="" aria-pressed="${!S.histWho}">Everyone</button>${who.map(w => `<button class="chip" data-act="hwho" data-v="${w}" aria-pressed="${S.histWho===w}">${w}</button>`).join('')}</div>
   </div>
+  ${pager}
   ${shown.length ? '<div class="masonry">' + shown.map((h,i) => `<section class="card ${i%3===1?'y':i%3===2?'b':''} stack hist">
-    <div class="row between"><h2>${h.m}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
+    <div class="row between"><h2>${h.m}${h.y ? ' ’' + String(h.y).slice(2) : ''}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
     ${h.note ? `<p class="sub">${h.note}</p>` : ''}
     <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}</a><span class="sub">${esc(b.a)} · from ${esc(b.s)}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
-  </section>`).join('') + '</div>' : '<p class="sub">Nothing matches. Try everyone or all options.</p>'}`;
+  </section>`).join('') + '</div>' : `<p class="sub">Nothing matches in ${label(S.histYear)}. Try everyone or all options${years.length > 1 ? ', or another year' : ''}.</p>`}
+  ${pager}`;
 };
 
 V.club = () => `
@@ -688,7 +700,7 @@ function startClub(name, club, desc){
   if (!SAMPLE) SAMPLE = snap();
   swap(ROTA, [['You','','']]); swap(PAST, []); swap(OTHERS, []); swap(HISTORY, []);
   Object.assign(S, {name, club, desc, fresh:true, shared:false, hideStart:false, meeting:null, hostIdx:0, list:[], order:[], ranked:false, rounds:null, official:null,
-    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', shelfPage:0, favPage:0, histWho:'', histPicks:false, firstLater:false, pickFirst:false});
+    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', shelfPage:0, favPage:0, histWho:'', histPicks:false, histYear:null, firstLater:false, pickFirst:false});
 }
 function sampleClub(){ if (!SAMPLE) return; const k = structuredClone(SAMPLE);
   swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTHERS); swap(HISTORY, k.HISTORY);
@@ -839,6 +851,7 @@ document.addEventListener('click', e => {
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
     case 'hpicks': S.histPicks = d.v === 'true'; break;
     case 'hwho': S.histWho = d.v; break;
+    case 'hyear': S.histYear = isNaN(+d.v) ? d.v : +d.v; window.scrollTo(0,0); break;
     case 'official': S.official = S.rounds[S.round].win; return go('dashboard');
     case 'pick': document.getElementById('bring-in').value = d.v; return;
     case 'claim': me().v = val('bring-in'); break;
