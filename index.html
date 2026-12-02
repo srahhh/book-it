@@ -582,7 +582,7 @@ shortlist: () => `
 rank: () => S.ranked && !S.editing ? `
   ${head(['dashboard','home'])}
   ${bookCard(S.order[0], false)}
-  <div class="stack"><h1>Ballot sealed</h1><p>Your top pick is <b>${esc(BOOKS[S.order[0]].t)}</b>. Nobody sees the results until the host counts them at the meeting.</p></div>
+  <div class="stack"><h1>Ballot sealed</h1><p>Your top pick is <b>${esc(BOOKS[S.order[0]].t)}</b>. Nobody sees anyone's ranking, just the results when we count together${S.meeting ? ' on '+S.meeting.day : ' at the next meeting'}.</p></div>
   <div class="row"><button class="btn p" data-act="edit">Change my ranking</button><button class="btn" data-go="dashboard">Done</button></div>
   <p class="sub">Hosting? <button class="back" data-go="reveal">Open the count</button></p>` : `
   ${head(['shortlist','shortlist'])}
