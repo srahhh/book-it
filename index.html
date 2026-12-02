@@ -465,14 +465,16 @@ function cards(mode, which){
   </section>`;
 }
 // past reads on home: sortable, nine to a page, removable in edit mode
+const PLUS = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
   const list = S.sort === 'az' ? [...PAST].sort((a,b) => key(a).localeCompare(key(b))) : PAST;
   const per = matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between">
-      <div class="row" role="group" aria-label="Sort">${[['recent','Most recent'],['az','A to Z']].map(([k,l]) => `<button class="chip" data-act="sort" data-v="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('')}</div>
-      <button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button>
+      <div class="row" style="gap:10px 20px"><div class="row" role="group" aria-label="Sort">${[['recent','Most recent'],['az','A to Z']].map(([k,l]) => `<button class="chip" data-act="sort" data-v="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('')}</div>
+      <button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button></div>
+      ${S.adding ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}
     </div>
     <div class="shelf">${list.slice(S.shelfPage*per, S.shelfPage*per+per).map(b => S.editShelf
       ? `<div class="tile">${cover(b,108)}<span>${esc(b.t)}</span>${S.confirm === 'past:'+b.t
@@ -538,15 +540,14 @@ dashboard: (mode) => `
   </div></div>
 
   <section class="stack late">
-    <div class="row between"><h2>What we've read</h2><span class="mono">${PAST.length} ${PAST.length===1?'book':'books'}</span></div>
+    <div class="row between" style="align-items:baseline"><h2>${PAST.length ? `The ${PAST.length} ${PAST.length===1?'book':'books'} we've read` : "What we've read"}</h2>${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}</div>
     ${PAST.length ? shelf() : '<p class="sub">Nothing yet. Each book lands here after its meeting. Been meeting a while? Add the books you\'ve already read.</p>'}
     ${S.adding ? `<div class="card flat stack">
       <div class="stack" style="gap:8px"><label for="past-in">A book we read</label><input type="text" id="past-in" placeholder="Type a title"></div>
       <div class="stack" style="gap:8px"><label for="past-when">When (optional)</label><input type="month" id="past-when"></div>
-      <div class="row" style="gap:20px"><button class="btn" data-act="addpast">Add book</button><button class="back" data-act="adding">Cancel</button></div>
+      <div class="row" style="gap:20px"><button class="btn" data-act="addpast">Add book${PLUS}</button><button class="back" data-act="adding">Cancel</button></div>
       <p class="sub">Prototype: titles only. Pasting a link comes with the real build.</p></div>`
-    : `<button class="back" style="align-self:flex-start" data-act="adding">Add a book we read</button>`}
-    ${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}
+    : PAST.length ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}
     ${allHistory().length ? `<button class="back" style="align-self:flex-start" data-go="history">See every book we've ranked</button>` : ''}
   </section>`,
 
@@ -566,7 +567,7 @@ shortlist: () => `
   ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack">
     <div class="row between"><label for="add-book">Host only: add another option</label><span class="mono">${S.list.length} of ${MAX}</span></div>
     <input type="text" id="add-book" placeholder="Paste a Goodreads link or type a title">
-    <button class="btn p" data-act="add">Add book</button>
+    <button class="btn p" data-act="add">Add book${PLUS}</button>
     <p class="sub">Goodreads, Bookshop, StoryGraph, Amazon or a library link all work. We fill in the cover and summary.</p>
     <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p></div>`}
   ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
