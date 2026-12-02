@@ -413,7 +413,7 @@ function hero(mode){
       <div class="stack" style="gap:8px"><label for="nm-time">Time</label><input type="time" id="nm-time" value="18:00"></div>
       <div class="stack" style="gap:8px"><label>Host</label><p class="sub">${up === 'You' ? 'You\'re' : up + ' is'} next in the hosting order.</p>
         <div class="row" role="group" aria-label="Host">${ROTA.map(([w]) => `<button class="chip" data-act="host" data-v="${w}" aria-pressed="${(S.pickHost||up)===w}">${w}</button>`).join('')}</div></div>
-      <button class="btn wide" data-act="book">Book it</button>
+      <button class="btn wide" data-act="book">Book it${ARROW}</button>
     </div>
   </section>`;
   return `
@@ -465,6 +465,20 @@ function cards(mode, which){
   </section>`;
 }
 // past reads on home: sortable, nine to a page, removable in edit mode
+const ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12H19M13 18L19 12L13 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BOOK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14M5 19a2 2 0 0 1 2-2h12M5 19a2 2 0 0 0 2 2h12v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WINE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M12 11.5a3.5 3.5 0 0 0 3.5-3.5L16 3H8l.5 5a3.5 3.5 0 0 0 3.5 3.5zm0 0V20M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14 7l3 3M4 20l4-1L19 8l-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function bookCard(id, rm){ const b = BOOKS[id]; return `
+    <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
+      <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre">${b.g}</span></span></div></div>
+      ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''}" id="bl-${id}">${esc(b.b)}</p>
+        ${b.b.length > 200 ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
+      ${b.n?`<p class="note"><b>${host()} says:</b> ${esc(b.n)}</p>`:''}
+      <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener">View on ${esc(l.site)}<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
+      ${rm?`<button class="back" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}</div>
+    </article>`; }
 const PLUS = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
@@ -511,7 +525,7 @@ invite: () => `
   <div class="stack">
     <label for="join-name">What should we call you?</label>
     <input type="text" id="join-name" placeholder="First name is plenty" value="${esc(S.name)}">
-    <button class="btn wide" data-act="join">Join the club</button>
+    <button class="btn wide" data-act="join">Join the club!</button>
     <p class="sub">No account, email or password. This device will remember you.</p>
   </div>
   <div class="stack">
@@ -555,15 +569,7 @@ shortlist: () => `
   ${head(['dashboard','home'])}
   <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Explore these options, then rank the ones you\'d most want to read.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
-  <div class="grid2">${S.list.map(id => { const b = BOOKS[id]; return `
-    <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
-      <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre">${b.g}</span></span></div></div>
-      ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''}" id="bl-${id}">${esc(b.b)}</p>
-        ${b.b.length > 200 ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
-      ${b.n?`<p class="note"><b>${host()} says:</b> ${esc(b.n)}</p>`:''}
-      <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener">View on ${esc(l.site)}<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
-      ${S.list.length?`<button class="back" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}</div>
-    </article>`}).join('')}</div>
+  <div class="grid2">${S.list.map(id => bookCard(id, true)).join('')}</div>
   ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack">
     <div class="row between"><label for="add-book">Host only: add another option</label><span class="mono">${S.list.length} of ${MAX}</span></div>
     <input type="text" id="add-book" placeholder="Paste a Goodreads link or type a title">
@@ -575,7 +581,7 @@ shortlist: () => `
 
 rank: () => S.ranked && !S.editing ? `
   ${head(['dashboard','home'])}
-  ${illo('ballot-sealed', 150)}
+  ${bookCard(S.order[0], false)}
   <div class="stack"><h1>Ballot sealed</h1><p>Your top pick is <b>${esc(BOOKS[S.order[0]].t)}</b>. Nobody sees the results until the host counts them at the meeting.</p></div>
   <div class="row"><button class="btn p" data-act="edit">Change my ranking</button><button class="btn" data-go="dashboard">Done</button></div>
   <p class="sub">Hosting? <button class="back" data-go="reveal">Open the count</button></p>` : `
@@ -591,7 +597,7 @@ reveal: () => {
     ${head(['dashboard','home'])}
     ${illo('reveal-waiting', 150)}
     <div class="stack"><p class="mono">Host view</p><h1>Ready to count?</h1><p>${OTHERS.length + (S.ranked?1:0)} of ${ROTA.length} ballots are in. Get everyone looking at one screen, then start.</p></div>
-    <button class="btn wide" data-act="count">Count the votes</button>`;
+    <button class="btn wide" data-act="count">Count the votes${ARROW}</button>`;
   const r = S.rounds[S.round], last = S.round === S.rounds.length-1, max = Math.max(...Object.values(r.n));
   return `
     ${head(['dashboard','home'])}
@@ -602,8 +608,8 @@ reveal: () => {
       <div class="track"><div class="fill" style="width:${inn? v/r.total*100 : 0}%"></div></div></div>`}).join('')}</div>
     ${last?`<div class="card stack win"><div class="dots" aria-hidden="true">${[8,22,37,51,64,78,90].map((x,i)=>`<i style="left:${x}%;background:var(--${['pink','yellow','blue'][i%3]});animation-delay:${-i*.35}s"></i>`).join('')}</div>
       ${cover(BOOKS[r.win],110)}<h2>${esc(BOOKS[r.win].t)}</h2><p class="sub">${esc(BOOKS[r.win].a)} · ${BOOKS[r.win].p} pages</p>
-      <button class="btn" data-act="official">Make it official</button></div>`
-    :`<button class="btn wide" data-act="next">Next round</button>`}
+      <button class="btn" data-act="official">Make it official${BOOK}</button></div>`
+    :`<button class="btn wide" data-act="next">Next round${ARROW}</button>`}
     <button class="back" data-act="recount">Start the count over</button>`;
 },
 
@@ -617,7 +623,7 @@ bring: () => `
     <label for="bring-in">What are you bringing?</label>
     <div class="row">${['Red','White','Bubbly','Something without alcohol','Cheese','Something sweet','Bread','Ice'].map(c => `<button class="chip" data-act="pick" data-v="${c}">${c}</button>`).join('')}</div>
     <input type="text" id="bring-in" placeholder="Or type it" value="${esc(me().v)}">
-    <button class="btn wide" data-act="claim">${me().v?'Update':'Claim it'}</button>
+    <button class="btn wide" data-act="claim">${me().v?'Update':'Claim it'}${WINE}</button>
   </div>
   <div class="card flat stack"><p class="mono">For the host</p><p>Two vegetarians and one gluten-free eater are coming. One person isn't drinking.</p></div>`,
 
@@ -643,7 +649,7 @@ notes: () => {
     <div class="seg" role="group" aria-label="Kind of note">${['Insight','Quote'].map(k => `<button data-act="kind" data-v="${k}" aria-pressed="${S.noteKind===k}">${k}</button>`).join('')}</div>
     <textarea id="note-in" rows="3" placeholder="${S.noteKind==='Quote' ? 'The line you underlined' : 'What you can\'t stop thinking about'}">${esc(S.draft)}</textarea>
     ${S.noteKind==='Quote' ? `<div class="stack" style="gap:8px"><label for="note-page">Page (optional)</label><input type="text" id="note-page" inputmode="numeric" maxlength="5" style="max-width:120px"></div>` : ''}
-    <button class="btn wide" data-act="note">Add to the book</button>
+    <button class="btn wide" data-act="note">Add to the book${PENCIL}</button>
   </div>`;
 }
 };
@@ -695,7 +701,7 @@ V.club = () => `
     <p style="font-weight:600;overflow-wrap:anywhere">${S.link}</p>
     ${S.confirm === 'reset' ? `<p>The old link stops working for new people. Everyone already here stays in.</p>
       <div class="row"><button class="btn" data-act="reset">Reset it</button><button class="back" data-act="cancel">Cancel</button></div>`
-    : `<div class="row" style="gap:20px"><button class="btn p" data-act="copylink">Copy link</button><button class="back" data-act="ask" data-v="reset">Reset link</button></div>`}
+    : `<div class="row" style="gap:20px"><button class="btn p" data-act="copylink">Copy link${COPY}</button><button class="back" data-act="ask" data-v="reset">Reset link</button></div>`}
     ${S.flash && S.flashFor !== 'order' ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}
     <p class="sub">Anyone with this link can join. Any member can share or reset it.</p>
   </section>
@@ -765,7 +771,7 @@ V.start = () => `
     <div class="stack" style="gap:8px"><label for="st-club">Club name</label><input type="text" id="st-club" placeholder="Cool Babes Book Club"></div>
     <div class="stack" style="gap:8px"><label for="st-desc">What's it like? (optional)</label><textarea id="st-desc" rows="3" maxlength="200" placeholder="Some friends, one book a month, and a table full of wine, noms, cheer, and chatting!"></textarea>
       <p class="sub">New people see this when you invite them. You can change it later.</p></div>
-    <button class="btn wide" data-act="create">Start the club</button>
+    <button class="btn wide" data-act="create">Start the club!</button>
     <p class="sub">No account, email or password. This device will remember you.</p>
   </div>
   ${S.pasting ? `<div class="card flat stack">
