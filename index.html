@@ -111,6 +111,9 @@ label{font-weight:600;font-size:14px}
 .back.ic{display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
 .back:disabled{opacity:.3;text-decoration:none;cursor:default}
 .genre{display:inline-block;background:var(--ink);color:var(--paper);padding:2px 9px;border-radius:3px;transform:rotate(-1.5deg)}
+.blurb{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.blurb.open{display:block}
+.ext{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .note{border-left:4px solid var(--pink);padding-left:10px;font-size:14px}
 .book{display:flex;gap:18px;align-items:flex-start}
 .book .stack{gap:8px;min-width:0}
@@ -287,10 +290,10 @@ label{font-weight:600;font-size:14px}
 <script>
 // ---------- sample data (all placeholder) ----------
 const BOOKS = {
-  james:{t:'James',a:'Percival Everett',g:'Historical fiction',p:303,k:'k1',b:'Huckleberry Finn retold by Jim, who is sharper and funnier than anyone around him suspects.',n:'Everyone I know who read it will not stop talking about it.'},
-  martyr:{t:'Martyr!',a:'Kaveh Akbar',g:'Literary fiction',p:352,k:'k2',b:'A newly sober poet goes looking for meaning in his mother\'s death and finds a dying artist in a Brooklyn museum.',n:'Written by a poet, and you can tell. Heavy in places.'},
-  woods:{t:'The God of the Woods',a:'Liz Moore',g:'Mystery',p:490,k:'k4',b:'A teenager vanishes from her family\'s Adirondack summer camp in 1975, fourteen years after her brother did.',n:'Long, but it moves. Good one for the holiday break.'},
-  time:{t:'The Ministry of Time',a:'Kaliane Bradley',g:'Sci-fi romance',p:352,k:'k3',b:'A civil servant is assigned to look after a Victorian polar explorer pulled into present-day London.',n:'The fun option. Time travel plus office politics.'},
+  james:{t:'James',a:'Percival Everett',g:'Historical fiction',p:303,k:'k1',b:'Huckleberry Finn retold by Jim, who is sharper and funnier than anyone around him suspects. When he learns he is about to be sold away from his family, he runs for the river and hides on an island, where Huck soon turns up. What follows is the familiar journey down the Mississippi, seen from the raft\'s other passenger, who has been performing a role for white people his whole life and is done playing along.',n:'Everyone I know who read it will not stop talking about it.'},
+  martyr:{t:'Martyr!',a:'Kaveh Akbar',g:'Literary fiction',p:352,k:'k2',b:'A newly sober poet goes looking for meaning in his mother\'s death and finds a dying artist in a Brooklyn museum. Cyrus grew up in Indiana with a grieving father and the story that his mother died when her passenger plane was shot down over the Persian Gulf. Sober and adrift, he decides his own life should end in something that matters, and the artist he meets has staged her death as a final exhibit. Their conversations turn into a story about family, faith and what makes a life worth the trouble.',n:'Written by a poet, and you can tell. Heavy in places.'},
+  woods:{t:'The God of the Woods',a:'Liz Moore',g:'Mystery',p:490,k:'k4',b:'A teenager vanishes from her family\'s Adirondack summer camp in 1975, fourteen years after her brother did. The camp sits on land owned by the wealthy Van Laar family, and the search for Barbara pulls the old case back into the open. Told through counselors, investigators, locals and family members across several decades, it is a slow-burning mystery about class, secrets, and who gets believed.',n:'Long, but it moves. Good one for the holiday break.'},
+  time:{t:'The Ministry of Time',a:'Kaliane Bradley',g:'Sci-fi romance',p:352,k:'k3',b:'A civil servant is assigned to look after a Victorian polar explorer pulled into present-day London. The government has quietly been collecting people from the past who were about to die anyway, and she becomes the \'bridge\' for Commander Graham Gore, lost on the Franklin expedition. He adjusts to Spotify and climate change, she falls for him, and the project turns out to have aims nobody explained to either of them.',n:'The fun option. Time travel plus office politics.'},
   orbital:{t:'Orbital',a:'Samantha Harvey',g:'Literary fiction',p:207,k:'k5',b:'Six astronauts circle the Earth sixteen times in one day. Short, quiet and strange.',n:''},
   wedding:{t:'The Wedding People',a:'Alison Espach',g:'Contemporary fiction',p:384,k:'k6',b:'A woman checks into a grand Rhode Island hotel at her lowest point and finds she is the only guest not there for the wedding.',n:''},
   intermezzo:{t:'Intermezzo',a:'Sally Rooney',g:'Literary fiction',p:454,k:'k2',b:'Two brothers, a lawyer and a chess prodigy, and the complicated relationships each falls into after their father dies.',n:''},
@@ -313,6 +316,9 @@ const HISTORY = [
   {m:'Earlier', note:'The sheet has no months for these.', books:[{t:'Tomorrow, and Tomorrow, and Tomorrow',a:'Gabrielle Zevin',s:'Hayley',p:1},{t:'The God of the Woods',a:'Liz Moore',s:'Hope',p:1},{t:'The Road to Tender Hearts',a:'Annie Hartnett',s:'Sarah',p:1},{t:'All the Glimmering Stars',a:'Mark Sullivan',s:'Ardelle',p:1},{t:'Isola',a:'Allegra Goodman',s:'Jenna',p:1},{t:'The Housemaid',a:'Freida McFadden',s:'Staci',p:1},{t:'All the Colors of the Dark',a:'Chris Whitaker',s:'Ariel',p:1},{t:'Culpability',a:'Bruce Holsinger',s:'Hayley',p:1},{t:'The Wedding People',a:'Alison Espach',s:'Hope',p:1},{t:'The Waters',a:'Bonnie Jo Campbell',s:'Ariel'},{t:'Heartwood',a:'Amity Gaige',s:'Ariel'},{t:'Life in Sing Sing',a:'Jonathan Conyers',s:'Hayley'},{t:'Once in a Millennial',a:'Kate Kennedy',s:'Hayley'},{t:'A Spark of Light',a:'Jodi Picoult',s:'Hayley'},{t:'A Little Life',a:'Hanya Yanagihara',s:'Hayley'}]}
 ];
 const gr = b => 'https://www.goodreads.com/search?q=' + encodeURIComponent(b.t + ' ' + b.a);
+const SITES = {'goodreads.com':'Goodreads','bookshop.org':'Bookshop.org','amazon.com':'Amazon','thestorygraph.com':'StoryGraph','app.thestorygraph.com':'StoryGraph','libbyapp.com':'Libby','books.google.com':'Google Books','barnesandnoble.com':'Barnes & Noble','openlibrary.org':'Open Library'};
+const linkOut = b => { if (!b.u) return {href: gr(b), site: 'Goodreads'};
+  try { const h = new URL(b.u).hostname.replace(/^www\./,''); return {href: b.u, site: SITES[h] || h}; } catch (e) { return {href: gr(b), site: 'Goodreads'}; } };
 const MAX = 10;
 const me = () => S.bring.find(b => b.w === 'You');
 const ROTA = [['Priya','a2','Dec'],['Jo','a3','Jan'],['You','','Feb'],['Dana','a4','Mar'],['Sam','a2','Apr'],['Lena','a3','May'],['Maya','','Jun']];
@@ -323,7 +329,7 @@ const PAST = [
 ];
 const S = {
   noteKind:'Insight', draft:'',
-  sort:'recent', shelfPage:0, editShelf:false, histPicks:false, histWho:'',
+  sort:'recent', more:{}, shelfPage:0, editShelf:false, histPicks:false, histWho:'',
   name:'', club:'Cool Babes Book Club', desc:'Some friends, one book a month, and a table full of wine, noms, cheer, and chatting!', favPage:0, rsvp:null, hostIdx:0, flash:'', confirm:null, nudge:null, resets:0,
   link:'bookit.example/join/plum-otter-42',
   log:[['Lena joined','Nov 2'],['Priya joined from a new device','Oct 20'],['Maya reset the club link','Sep 14']],
@@ -537,15 +543,18 @@ shortlist: () => `
   <div class="grid2">${S.list.map(id => { const b = BOOKS[id]; return `
     <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
       <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre">${b.g}</span></span></div></div>
-      <p>${esc(b.b)}</p>
+      ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''}" id="bl-${id}">${esc(b.b)}</p>
+        ${b.b.length > 200 ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
       ${b.n?`<p class="note"><b>${host()} says:</b> ${esc(b.n)}</p>`:''}
-      ${S.list.length?`<button class="back" style="align-self:flex-start" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}
+      <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener">View on ${esc(l.site)}<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
+      ${S.list.length?`<button class="back" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}</div>
     </article>`}).join('')}</div>
   ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack">
     <div class="row between"><label for="add-book">Host only: add another option</label><span class="mono">${S.list.length} of ${MAX}</span></div>
-    <input type="text" id="add-book" placeholder="Paste a link or type a title">
+    <input type="text" id="add-book" placeholder="Paste a Goodreads link or type a title">
     <button class="btn p" data-act="add">Add book</button>
-    <p class="sub">Prototype: any entry adds a sample book.</p></div>`}
+    <p class="sub">Goodreads, Bookshop, StoryGraph, Amazon or a library link all work. We fill in the cover and summary.</p>
+    <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p></div>`}
   ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
   <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`,
 
@@ -725,7 +734,7 @@ function startClub(name, club, desc){
   if (!SAMPLE) SAMPLE = snap();
   swap(ROTA, [['You','','']]); swap(PAST, []); swap(OTHERS, []); swap(HISTORY, []);
   Object.assign(S, {name, club, desc, fresh:true, shared:false, hideStart:false, meeting:null, hostIdx:0, list:[], order:[], ranked:false, rounds:null, official:null,
-    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', shelfPage:0, favPage:0, histWho:'', histPicks:false, histYear:null, firstLater:false, pickFirst:false});
+    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', more:{}, shelfPage:0, favPage:0, histWho:'', histPicks:false, histYear:null, firstLater:false, pickFirst:false});
 }
 function sampleClub(){ if (!SAMPLE) return; const k = structuredClone(SAMPLE);
   swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTHERS); swap(HISTORY, k.HISTORY);
@@ -846,7 +855,9 @@ document.addEventListener('click', e => {
     case 'fav': { const t = PAST[+d.i].t; S.favs.has(t) ? S.favs.delete(t) : S.favs.add(t); break; }
     case 'rsvp': S.rsvp = S.rsvp === d.v ? null : d.v; break;
     case 'add': { const id = Object.keys(BOOKS).find(k => !S.list.includes(k));
-      if (val('add-book') && id && S.list.length < MAX){ S.list.push(id); S.order.push(id); S.rounds = null; } break; }
+      const v = val('add-book');
+      if (v && id && S.list.length < MAX){ if (/^https?:\/\//i.test(v)) BOOKS[id].u = v; S.list.push(id); S.order.push(id); S.rounds = null; } break; }
+    case 'more': S.more[d.v] = !S.more[d.v]; break;
     case 'rm': S.list = S.list.filter(k => k !== d.v); S.order = S.order.filter(k => k !== d.v); S.rounds = null; break;
     case 'seal': S.ranked = true; S.editing = false; S.rounds = null; break;
     case 'edit': S.editing = true; break;
