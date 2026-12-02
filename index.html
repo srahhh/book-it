@@ -206,6 +206,7 @@ label{font-weight:600;font-size:14px}
   .bleed .over{left:48px;top:36px}
   .bleed h1{font-size:40px}
   .illo:has(img){min-height:0;max-width:560px}
+  .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .btn{max-width:360px}
   .stack>.btn,main>.btn,.col>.btn,.btn.wide{width:100%;align-self:flex-start}
   .illo:has(img) img{position:static;display:block;height:auto}
@@ -410,7 +411,7 @@ function hero(mode){
     <div class="card y stack">
       <div class="stack" style="gap:8px"><label for="nm-date">Date</label><input type="date" id="nm-date" value="${defDate()}"></div>
       <div class="stack" style="gap:8px"><label for="nm-time">Time</label><input type="time" id="nm-time" value="18:00"></div>
-      <div class="stack" style="gap:8px"><label>Host</label><p class="sub">${up} is next in the hosting order.</p>
+      <div class="stack" style="gap:8px"><label>Host</label><p class="sub">${up === 'You' ? 'You\'re' : up + ' is'} next in the hosting order.</p>
         <div class="row" role="group" aria-label="Host">${ROTA.map(([w]) => `<button class="chip" data-act="host" data-v="${w}" aria-pressed="${(S.pickHost||up)===w}">${w}</button>`).join('')}</div></div>
       <button class="btn wide" data-act="book">Book it</button>
     </div>
@@ -467,7 +468,7 @@ function cards(mode, which){
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
   const list = S.sort === 'az' ? [...PAST].sort((a,b) => key(a).localeCompare(key(b))) : PAST;
-  const per = matchMedia('(min-width:960px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
+  const per = matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between">
       <div class="row" role="group" aria-label="Sort">${[['recent','Most recent'],['az','A to Z']].map(([k,l]) => `<button class="chip" data-act="sort" data-v="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('')}</div>
@@ -961,7 +962,7 @@ function parallax(){
   if (art) art.style.transform = `translateY(${y * .25}px)`;
 }
 addEventListener('scroll', () => { if (route === 'bring') requestAnimationFrame(parallax); }, {passive:true});
-matchMedia('(min-width:960px)').addEventListener('change', () => render());
+['(min-width:600px)','(min-width:960px)'].forEach(q => matchMedia(q).addEventListener('change', () => render()));
 render();
 
 // real covers: look each book up on Open Library by title and author; placeholders stay if this fails
