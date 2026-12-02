@@ -315,6 +315,19 @@ const HISTORY = [
   {m:'May', y:2026, books:[{t:'James',a:'Percival Everett',s:'Ariel',p:1},{t:'Headshot',a:'Rita Bullwinkel',s:'Ariel'},{t:'Poor Deer',a:'Claire Oshetsky',s:'Ariel'},{t:'Under a Neon Sun',a:'Kate Gale',s:'Ariel'}]},
   {m:'Earlier', note:'The sheet has no months for these.', books:[{t:'Tomorrow, and Tomorrow, and Tomorrow',a:'Gabrielle Zevin',s:'Hayley',p:1},{t:'The God of the Woods',a:'Liz Moore',s:'Hope',p:1},{t:'The Road to Tender Hearts',a:'Annie Hartnett',s:'Sarah',p:1},{t:'All the Glimmering Stars',a:'Mark Sullivan',s:'Ardelle',p:1},{t:'Isola',a:'Allegra Goodman',s:'Jenna',p:1},{t:'The Housemaid',a:'Freida McFadden',s:'Staci',p:1},{t:'All the Colors of the Dark',a:'Chris Whitaker',s:'Ariel',p:1},{t:'Culpability',a:'Bruce Holsinger',s:'Hayley',p:1},{t:'The Wedding People',a:'Alison Espach',s:'Hope',p:1},{t:'The Waters',a:'Bonnie Jo Campbell',s:'Ariel'},{t:'Heartwood',a:'Amity Gaige',s:'Ariel'},{t:'Life in Sing Sing',a:'Jonathan Conyers',s:'Hayley'},{t:'Once in a Millennial',a:'Kate Kennedy',s:'Hayley'},{t:'A Spark of Light',a:'Jodi Picoult',s:'Hayley'},{t:'A Little Life',a:'Hanya Yanagihara',s:'Hayley'}]}
 ];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function allHistory(){
+  const list = HISTORY.map(h => ({...h, books: h.books.slice()}));
+  PAST.filter(b => b.hand).forEach(b => {
+    const [y, mo] = (b.w || '').split('-').map(Number), m = y ? MONTHS[mo-1] : 'Earlier';
+    let h = list.find(x => x.m === m && (x.y || null) === (y || null));
+    if (h && h.books.some(x => x.t.toLowerCase() === b.t.toLowerCase())) return;   // already recorded
+    if (!h) list.push(h = {m, y: y || null, hand: true, books: []});
+    h.books.push({t: b.t, a: b.a, s: '', p: 1, hand: true});
+  });
+  const key = h => h.y ? h.y * 12 + MONTHS.indexOf(h.m) : -1;   // undated months last
+  return list.sort((a, b) => key(b) - key(a));
+}
 const gr = b => 'https://www.goodreads.com/search?q=' + encodeURIComponent(b.t + ' ' + b.a);
 const SITES = {'goodreads.com':'Goodreads','bookshop.org':'Bookshop.org','amazon.com':'Amazon','thestorygraph.com':'StoryGraph','app.thestorygraph.com':'StoryGraph','libbyapp.com':'Libby','books.google.com':'Google Books','barnesandnoble.com':'Barnes & Noble','openlibrary.org':'Open Library'};
 const linkOut = b => { if (!b.u) return {href: gr(b), site: 'Goodreads'};
@@ -533,7 +546,7 @@ dashboard: (mode) => `
       <p class="sub">Prototype: titles only. Pasting a link comes with the real build.</p></div>`
     : `<button class="back" style="align-self:flex-start" data-act="adding">Add a book we read</button>`}
     ${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}
-    ${HISTORY.length ? `<button class="back" style="align-self:flex-start" data-go="history">See every book we've ranked</button>` : ''}
+    ${allHistory().length ? `<button class="back" style="align-self:flex-start" data-go="history">See every book we've ranked</button>` : ''}
   </section>`,
 
 shortlist: () => `
@@ -636,12 +649,13 @@ notes: () => {
 
 // every month's options, newest first: who suggested what, and which one won
 V.history = () => {
-  if (!HISTORY.length) return gate('No votes yet', 'After your first count, every option and its winner shows up here, month by month.', 'shortlist', 'Go to the vote');
-  const yr = h => h.y || 'Earlier', years = [...new Set(HISTORY.map(yr))];   // newest first; undated months last
+  const HIST = allHistory();
+  if (!HIST.length) return gate('No votes yet', 'Every vote from here on shows up here, with all its options and who suggested them. Been meeting a while? Books you add to What we\'ve read, with a month, show up here as that month\'s pick.', 'shortlist', 'Go to the vote');
+  const yr = h => h.y || 'Earlier', years = [...new Set(HIST.map(yr))];   // newest first; undated months last
   if (!years.includes(S.histYear)) S.histYear = years[0];
-  const yi = years.indexOf(S.histYear), page = HISTORY.filter(h => yr(h) === S.histYear);
-  const who = [...new Set(HISTORY.flatMap(h => h.books.map(b => b.s)))].sort();
-  const all = page.flatMap(h => h.books), picks = all.filter(b => b.p), people = new Set(all.map(b => b.s));
+  const yi = years.indexOf(S.histYear), page = HIST.filter(h => yr(h) === S.histYear);
+  const who = [...new Set(HIST.flatMap(h => h.books.map(b => b.s)).filter(Boolean))].sort();
+  const all = page.flatMap(h => h.books), voted = all.filter(b => !b.hand), picks = all.filter(b => b.p), people = new Set(all.map(b => b.s).filter(Boolean));
   const shown = page.map(h => ({...h, books: h.books.filter(b => (!S.histPicks || b.p) && (!S.histWho || b.s === S.histWho))})).filter(h => h.books.length);
   const label = y => y === 'Earlier' ? 'Earlier' : String(y);
   const pager = years.length < 2 ? '' : `<nav class="row between" aria-label="Years">
@@ -652,16 +666,16 @@ V.history = () => {
   ${head(['shortlist','the vote'])}
   <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Every book we've ranked</h1><p>Each month's options, who put them forward, and which one won.</p></div>
   <div class="stack" style="gap:12px"><h2>${S.histYear === 'Earlier' ? 'Earlier, undated' : 'In ' + S.histYear}</h2>
-  <div class="tally2"><div><b>${all.length}</b><span class="sub">suggested</span></div><div><b>${picks.length}</b><span class="sub">picked</span></div><div><b>${people.size}</b><span class="sub">people</span></div></div></div>
+  ${voted.length ? `<div class="tally2"><div><b>${voted.length}</b><span class="sub">suggested</span></div><div><b>${picks.length}</b><span class="sub">picked</span></div><div><b>${people.size}</b><span class="sub">people</span></div></div>` : `<p class="sub">${picks.length} ${picks.length===1?'pick':'picks'} added by hand from What we've read. Votes counted in the app show every option and who suggested it.</p>`}</div>
   <div class="stack" style="gap:12px">
     <div class="row" role="group" aria-label="Show">${[[false,'All options'],[true,'Winners only']].map(([k,l]) => `<button class="chip" data-act="hpicks" data-v="${k}" aria-pressed="${S.histPicks===k}">${l}</button>`).join('')}</div>
     <div class="row" role="group" aria-label="Suggested by"><button class="chip" data-act="hwho" data-v="" aria-pressed="${!S.histWho}">Everyone</button>${who.map(w => `<button class="chip" data-act="hwho" data-v="${w}" aria-pressed="${S.histWho===w}">${w}</button>`).join('')}</div>
   </div>
   ${pager}
   ${shown.length ? '<div class="masonry">' + shown.map((h,i) => `<section class="card ${i%3===1?'y':i%3===2?'b':''} stack hist">
-    <div class="row between"><h2>${h.m}${h.y ? ' ’' + String(h.y).slice(2) : ''}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
+    <div class="row between"><h2>${h.m}${h.y ? ' ’' + String(h.y).slice(2) : ''}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.hand ? 'Added by hand' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
     ${h.note ? `<p class="sub">${h.note}</p>` : ''}
-    <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}</a><span class="sub">${esc(b.a)} · from ${esc(b.s)}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
+    <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}</a><span class="sub">${[b.a && esc(b.a), b.s ? 'from ' + esc(b.s) : b.hand ? 'Added to What we\'ve read' : ''].filter(Boolean).join(' · ')}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
   </section>`).join('') + '</div>' : `<p class="sub">Nothing matches in ${label(S.histYear)}. Try everyone or all options${years.length > 1 ? ', or another year' : ''}.</p>`}
   ${pager}`;
 };
@@ -820,7 +834,7 @@ document.addEventListener('click', e => {
     case 'rmpast': { const i = PAST.findIndex(b => b.t === d.v); if (i >= 0){ PAST.splice(i,1); S.favs.delete(d.v); delete S.notesBy[d.v]; } S.confirm = null; break; }
     case 'adding': S.adding = !S.adding; break;
     case 'addpast': { const t = val('past-in'); if (!t) break;
-      const b = {t, a:'', k:'k'+(1 + PAST.length % 6), h:'', w:val('past-when')}; PAST.push(b); S.adding = false;
+      const b = {t, a:'', k:'k'+(1 + PAST.length % 6), h:'', w:val('past-when'), hand:true}; PAST.push(b); S.adding = false;
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
     case 'member': S.pickMe = !S.pickMe; break;
     case 'cal': S.flash = 'Prototype: this opens your calendar with the meeting filled in.'; break;
