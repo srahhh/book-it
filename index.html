@@ -157,6 +157,7 @@ label{font-weight:600;font-size:14px}
 .line.out{opacity:.45}
 .line.out h3{text-decoration:line-through}
 .win{position:relative;overflow:hidden;text-align:center;align-items:center}
+.win.stack>.btn{align-self:center}
 .dots i{position:absolute;top:-14px;width:12px;height:12px;border-radius:50%;animation:fall 2.4s linear infinite}
 @keyframes fall{to{transform:translateY(420px) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){.dots i{animation:none;top:12px}.fill,.btn,.rank li{transition:none}}
@@ -209,6 +210,7 @@ label{font-weight:600;font-size:14px}
   .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .btn{max-width:360px}
   .stack>.btn,main>.btn,.col>.btn,.btn.wide{width:100%;align-self:flex-start}
+  .win.stack>.btn{align-self:center}
   .illo:has(img) img{position:static;display:block;height:auto}
 }
 
