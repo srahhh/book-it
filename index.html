@@ -840,7 +840,7 @@ document.addEventListener('click', e => {
     case 'spage': S.shelfPage += +d.v; break;
     case 'editshelf': S.editShelf = !S.editShelf; S.confirm = null; break;
     case 'rmpast': { const i = PAST.findIndex(b => b.t === d.v); if (i >= 0){ PAST.splice(i,1); S.favs.delete(d.v); delete S.notesBy[d.v]; } S.confirm = null; break; }
-    case 'adding': S.adding = !S.adding; break;
+    case 'adding': S.adding = !S.adding; S.jump = S.adding ? 'past-in' : ''; break;
     case 'addpast': { const t = val('past-in'); if (!t) break;
       const b = {t, a:'', k:'k'+(1 + PAST.length % 6), h:'', w:val('past-when'), hand:true}; PAST.push(b); S.adding = false;
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
@@ -922,6 +922,8 @@ document.addEventListener('click', e => {
       if (x){ S.notes.push({w:'You',c:'',kind: S.noteKind==='Quote' ? (pg ? 'Quote, p. '+pg : 'Quote') : 'Insight', x, s:[]}); S.draft = ''; } break; }
   }
   render();
+  if (S.jump){ const el = document.getElementById(S.jump); S.jump = '';
+    if (el){ el.closest('.card').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'}); el.focus({preventScroll:true}); } }
 });
 
 document.addEventListener('change', e => { if (e.target.id === 'prof-name') S.name = e.target.value.trim();
