@@ -44,7 +44,7 @@ main{flex:1;padding:28px 24px 40px;display:flex;flex-direction:column;gap:32px}
 .wordmark{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .wordmark{display:block;margin:-6px 0 -6px -12px}
 .wordmark .logo{display:block;width:90px;height:auto}
-.back{background:none;border:0;padding:6px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.back{background:none;border:0;padding:6px 0;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px}
 .stack{display:flex;flex-direction:column;gap:16px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
@@ -113,7 +113,7 @@ label{font-weight:600;font-size:14px}
 .genre{display:inline-block;background:var(--ink);color:var(--paper);padding:2px 9px;border-radius:3px;transform:rotate(-1.5deg)}
 .blurb{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .blurb.open{display:block}
-.ext{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.ext{color:var(--ink);font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:7px}
 .note{border-left:4px solid var(--pink);padding-left:10px;font-size:14px}
 .book{display:flex;gap:18px;align-items:flex-start}
 .book .stack{gap:8px;min-width:0}
@@ -140,6 +140,8 @@ label{font-weight:600;font-size:14px}
 .rank .t{flex:1;min-width:0}
 .rank .mv{display:flex;flex-direction:column;gap:4px}
 .rank.hosts li{cursor:default;touch-action:auto;user-select:auto;padding:10px 14px;align-items:flex-start}
+.rank.hosts.moving li+li{cursor:grab;touch-action:none;user-select:none}
+.rank.hosts li.drag{transform:rotate(-2deg) scale(1.03);box-shadow:6px 6px 0 var(--pink);cursor:grabbing;z-index:2;position:relative}
 .rank.hosts li::before{line-height:40px}
 .rank.hosts .av{align-self:flex-start;margin-top:4px}
 .rank.hosts .mv,.rank.hosts>li>.back{align-self:center}
@@ -177,7 +179,7 @@ label{font-weight:600;font-size:14px}
 .hist li:last-child{border-bottom:0;padding-bottom:0}
 .hist ol{margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .hist .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.hist a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.hist a{color:var(--ink);font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:7px}
 .won{background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-weight:700;font-size:12px;white-space:nowrap;transform:rotate(-2deg)}
 .tally2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tally2 div{border:2px solid var(--ink);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
@@ -235,7 +237,7 @@ label{font-weight:600;font-size:14px}
   .tabs .side-logo{padding:0;margin:0 0 4px -12px;border:0}
   .tabs .side-logo:hover{border-color:transparent}
   .tabs .side-logo img{width:110px;height:auto;display:block}
-  .tabs .side-club{padding:0 16px 18px;margin-bottom:10px;border-bottom:2px dotted var(--ink);font-size:14px}
+  .tabs .side-club{padding:0 16px;margin:8px 0 26px;font-size:14px;text-decoration:underline dotted 2px;text-underline-offset:10px}
   .tabs .side-gap{margin-top:auto}
   .app.side .top .wordmark{display:none}
   .top .av.me{margin-left:auto}
@@ -692,7 +694,7 @@ V.history = () => {
 
 V.club = () => `
   ${head(['dashboard','home'])}
-  <div class="row">${illo('club-avatar', 84, 'round')}<div class="stack" style="flex:1;gap:8px"><h2>${esc(S.club)}</h2><p class="sub">${ROTA.length} of 20 members</p></div></div>
+  <div class="stack" style="gap:6px"><h2>${esc(S.club)}</h2><p class="sub" style="font-weight:600">${ROTA.length} of 20 members</p></div>
   <div class="stack" style="gap:8px"><label for="club-name">Club name</label><input type="text" id="club-name" value="${esc(S.club)}"></div>
   <div class="stack" style="gap:8px"><label for="club-desc">Description</label><textarea id="club-desc" rows="4" maxlength="200">${esc(S.desc)}</textarea>
     <p class="sub">New people see the name and description on the invite screen. Any member can change them.</p></div>
@@ -710,7 +712,7 @@ V.club = () => `
   <section class="stack" id="host-order">
     <div class="row between"><h2>Members</h2>${ROTA.length > 2 ? `<button class="back" data-act="reorder">${S.reorder ? 'Done' : 'Change order'}</button>` : ''}</div>
     <p class="sub">${S.reorder ? `${host()} stays first${S.meeting ? ' since they\'re hosting ' + S.meeting.day : ''}. Move everyone else up or down.` : ROTA.length > 1 ? 'Listed in hosting order. Everyone takes a turn, and any member can change it.' : 'Just you so far. People join in the order they arrive, and everyone takes a turn hosting.'}</p>
-    <ol class="rank hosts">${order().map(([w,c],i) => `<li><div class="av ${c}">${w[0]}</div><div class="what"><h3>${w}${w==='You' ? ' <span class="sub">(that\'s you)</span>' : ''}</h3>
+    <ol class="rank hosts${S.reorder ? ' moving' : ''}" id="hosts">${order().map(([w,c],i) => `<li data-w="${w}"><div class="av ${c}">${w[0]}</div><div class="what"><h3>${w}${w==='You' ? ' <span class="sub">(that\'s you)</span>' : ''}</h3>
       ${S.confirm === w ? `<p class="sub">Remove ${w}? Everyone will see who did it.</p><div class="row" style="margin-top:8px"><button class="btn" data-act="kick" data-v="${w}">Remove</button><button class="back" data-act="cancel">Cancel</button></div>`
       : `<p class="sub">${i===0 ? (S.meeting ? 'Hosting ' + S.meeting.day : 'Hosts first') : turn(i) ? 'Hosts in ' + turn(i) : 'Turn ' + (i+1)}</p>`}</div>
       ${S.reorder ? (i > 0 ? `<div class="mv"><button data-act="hmv" data-v="${w}" data-d="-1" aria-label="Move ${w} earlier" ${i===1?'disabled':''}>↑</button><button data-act="hmv" data-v="${w}" data-d="1" aria-label="Move ${w} later" ${i===ROTA.length-1?'disabled':''}>↓</button></div>` : '')
@@ -820,6 +822,7 @@ function render(){
   document.querySelectorAll('.proto a').forEach(a => a.getAttribute('href') === '#'+r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   document.querySelectorAll('.tabs a').forEach(a => (a.dataset.tab||'').split(' ').includes(r) ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   if (r === 'rank') drag();
+  if (r === 'club' && S.reorder) dragHosts();
   if (r === 'bring') rollIn();
 }
 function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; S.flash = ''; S.confirm = null; S.editShelf = false; S.pasting = false; S.badLink = false; S.reorder = false; S.orderMoved = false; S.flashFor = ''; try { history.replaceState(null,'','#'+r); } catch(e){} render(); window.scrollTo(0,0); }
@@ -950,6 +953,27 @@ function drag(){
   });
   const end = () => { if (!el) return; el.classList.remove('drag'); el = null;
     S.order = [...ol.children].map(li => li.dataset.id); };
+  ol.addEventListener('pointerup', end); ol.addEventListener('pointercancel', end);
+}
+// hosting order: in Change order mode, drag anyone after the current host to a new turn
+function dragHosts(){
+  const ol = $('#hosts'); if (!ol) return; let el = null;
+  ol.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const li = e.target.closest('li'); if (!li || li === ol.firstElementChild) return;
+    el = li; el.classList.add('drag'); ol.setPointerCapture(e.pointerId);
+  });
+  ol.addEventListener('pointermove', e => {
+    if (!el) return;
+    for (const o of [...ol.children].slice(1)){ if (o === el) continue;
+      const b = o.getBoundingClientRect(), mid = b.top + b.height/2;
+      if (e.clientY > b.top && e.clientY < b.bottom){ ol.insertBefore(el, e.clientY < mid ? o : o.nextSibling); break; }
+    }
+  });
+  const end = () => { if (!el) return; el.classList.remove('drag'); el = null;
+    const names = [...ol.children].map(li => li.dataset.w), o = order();
+    if (names.join() !== o.map(x => x[0]).join()){ swap(ROTA, names.map(n => o.find(x => x[0] === n))); S.hostIdx = 0; S.orderMoved = true; }
+    render(); };
   ol.addEventListener('pointerup', end); ol.addEventListener('pointercancel', end);
 }
 // bring list: rows roll in as they come into view, and the card rides up over the art as you scroll
