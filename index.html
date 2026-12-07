@@ -41,6 +41,15 @@ button{cursor:pointer}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .16 0 0 0 0 .47 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 main{flex:1;padding:28px 24px 40px;display:flex;flex-direction:column;gap:32px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.clubtabs{display:flex;gap:4px;padding:4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.clubtabs::-webkit-scrollbar{display:none}
+.clubtabs button{flex:0 0 auto;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.clubtabs button[aria-selected="true"]{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+.clubtabs button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.myclubs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.myclubs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
+.myclubs strong{display:block}
+.myclubs select{min-height:44px;padding:0 36px 0 12px;border:2px solid var(--ink);border-radius:8px;font:inherit;font-weight:600;font-size:14px;color:var(--ink);appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%231E2A78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center/20px}
 .wordmark{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .wordmark{display:block;margin:-6px 0 -6px -12px}
 .wordmark .logo{display:block;width:90px;height:auto}
@@ -280,7 +289,7 @@ label{font-weight:600;font-size:14px}
 <body>
 <nav class="proto mono" aria-label="Prototype screens">
   <span>Screens</span>
-  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a>
+  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
 </nav>
 <div class="app">
   <div class="grain" aria-hidden="true"></div>
@@ -539,6 +548,7 @@ invite: () => `
 
 dashboard: (mode) => `
   ${head()}
+  ${clubTabs()}
   <div class="cols"><div class="col lead">
   ${setup()}
   ${hero(mode)}
@@ -739,6 +749,7 @@ V.profile = () => {
   const chips = (k, list) => `<div class="row">${list.map(c => `<button class="chip" data-act="tog" data-v="${k}:${c}" aria-pressed="${S.on.has(k+':'+c)}">${c}</button>`).join('')}</div>`;
   return `
   ${head(['dashboard','home'])}
+  ${clubTabs()}
   <div class="row">${illo('avatar', 84, 'round')}<div class="stack" style="flex:1;gap:8px"><h1>You</h1><p class="sub">${S.fresh ? 'Started the club' : 'Member since March'}</p></div></div>
   <div class="stack"><label for="prof-name">Name</label><input type="text" id="prof-name" placeholder="First name is plenty" value="${esc(S.name)}"></div>
   <div class="stack"><h2>Favorites</h2><p class="sub">${PAST.length ? 'Just for you. The group doesn\'t see your favorites. Tap a book to add or remove it.' : 'Books the club has read show up here. Pick your favorites; only you see them.'}</p>
@@ -747,7 +758,10 @@ V.profile = () => {
   <div class="stack"><h2>Dietary</h2>${chips('diet',['Vegetarian','Vegan','Gluten-free','No dairy','No nuts','No alcohol'])}
     <p class="sub">Only the host sees these, as a headcount.</p></div>
   <div class="stack"><h2>Remind me</h2>${chips('rem',['A week before','The day before'])}</div>
-  <div class="stack"><h2>${esc(S.club)}</h2><button class="back" style="align-self:flex-start" data-go="club">Manage Club</button></div>`;
+  ${CLUBS && CLUBS.length > 1 ? `<div class="stack"><h2>Your clubs</h2><p class="sub">Your primary club opens first. Secondary and tertiary follow it in the tabs at the top. This only changes what you see.</p>
+    <ul class="myclubs">${CLUBS.map((c,i) => `<li><div><strong>${esc(clubName(c))}</strong><button class="back" data-act="manageclub" data-i="${i}">Manage Club</button></div>
+      <select data-rank="${i}" aria-label="Order for ${esc(clubName(c))}">${CLUBS.map((_,j) => `<option value="${j}" ${i===j?'selected':''}>${RANKS[j]}</option>`).join('')}</select></li>`).join('')}</ul></div>`
+  : `<div class="stack"><h2>${esc(S.club)}</h2><button class="back" style="align-self:flex-start" data-go="club">Manage Club</button></div>`}`;
 };
 
 
@@ -757,6 +771,7 @@ let SAMPLE = null;
 const snap = () => ({S: structuredClone(S), ROTA: structuredClone(ROTA), PAST: structuredClone(PAST), OTHERS: structuredClone(OTHERS), HISTORY: structuredClone(HISTORY)});
 const swap = (arr, to) => { arr.splice(0, arr.length, ...to); };
 function startClub(name, club, desc){
+  if (CLUBS){ switchClub(CLUBS[0]); CLUBS = null; CUR = null; }
   if (!SAMPLE) SAMPLE = snap();
   swap(ROTA, [['You','','']]); swap(PAST, []); swap(OTHERS, []); swap(HISTORY, []);
   Object.assign(S, {name, club, desc, fresh:true, shared:false, hideStart:false, meeting:null, hostIdx:0, list:[], order:[], ranked:false, rounds:null, official:null,
@@ -765,6 +780,37 @@ function startClub(name, club, desc){
 function sampleClub(){ if (!SAMPLE) return; const k = structuredClone(SAMPLE);
   swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTHERS); swap(HISTORY, k.HISTORY);
   Object.keys(S).forEach(x => delete S[x]); Object.assign(S, k.S); SAMPLE = null; }
+
+// ---------- belonging to more than one club (up to 3) ----------
+// CLUBS is in the member's own view order: [primary, secondary, tertiary]. The order only changes their view.
+const RANKS = ['Primary','Secondary','Tertiary'], MAX_CLUBS = 3;
+let CLUBS = null, CUR = null;
+function loadSnap(k){ swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTHERS); swap(HISTORY, k.HISTORY);
+  Object.keys(S).forEach(x => delete S[x]); Object.assign(S, k.S); }
+const clubName = c => c === CUR ? S.club : c.data.S.club;
+function switchClub(c){ if (!CLUBS || !c || c === CUR) return;
+  const me = {name: S.name, on: S.on}; // you are the same person in every club
+  CUR.data = snap(); loadSnap(structuredClone(c.data)); Object.assign(S, me); c.data = null; CUR = c; }
+function otherClub(base, o){ const k = structuredClone(base);
+  Object.assign(k.S, {club:o.club, desc:o.desc, link:o.link, meeting:o.meeting, hostIdx:0, rsvp:null, list:o.list, order:o.list.slice(), ranked:false, rounds:null, round:0, official:null,
+    bring:o.rota.map(([w,c],i) => ({w, c, v: i===0 && o.meeting ? 'Hosting' : ''})), notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:o.log, fresh:false, shared:true, hideStart:true, more:{}, shelfPage:0, favPage:0, editShelf:false, adding:false});
+  k.ROTA = o.rota; k.PAST = o.past; k.OTHERS = o.ballots; k.HISTORY = o.history; return k; }
+function multiClubs(){
+  if (S.fresh) sampleClub();
+  if (CLUBS){ switchClub(CLUBS[0]); return; }
+  const base = snap(); CUR = {id:'cool', data:null};
+  const thu = {id:'thu', data: otherClub(base, {club:'Thursday Night Reads', desc:'Work friends, one book a month, usually something we can finish.', link:'bookit.example/join/fern-heron-07',
+    meeting:{date:new Date(2027,0,7),day:'Thu, Jan 7',time:'7:00 pm',place:"Ana's place",pill:'55 days to go',book:'Reading Orbital by Samantha Harvey.',reading:{t:'Orbital',a:'Samantha Harvey',k:'k5'}},
+    rota:[['Ana','a3','Jan'],['You','','Feb'],['Rosa','a2','Mar'],['Kim','a4','Apr'],['Bea','','May']], list:['time','woods','martyr'],
+    past: base.PAST.slice(6), ballots:[['time','woods','martyr'],['woods','time','martyr'],['martyr','time','woods'],['time','martyr','woods']],
+    history: base.HISTORY.slice(1,3), log:[['Kim joined','Oct 30'],['Ana changed the hosting order','Oct 2']]})};
+  const fam = {id:'fam', data: otherClub(base, {club:'The Cousins Club', desc:'Cousins on three time zones. We meet on video.', link:'bookit.example/join/pine-otter-88',
+    meeting:null, rota:[['Theo','a2',''],['You','',''],['Nia','a3',''],['Gus','a4','']], list:[], past: base.PAST.slice(0,2), ballots:[], history:[], log:[['Nia joined','Nov 9']]})};
+  CLUBS = [CUR, thu, fam];
+}
+function moveClub(i, to){ const [c] = CLUBS.splice(i, 1); CLUBS.splice(to, 0, c); }
+const clubTabs = () => CLUBS && CLUBS.length > 1 ? `<div class="clubtabs" role="tablist" aria-label="Your clubs">${CLUBS.map((c,i) =>
+  `<button role="tab" data-act="club" data-i="${i}" aria-selected="${c===CUR}">${esc(clubName(c))}</button>`).join('')}</div>` : '';
 
 V.start = () => `
   <div class="top"><span class="wordmark">${LOGO}</span></div>
@@ -829,7 +875,8 @@ function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; 
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
 
 document.addEventListener('click', e => {
-  const l = e.target.closest('a[href^="#"]'); if (l){ e.preventDefault(); if (l.closest('.proto') && S.fresh && l.getAttribute('href') !== '#start') sampleClub(); return go(l.getAttribute('href').slice(1)); }
+  const l = e.target.closest('a[href^="#"]'); if (l){ e.preventDefault(); if (l.getAttribute('href') === '#multi'){ multiClubs(); return go('dashboard'); }
+    if (l.closest('.proto') && S.fresh && l.getAttribute('href') !== '#start') sampleClub(); return go(l.getAttribute('href').slice(1)); }
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
   const mv = e.target.closest('[data-mv]');
   if (mv){ const id = mv.closest('li').dataset.id, i = S.order.indexOf(id), j = i + +mv.dataset.mv;
@@ -837,6 +884,8 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const d = a.dataset, val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   switch (d.act){
+    case 'club': switchClub(CLUBS[+d.i]); break;
+    case 'manageclub': switchClub(CLUBS[+d.i]); return go('club');
     case 'join': S.name = val('join-name'); return go('dashboard');
     case 'page': S.favPage += +d.v; break;
     case 'open': S.noteBook = d.v; return go('notes', true);
@@ -932,6 +981,7 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('change', e => { if (e.target.id === 'prof-name') S.name = e.target.value.trim();
+  if (e.target.dataset.rank !== undefined){ moveClub(+e.target.dataset.rank, +e.target.value); render(); const sel = document.querySelector(`[data-rank="${e.target.value}"]`); if (sel) sel.focus(); }
   if (e.target.id === 'club-desc' && e.target.value.trim() !== S.desc){ S.desc = e.target.value.trim(); S.log.unshift(['You changed the club description','Just now']); render(); }
   if (e.target.id === 'club-name' && e.target.value.trim() && e.target.value.trim() !== S.club){ S.club = e.target.value.trim(); S.log.unshift(['You renamed the club','Just now']); render(); } });
 
