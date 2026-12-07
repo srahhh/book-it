@@ -45,6 +45,7 @@ main{flex:1;padding:28px 24px 40px;display:flex;flex-direction:column;gap:32px}
 .clubtabs::-webkit-scrollbar{display:none}
 .clubtabs button{flex:0 0 auto;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
 .clubtabs button[aria-selected="true"]{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+.clubtabs .need{display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px var(--ink);vertical-align:2px}
 .clubtabs button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .myclubs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .myclubs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
@@ -297,7 +298,7 @@ label{font-weight:600;font-size:14px}
   <nav class="tabs" id="tabs" aria-label="Club">
     <a class="side-only side-logo" href="#dashboard" aria-label="Book It home"><img src="assets/logo-book.png" alt="Book It"></a><p class="side-only side-club mono" id="side-club"></p>
     <a href="#dashboard" data-tab="dashboard reminder unset">Home</a><a href="#shortlist" data-tab="shortlist rank reveal history">Vote</a><a href="#bring" data-tab="bring">Bring</a><a href="#notes" data-tab="notes">Notes</a>
-    <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile">Your profile</a>
+    <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile another">Your profile</a>
   </nav>
 </div>
 
@@ -522,7 +523,12 @@ function noVote(){
 
 // ---------- screens ----------
 const V = {
-invite: () => `
+invite: () => CLUBS && CLUBS.length >= MAX_CLUBS ? `
+  <div class="top"><span class="wordmark">${LOGO}</span></div>
+  ${illo('invite-hero', 150)}
+  <div class="stack"><p class="mono">Maya invited you to Saturday Salon</p><h1>You're in 3 clubs</h1>
+    <p>That's the most Book It allows. Leave one to join this one.</p></div>
+  <button class="btn" data-go="profile">See your clubs</button>` : `
   <div class="top"><span class="wordmark">${LOGO}</span></div>
   ${illo('invite-hero', 150)}
   <div class="stack">
@@ -549,6 +555,7 @@ invite: () => `
 dashboard: (mode) => `
   ${head()}
   ${clubTabs()}
+  ${clubNote()}
   <div class="cols"><div class="col lead">
   ${setup()}
   ${hero(mode)}
@@ -732,12 +739,27 @@ V.club = () => `
   <section class="stack"><h2>Recent changes</h2>
     <div>${S.log.map(([t,w]) => `<div class="claim"><div class="what"><p>${esc(t)}</p></div><span class="sub">${w}</span></div>`).join('')}</div>
   </section>`;
+V.another = () => {
+  const full = CLUBS && CLUBS.length >= MAX_CLUBS;
+  return `
+  ${head(['profile','your profile'])}
+  <div class="stack"><h1>Join or start another club</h1><p>${full ? limitNote + ' Leave one to make room.' : 'You can be in up to 3 clubs. Each one gets its own tab on Home, in the order you choose.'}</p></div>
+  ${full ? `<button class="btn" data-go="profile">See your clubs</button>` : `
+  <section class="card stack"><h2>Got an invite?</h2>
+    <div class="stack" style="gap:8px"><label for="ac-link">Paste your invite link</label><input type="text" id="ac-link" placeholder="bookit.example/join/…" ${S.badLink?'aria-invalid="true"':''}></div>
+    <p class="sub" ${S.badLink ? 'role="alert"' : ''}>${S.badLink ? 'That doesn\'t look like a Book It invite. Ask whoever invited you to send the link again.' : 'Usually you can just tap the link in your text. This is for when you opened Book It on its own.'}</p>
+    <button class="btn" data-act="joinanother">Open invite</button></section>
+  <section class="card y stack"><h2>Start a new one</h2>
+    <div class="stack" style="gap:8px"><label for="ac-club">Club name</label><input type="text" id="ac-club" placeholder="Thursday Night Reads"></div>
+    <div class="stack" style="gap:8px"><label for="ac-desc">What's it like? (optional)</label><input type="text" id="ac-desc" placeholder="Work friends, one book a month…"></div>
+    <button class="btn" data-act="startanother">Start the club!</button></section>`}`;
+};
 V.leave = () => `
   ${head(['club','club'])}
   <div class="stack"><h1>Leave ${esc(S.club)}?</h1>
     <p>You'll come off the member list and the hosting order. To get back in, someone will have to send you the club link again.</p>
     <p class="sub">Your notes and stickers stay.</p></div>
-  <div class="stack"><button class="btn wide" data-go="left">Leave the club</button><button class="btn p wide" data-go="club">Stay</button></div>`;
+  <div class="stack"><button class="btn wide" data-act="leaveclub">Leave the club</button><button class="btn p wide" data-go="club">Stay</button></div>`;
 V.left = () => `
   <div class="top"><span class="wordmark">${LOGO}</span></div>
   <div class="stack"><h1>You've left</h1><p>You're no longer in ${esc(S.club)}. Ask a member for the club link if you change your mind.</p></div>
@@ -760,8 +782,10 @@ V.profile = () => {
   <div class="stack"><h2>Remind me</h2>${chips('rem',['A week before','The day before'])}</div>
   ${CLUBS && CLUBS.length > 1 ? `<div class="stack"><h2>Your clubs</h2><p class="sub">Your primary club opens first. Secondary and tertiary follow it in the tabs at the top. This only changes what you see.</p>
     <ul class="myclubs">${CLUBS.map((c,i) => `<li><div><strong>${esc(clubName(c))}</strong><button class="back" data-act="manageclub" data-i="${i}">Manage Club</button></div>
-      <select data-rank="${i}" aria-label="Order for ${esc(clubName(c))}">${CLUBS.map((_,j) => `<option value="${j}" ${i===j?'selected':''}>${RANKS[j]}</option>`).join('')}</select></li>`).join('')}</ul></div>`
-  : `<div class="stack"><h2>${esc(S.club)}</h2><button class="back" style="align-self:flex-start" data-go="club">Manage Club</button></div>`}`;
+      <select data-rank="${i}" aria-label="Order for ${esc(clubName(c))}">${CLUBS.map((_,j) => `<option value="${j}" ${i===j?'selected':''}>${RANKS[j]}</option>`).join('')}</select></li>`).join('')}</ul>
+    ${CLUBS.length < MAX_CLUBS ? `<button class="back ic" style="align-self:flex-start" data-go="another">Join or start another club${PLUS}</button>` : `<p class="sub">${limitNote}</p>`}</div>`
+  : `<div class="stack"><h2>${esc(S.club)}</h2><button class="back" style="align-self:flex-start" data-go="club">Manage Club</button>
+    <button class="back ic" style="align-self:flex-start" data-go="another">Join or start another club${PLUS}</button></div>`}`;
 };
 
 
@@ -770,13 +794,15 @@ V.profile = () => {
 let SAMPLE = null;
 const snap = () => ({S: structuredClone(S), ROTA: structuredClone(ROTA), PAST: structuredClone(PAST), OTHERS: structuredClone(OTHERS), HISTORY: structuredClone(HISTORY)});
 const swap = (arr, to) => { arr.splice(0, arr.length, ...to); };
+const PRISTINE = snap(); // the sample club as the page first loads, for the prototype's demo links
 function startClub(name, club, desc){
   if (CLUBS){ switchClub(CLUBS[0]); CLUBS = null; CUR = null; }
   if (!SAMPLE) SAMPLE = snap();
   swap(ROTA, [['You','','']]); swap(PAST, []); swap(OTHERS, []); swap(HISTORY, []);
-  Object.assign(S, {name, club, desc, fresh:true, shared:false, hideStart:false, meeting:null, hostIdx:0, list:[], order:[], ranked:false, rounds:null, official:null,
-    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', more:{}, shelfPage:0, favPage:0, histWho:'', histPicks:false, histYear:null, firstLater:false, pickFirst:false});
+  Object.assign(S, freshFields(name, club, desc));
 }
+const freshFields = (name, club, desc) => ({name, club, desc, fresh:true, shared:false, hideStart:false, meeting:null, hostIdx:0, list:[], order:[], ranked:false, rounds:null, official:null,
+    bring:[{w:'You',c:'',v:''}], notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:[['You started the club','Just now']], rsvp:null, link:'bookit.example/join/' + 'maple-wren-21', sort:'recent', more:{}, shelfPage:0, favPage:0, histWho:'', histPicks:false, histYear:null, firstLater:false, pickFirst:false});
 function sampleClub(){ if (!SAMPLE) return; const k = structuredClone(SAMPLE);
   swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTHERS); swap(HISTORY, k.HISTORY);
   Object.keys(S).forEach(x => delete S[x]); Object.assign(S, k.S); SAMPLE = null; }
@@ -796,8 +822,8 @@ function otherClub(base, o){ const k = structuredClone(base);
     bring:o.rota.map(([w,c],i) => ({w, c, v: i===0 && o.meeting ? 'Hosting' : ''})), notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:o.log, fresh:false, shared:true, hideStart:true, more:{}, shelfPage:0, favPage:0, editShelf:false, adding:false});
   k.ROTA = o.rota; k.PAST = o.past; k.OTHERS = o.ballots; k.HISTORY = o.history; return k; }
 function multiClubs(){
-  if (S.fresh) sampleClub();
-  if (CLUBS){ switchClub(CLUBS[0]); return; }
+  const me = {name: S.name, on: S.on}; CLUBS = null; CUR = null; SAMPLE = null;
+  loadSnap(structuredClone(PRISTINE)); Object.assign(S, me);
   const base = snap(); CUR = {id:'cool', data:null};
   const thu = {id:'thu', data: otherClub(base, {club:'Thursday Night Reads', desc:'Work friends, one book a month, usually something we can finish.', link:'bookit.example/join/fern-heron-07',
     meeting:{date:new Date(2027,0,7),day:'Thu, Jan 7',time:'7:00 pm',place:"Ana's place",pill:'55 days to go',book:'Reading Orbital by Samantha Harvey.',reading:{t:'Orbital',a:'Samantha Harvey',k:'k5'}},
@@ -808,9 +834,20 @@ function multiClubs(){
     meeting:null, rota:[['Theo','a2',''],['You','',''],['Nia','a3',''],['Gus','a4','']], list:[], past: base.PAST.slice(0,2), ballots:[], history:[], log:[['Nia joined','Nov 9']]})};
   CLUBS = [CUR, thu, fam];
 }
+function addClub(k){ if (!CLUBS){ CUR = {id:'c0', data:null}; CLUBS = [CUR]; } const c = {id:'c'+CLUBS.length+Date.now(), data:k}; CLUBS.push(c); switchClub(c); }
+function newClubSnap(club, desc){ const k = snap(); Object.assign(k.S, freshFields(S.name, club, desc)); k.ROTA = [['You','','']]; k.PAST = []; k.OTHERS = []; k.HISTORY = []; return k; }
+function joinedClubSnap(){ const base = snap(); return otherClub(base, {club:'Second Chapter Society', desc:'Neighbors on Elm Street. We read slow and eat well.', link:'bookit.example/join/birch-quail-30',
+  meeting:{date:new Date(2027,0,14),day:'Thu, Jan 14',time:'6:30 pm',place:"June's place",pill:'62 days to go',book:'Reading The God of the Woods by Liz Moore.',reading:{t:'The God of the Woods',a:'Liz Moore',k:'k3'}},
+  rota:[['June','a2','Jan'],['Omar','a3','Feb'],['Lou','a4','Mar'],['You','','Apr']], list:[], past: base.PAST.slice(3,6), ballots:[], history:[], log:[['You joined','Just now']]}); }
+function leaveClub(){ const gone = S.club, i = CLUBS.indexOf(CUR); CLUBS.splice(i, 1); const next = CLUBS[0], me = {name: S.name, on: S.on};
+  loadSnap(structuredClone(next.data)); Object.assign(S, me); next.data = null; CUR = next; if (CLUBS.length === 1){ CLUBS = null; CUR = null; } return gone; }
+const needsYou = c => { if (c === CUR) return false; const k = c.data.S; return !!k.meeting && ((k.list.length > 1 && !k.ranked && !k.official) || k.bring.some(b => b.w === 'You' && !b.v)); };
+let NOTE = '';
+const limitNote = `You're in ${MAX_CLUBS} clubs, the most Book It allows.`;
 function moveClub(i, to){ const [c] = CLUBS.splice(i, 1); CLUBS.splice(to, 0, c); }
 const clubTabs = () => CLUBS && CLUBS.length > 1 ? `<div class="clubtabs" role="tablist" aria-label="Your clubs">${CLUBS.map((c,i) =>
-  `<button role="tab" data-act="club" data-i="${i}" aria-selected="${c===CUR}">${esc(clubName(c))}</button>`).join('')}</div>` : '';
+  `<button role="tab" data-act="club" data-i="${i}" aria-selected="${c===CUR}">${esc(clubName(c))}${needsYou(c) ? '<span class="need" aria-hidden="true"></span><span class="sr">, needs you</span>' : ''}</button>`).join('')}</div>` : '';
+const clubNote = () => { const n = NOTE; NOTE = ''; return n ? `<p class="sub" role="status">${esc(n)}</p>` : ''; };
 
 V.start = () => `
   <div class="top"><span class="wordmark">${LOGO}</span></div>
@@ -885,6 +922,11 @@ document.addEventListener('click', e => {
   const d = a.dataset, val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   switch (d.act){
     case 'club': switchClub(CLUBS[+d.i]); break;
+    case 'leaveclub': if (!CLUBS) return go('left'); NOTE = 'You left ' + leaveClub() + '.'; return go('dashboard');
+    case 'joinanother': { const v = val('ac-link'); if (!/\/join\/[\w-]+/.test(v)){ S.badLink = true; break; }
+      addClub(joinedClubSnap()); NOTE = 'You joined ' + S.club + '. It\'s your ' + RANKS[CLUBS.length-1].toLowerCase() + ' club; change that in your profile.'; return go('dashboard'); }
+    case 'startanother': { const club = val('ac-club'); if (!club){ document.getElementById('ac-club').focus(); return; }
+      addClub(newClubSnap(club, val('ac-desc'))); NOTE = ''; return go('dashboard'); }
     case 'manageclub': switchClub(CLUBS[+d.i]); return go('club');
     case 'join': S.name = val('join-name'); return go('dashboard');
     case 'page': S.favPage += +d.v; break;
