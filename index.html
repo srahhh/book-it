@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book It Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=League+Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one phone-width column of stacked "printed" blocks; three riso inks on paper, overprinted and slightly off-register. Single theme by choice. */
 :root{
@@ -285,6 +285,167 @@ label{font-weight:600;font-size:14px}
   .vote:has(.strip) .strip .cover{width:100%;--w:140px !important}
   .vote:has(.strip)>.row:last-child{align-self:end;flex-direction:column;align-items:stretch}
 }
+
+/* ===== Soft style, Dec 2026: matches the Figma redesign (Instrument Serif + League Spartan, borderless cards, charcoal ink) ===== */
+:root{
+  --ink:#2F2F2F; --line:#5C5C62; --muted:#868686; --pink:#F5A2CC; --paper:#FCFBF8; --page:#F9F7F3; --card:#FCFCFC; --dusk:#545451; --hair:#EEEEEE; --ph:#E2E0DB; --oat:#F6F2E6; --butter:#FEECA5; --yellow:#FFD92E;
+  --font-display:'Instrument Serif',Georgia,'Times New Roman',serif; --font-ui:'League Spartan',system-ui,-apple-system,'Segoe UI',sans-serif; --font-body:var(--font-ui);
+}
+body{background:var(--page);color:var(--ink);font-family:var(--font-ui)}
+.app{background:var(--page)}
+.grain{display:none}
+.proto{background:#2F2F2F}
+.proto a[aria-current="page"]{color:#2F2F2F}
+h1,h2{font-family:var(--font-display);font-weight:400;color:var(--ink)}
+h1{font-size:40px;line-height:1;letter-spacing:.01em}
+h2{font-size:28px;line-height:1.25;letter-spacing:0}
+h3{font-family:var(--font-ui)}
+p,.sub{font-family:var(--font-display);font-size:16px;line-height:1.4;letter-spacing:.01em}
+.sub{opacity:.85}
+.mono,label,.chip,.btn,.back,.ext,.tabs a,.clubtabs button,input,select,textarea,.pill{font-family:var(--font-ui)}
+.mono{font-size:12px;font-weight:600;color:var(--line)}
+label{color:var(--line);font-size:14px;font-weight:600}
+:focus-visible{outline-color:var(--line)}
+
+/* buttons, links, chips, fields */
+.btn{font-weight:600;font-size:14px;background:var(--pink);color:var(--ink);border:2px solid var(--line);box-shadow:none;letter-spacing:0}
+.btn:active{transform:none;box-shadow:none;filter:brightness(.96)}
+.btn.p{background:var(--paper);color:var(--line)} .btn.y{background:var(--yellow)}
+.back,.ext{font-size:12px;font-weight:600;color:var(--line);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.back.lk{display:inline-flex;align-items:center;gap:5px}
+.back .ib{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.7);text-decoration:none}
+.back.ic svg{width:14px;height:14px}
+.chip{border-color:var(--line);color:var(--line);background:var(--paper)}
+.chip[aria-pressed="true"]{background:var(--yellow);box-shadow:none;color:var(--ink)}
+.chip[aria-pressed="true"]::after{content:"";display:inline-block;width:9px;height:5px;margin:0 0 3px 8px;border-left:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg)}
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=month],textarea{border-color:var(--line);background:#fff;font-size:16px}
+input::placeholder,textarea::placeholder{color:#707076;opacity:1}
+.pill{align-self:flex-start;display:inline-block;background:#fff;color:var(--line);font-weight:600;font-size:13px;line-height:1.3;padding:5px 12px;border-radius:6px}
+
+/* surfaces */
+.card,.card.y,.card.b,.card.flat{border:0;box-shadow:none;background:var(--card)}
+.banner{border:0;box-shadow:none}
+.card .ph{height:132px;margin:0 0 4px;border-radius:8px;background:var(--ph)}
+.card.addopt{border:1px dashed var(--line)}
+.book h3{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1.15}
+.addopt h2{font-size:28px}
+.illo{background:var(--ph);background-image:none;border:0;border-radius:9px;justify-content:flex-end;align-items:flex-end;padding:10px 12px}
+.illo span{background:none;color:var(--muted);padding:0}
+.illo.round{background:var(--ph)}
+.bleed{background:var(--ph);color:var(--ink)}
+.bleed h1{color:var(--ink)}
+.bleed .phl{position:absolute;right:16px;bottom:56px;color:var(--muted)}
+.clubtabs{border:0;background:var(--paper)}
+.clubtabs button{color:var(--line);font-size:12px}
+.clubtabs button[aria-selected="true"]{box-shadow:none;color:var(--ink)}
+.clubtabs .need{box-shadow:none}
+.myclubs li{border:1px solid var(--hair);background:var(--card)}
+.myclubs select{border:1px solid var(--hair);background-color:#fff;color:var(--line);font-size:14px}
+.myclubs li:first-child select{background-color:var(--yellow);color:var(--ink)}
+
+/* the next meeting */
+.hero{background:none;color:var(--ink);padding:0;gap:20px;overflow:visible;border-radius:0}
+.hero::before,.hero::after{display:none}
+.hero .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero .rsvpn{font-size:13px;font-weight:500;color:var(--line)}
+.hero h2.date{font-size:40px;line-height:1;font-weight:400;color:var(--ink)}
+.hero .upn{display:block;color:var(--muted)}
+.hero p{color:var(--ink)}
+.hero .art{background:var(--ph);border-radius:9px;min-height:300px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.hero .art .phl{color:var(--muted);align-self:flex-end}
+.hero .links{display:flex;gap:20px;flex-wrap:wrap}
+.hero .chip{border-color:var(--line)}
+.count{display:none}
+
+/* covers, genre, notes */
+.cover{border:0;border-radius:4px}
+.cover.real span{display:none}
+.genre{transform:none;border-radius:6px;padding:4px 10px;color:#fff;font-size:13px;background:#86660A}
+.genre.tilt{transform:rotate(-4deg);display:inline-block}
+.g-mystery{background:#7712E3}.g-literary{background:#AD5028}.g-historical{background:#D81071}.g-humor{background:#2F5BD3}.g-scifi{background:#17777F}.g-romance{background:#A51FA8}.g-thriller{background:#C42B23}.g-horror{background:#464545}.g-biography{background:#1E2A78}.g-other{background:#86660A}
+.note{border:0;padding:0;display:flex;gap:8px;align-items:center;font-family:var(--font-ui);font-size:14px;line-height:1.45;color:#575458}
+.note .av{width:32px;height:32px}
+.won{border:0;background:var(--yellow);transform:none;border-radius:6px}
+
+/* avatars */
+.av{border-color:var(--line)}
+.av.pic{display:block;flex:none;width:42px;height:42px;border:0;border-radius:50%;padding:0;background:var(--oat);object-fit:cover}
+button.av.me.pic{width:42px;height:42px;padding:0;border:0;background:none;box-shadow:none;overflow:hidden;border-radius:50%}
+button.av.me.pic img{width:100%;height:100%}
+.av.pic.xl{width:84px;height:84px}
+.avbig{border:0;background:none;padding:0;border-radius:50%;flex:none}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.avgrid button,.avrow button[role=radio]{position:relative;border:0;background:none;padding:0;border-radius:50%}
+.avgrid .av.pic{width:100%;height:auto;aspect-ratio:1}
+.avrow .av.pic{width:44px;height:44px}
+.avgrid [aria-checked="true"],.avrow [aria-checked="true"]{outline:2px solid var(--ink);outline-offset:4px}
+.avgrid [aria-checked="true"]::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--yellow);border:1px solid var(--ink);display:grid;place-items:center;font-size:13px;color:var(--ink)}
+
+/* hosting order as small cards */
+.rota{gap:10px}
+.rota .who{background:var(--oat);border-radius:11px;padding:8px;min-width:68px;font-size:12px;font-weight:600;color:var(--ink)}
+.rota .who.me{background:var(--butter)}
+.rota .now .av{box-shadow:0 0 0 3px var(--pink)}
+.rota i{color:var(--line);font-weight:400}
+.rota .mono{font-weight:400;color:var(--ink);opacity:.85}
+
+/* lists */
+.claim{border-bottom:1px solid var(--hair)}
+.rank li{border:0;background:var(--card)}
+.rank li::before{font-family:var(--font-display);font-weight:400}
+.rank li.drag{box-shadow:0 8px 24px rgba(47,47,47,.14)}
+.rank .mv button{border:2px solid var(--line);color:var(--line)}
+.track{border-color:var(--line)} .fill{border-right-color:var(--line)}
+.steps h3{font-family:var(--font-display);font-weight:400;font-size:16px;letter-spacing:.02em}
+.steps .done h3{color:var(--muted);opacity:.85;font-weight:400}
+.steps .tick{border-color:var(--line);color:var(--ink);font-family:var(--font-ui)}
+.hist li{border-bottom-color:var(--hair)}
+.tally2 div{border:1px solid var(--hair);background:var(--card)}
+.tally2 b{font-family:var(--font-display);font-weight:400}
+.st{border-color:var(--line)}
+.q{font-family:var(--font-display);font-weight:400;font-size:20px}
+
+/* favorites: a heart badge on the ones you love, the rest fade back */
+.shelf button[aria-pressed]{position:relative}
+.shelf button[aria-pressed="true"] .cover{box-shadow:none}
+.shelf button[aria-pressed="true"]::after{content:"";position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' fill='%23fff'/%3E%3C/svg%3E") center/16px no-repeat}
+.shelf{border-bottom:2px solid var(--line)}
+
+/* what we've read: dusk band with a light riso dot-and-grain texture */
+.dark{position:relative;isolation:isolate;background:var(--dusk);margin:0 -24px -40px;padding:40px 24px 48px;color:#fff}
+.dark::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(245,162,204,.55) .7px,transparent 1.1px),radial-gradient(rgba(255,217,46,.45) .7px,transparent 1.1px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:7px 7px,11px 11px,160px 160px;background-position:0 0,4px 5px,0 0}
+.dark h2,.dark p,.dark .sub,.dark .back,.dark .shelf>button,.dark .shelf .tile,.dark label{color:#fff}
+.dark .shelf{border-bottom-color:#fff}
+.dark .card{color:var(--ink)} .dark .card label,.dark .card .back{color:var(--line)} .dark .card p{color:var(--ink)}
+
+/* drawn covers keep the brand palette with solid circles, as in Figma */
+.cover::before{mix-blend-mode:normal}
+.k1{--c1:#FFD92E;--c2:#FF62B1} .k2{--c1:#FF62B1;--c2:#FFD92E} .k3{--c1:#9DB6F5;--c2:#FF62B1}
+.k4{--c1:#FFD92E;--c2:#6C8BE8} .k5{--c1:#FCFBF8;--c2:#2F5BD3} .k6{--c1:#FFA9D5;--c2:#6C8BE8}
+.cover span{color:#1E2A78}
+.cover.k5{box-shadow:inset 0 0 0 1px var(--hair)}
+/* tab bar and sidebar */
+.tabs{border-top:1px solid var(--line);background:var(--paper)}
+.tabs a{color:var(--line)}
+.tabs a[aria-current="page"]{color:var(--ink)}
+@media (min-width:600px){
+  .dark{margin:0 -48px -48px;padding:40px 48px 48px}
+  .avgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (min-width:960px){
+  body{background:var(--page)}
+  .app.side{background:linear-gradient(90deg,var(--page) 255px,var(--hair) 255px 256px,var(--page) 256px)}
+  .tabs{background:none;border-top:0}
+  .tabs a{color:var(--ink)}
+  .tabs a:hover{border-color:var(--hair)}
+  .tabs a[aria-current="page"]{border-color:var(--line);box-shadow:none}
+  .tabs .side-club{color:var(--ink)}
+  .dark{margin:0;border-radius:12px;padding:32px 32px 40px}
+  .avgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .hero .art{min-height:220px}
+}
 </style>
 </head>
 <body>
@@ -298,7 +459,7 @@ label{font-weight:600;font-size:14px}
   <nav class="tabs" id="tabs" aria-label="Club">
     <a class="side-only side-logo" href="#dashboard" aria-label="Book It home"><img src="assets/logo-book.png" alt="Book It"></a><p class="side-only side-club mono" id="side-club"></p>
     <a href="#dashboard" data-tab="dashboard reminder unset">Home</a><a href="#shortlist" data-tab="shortlist rank reveal history">Vote</a><a href="#bring" data-tab="bring">Bring</a><a href="#notes" data-tab="notes">Notes</a>
-    <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile another">Your profile</a>
+    <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile another avatar">Your profile</a>
   </nav>
 </div>
 
@@ -356,6 +517,7 @@ const PAST = [
   {t:'The Seven Husbands of Evelyn Hugo',a:'Taylor Jenkins Reid',k:'k2',h:'Jo'},{t:'Klara and the Sun',a:'Kazuo Ishiguro',k:'k1',h:'Maya'},{t:'Normal People',a:'Sally Rooney',k:'k3',h:'Dana'},{t:'The Midnight Library',a:'Matt Haig',k:'k6',h:'Sam'}
 ];
 const S = {
+  avatar:'you', pickAv:null,
   noteKind:'Insight', draft:'',
   sort:'recent', more:{}, shelfPage:0, editShelf:false, histPicks:false, histWho:'',
   name:'', club:'Cool Babes Book Club', desc:'Some friends, one book a month, and a table full of wine, noms, cheer, and chatting!', favPage:0, rsvp:null, hostIdx:0, flash:'', confirm:null, nudge:null, resets:0,
@@ -390,12 +552,24 @@ S.notesBy = {[PAST[0].t]: S.notes}; S.noteBook = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COVERS = {}; // title -> image URL, filled from Open Library when the network allows
-const cover = (b, w) => `<div class="cover ${b.k}" style="--w:${w}px" aria-hidden="true"><span>${esc(b.t)}</span>${COVERS[b.t]?`<img src="${COVERS[b.t]}" alt="" onerror="this.remove()">`:''}</div>`;
+const REAL = {'James':'james','Martyr!':'martyr','The Ministry of Time':'ministry','Tomorrow, and Tomorrow, and Tomorrow':'tomorrow'}; // real cover art from the Figma file; everything else gets a drawn cover
+const cover = (b, w) => { const r = REAL[b.t] ? `assets/covers/${REAL[b.t]}.webp` : COVERS[b.t]; return `<div class="cover ${b.k}${r?' real':''}" style="--w:${w}px" aria-hidden="true"><span>${esc(b.t)}</span>${r?`<img src="${r}" alt="" onerror="this.remove()">`:''}</div>`; };
+// avatar pictures from the Figma avatar set; a person keeps the same one everywhere (the Bring list is the reference)
+const AVKEYS = ['you','priya','jo','maya','dana','sam','lena','ana','rosa','kim','bea','theo','nia','gus','june','omar','lou','hope','hayley','ariel','ardelle','jenna','staci','extra1','extra2','extra3','extra4','extra5','extra6','extra7','extra8','extra9'];
+const avImg = (k, cls='') => `<img class="av pic ${cls}" src="assets/avatars/${k}.webp" alt="" width="42" height="42">`;
+const avatar = (name, cls='') => { const k = name === 'You' ? (S.avatar || 'you') : String(name).toLowerCase(); return AVKEYS.includes(k) ? avImg(k, cls) : `<div class="av ${cls}">${esc(String(name)[0])}</div>`; };
+const GENRES = [['histor','historical'],['literary','literary'],['myster','mystery'],['sci','scifi'],['romance','romance'],['thrill','thriller'],['horror','horror'],['humor','humor'],['comed','humor'],['biog','biography'],['memoir','biography']];
+const gcls = g => 'g-' + ((GENRES.find(([k]) => String(g).toLowerCase().includes(k)) || [0,'other'])[1]);
+const WORDS = ['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+const ICAL = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M5 6h14v13H5zM5 10h14M9 4v4M15 4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICOPY = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IPEN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M14 7l3 3M4 20l4-1L19 8l-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const lk = (act, label, icon, v='') => `<button class="back lk" data-act="${act}"${v?` data-v="${v}"`:''}>${label}<span class="ib">${icon}</span></button>`;
 // logo: Sarah's tilted pink book (assets/logo-book.png); a drawn stand-in shows until the file is there
 const LOGO = `<img class="logo" src="assets/logo-book.png" alt="Book It" width="90" height="64.5">`;
 const ART = {'start-hero':'invite.jpg','invite-hero':'invite.jpg','reveal-waiting':'count.jpg','no-meeting':'no-meeting.jpg','notes-empty':'notes.jpg'}; // exported from the Figma file
-const illo = (slot, h, cls='') => `<div class="illo ${cls}" style="--h:${h}px" data-slot="${slot}"><span class="mono">Illo: ${slot}</span>${ART[slot]?`<img src="assets/${ART[slot]}" alt="" onerror="this.remove()">`:''}</div>`;
-const head = (back) => `<div class="top"><a class="wordmark" href="#dashboard">${LOGO}</a>${back?`<button class="back" data-go="${back[0]}">Back to ${back[1]}</button>`:`<button class="av me" data-go="profile" aria-label="Your profile and settings">${esc((S.name||'You')[0].toUpperCase())}</button>`}</div>`;
+const illo = (slot, h, cls='') => `<div class="illo ${cls}" style="--h:${h}px" data-slot="${slot}" aria-hidden="true"><span class="mono">Illustration</span></div>`; // grey placeholders while the new art is in progress
+const head = (back) => `<div class="top"><a class="wordmark" href="#dashboard">${LOGO}</a>${back?`<button class="back" data-go="${back[0]}">Back to ${back[1]}</button>`:`<button class="av me pic" data-go="profile" aria-label="Your profile and settings">${avImg(S.avatar||'you')}</button>`}</div>`;
 
 // ranked-choice count: drop the lowest each round until one book has a majority
 function count(){
@@ -434,17 +608,15 @@ function hero(mode){
   ${mode === 'reminder' ? `<section class="banner stack"><p class="mono">Three hours in</p><h2>Set the next one before everyone leaves</h2>
     <p>You have everyone in one room. Pick a date and a host now.</p><button class="btn p" data-go="unset">Pick a date and host</button></section>` : ''}
   <section class="hero">
-    <span class="count">${mode === 'reminder' ? 'Tonight' : m.pill}</span>
-    <div><p class="mono">${mode === 'reminder' ? 'Happening now' : 'Next meeting'}</p><h2>${m.day}</h2></div>
-    <p><b>${m.time} at ${esc(m.place)}.</b> ${esc(m.book)}</p>
-    ${mode === 'reminder' ? '' : `<div class="row" role="group" aria-label="Are you coming?">
+    <div class="top-row"><div class="row" style="gap:12px"><span class="pill">${mode === 'reminder' ? 'Tonight' : m.pill}</span>${mode === 'reminder' ? '' : `<span class="rsvpn">${S.rsvp==='in'?(m.pill==='Just booked'?'You\'re the first one in.':'You and 4 others are in.'):S.rsvp==='out'?'Noted. We\'ll save you the gossip.':m.pill==='Just booked'?'No replies yet.':'4 are in so far.'}</span>`}</div>${m.reading ? cover(m.reading, 48) : ''}</div>
+    <h2 class="date"><span class="upn">${mode === 'reminder' ? 'Happening now' : 'Up next'}</span>${m.date ? m.date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}) : m.day}</h2>
+    <p>${m.time} at ${esc(m.place)}.<br>${esc(m.book)}</p>
+    <div class="art">${mode === 'reminder' ? '' : `<div class="row" role="group" aria-label="Are you coming?">
       ${[['in','I\'m in'],['maybe','Maybe'],['out','Can\'t make it']].map(([k,l]) => `<button class="chip" data-act="rsvp" data-v="${k}" aria-pressed="${S.rsvp===k}">${l}</button>`).join('')}
-    </div>
-    <p class="sub">${S.rsvp==='in'?(m.pill==='Just booked'?'You\'re the first one in.':'You and 4 others are in.'):S.rsvp==='out'?'Noted. We\'ll save you the gossip.':m.pill==='Just booked'?'No replies yet.':'4 are in so far.'}</p>
-    <div class="row" style="gap:20px"><button class="back" data-act="cal">Add to calendar</button><button class="back" data-act="tell">Tell the group</button>${m.reading ? `<button class="back desk-only" data-act="open" data-v="${esc(m.reading.t)}">Add notes</button>` : ''}</div>
+    </div>`}<span class="mono phl" aria-hidden="true">Illustration</span></div>
+    ${mode === 'reminder' ? '' : `<div class="links">${lk('cal','Add to calendar',ICAL)}${lk('tell','Copy details',ICOPY)}${m.reading ? lk('open','Add notes',IPEN,esc(m.reading.t)) : ''}</div>
     ${S.flash ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}`}
-  </section>
-  ${m.reading ? `<button class="back ic mob-only" data-act="open" data-v="${esc(m.reading.t)}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z" fill="#FFD92E" stroke="#1E2A78" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5l3 3" stroke="#1E2A78" stroke-width="1.6"/></svg>Add notes</button>` : ''}`;
+  </section>`;
 }
 
 // the shortlist and bring list belong to the next meeting; with no meeting booked there are none
@@ -464,14 +636,16 @@ function cards(mode, which){
   const n = S.list.length, cl = S.bring.filter(b => b.v);
   if (which === 'bring') return `
   <section class="card y stack">
-    <div class="row between"><h2>Who's bringing what</h2><span class="mono">${cl.length} of ${S.bring.length}</span></div>
+    <div class="ph" aria-hidden="true"></div>
+    <h2>${cl.length ? (WORDS[cl.length]||cl.length) + (cl.length===1 ? ' is' : ' are') + ' bringing treats' : 'Who\'s bringing what'}</h2>
     <p class="sub">${cl.length ? cl.slice(0,3).map(b=>esc(b.w)).join(', ')+(cl.length>3?' and others have':cl.length>1||cl[0].w==='You'?' have':' has')+' claimed something.' : 'Nobody has claimed anything yet.'}</p>
     <button class="btn p" data-go="bring">See the list</button>
   </section>`;
   return `
   <section class="card stack vote">
-    <div class="row between"><h2>${S.official ? upFor()+"'s book" : 'Up for '+upFor()}</h2><span class="mono">${S.official ? 'Decided' : n+(n===1?' option':' options')}</span></div>
-    ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre">${BOOKS[S.official].g}</span></div></div>`
+    <div class="ph" aria-hidden="true"></div>
+    <h2>${S.official ? upFor()+"'s book" : n ? (WORDS[n]||n)+' book option'+(n===1?'':'s')+' for '+upFor() : 'Book options for '+upFor()}</h2>
+    ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre ${gcls(BOOKS[S.official].g)}">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank them before '+m.day+'.' : 'A vote needs at least two.'}</p>
        <div class="strip" style="--n:${Math.min(n,5)}">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
@@ -486,10 +660,10 @@ const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria
 const COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function bookCard(id, rm){ const b = BOOKS[id]; return `
     <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
-      <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre">${b.g}</span></span></div></div>
+      <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="mono genre tilt ${gcls(b.g)}">${b.g}</span></span></div></div>
       ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''}" id="bl-${id}">${esc(b.b)}</p>
         ${b.b.length > 200 ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
-      ${b.n?`<p class="note"><b>${host()} says:</b> ${esc(b.n)}</p>`:''}
+      ${b.n?`<p class="note">${avatar(host())}<span><b>${host()} says:</b> ${esc(b.n)}</span></p>`:''}
       <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener">View on ${esc(l.site)}<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
       ${rm?`<button class="back" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">Remove</button>`:''}</div>
     </article>`; }
@@ -544,6 +718,7 @@ invite: () => CLUBS && CLUBS.length >= MAX_CLUBS ? `
   <div class="stack">
     <label for="join-name">What should we call you?</label>
     <input type="text" id="join-name" placeholder="First name is plenty" value="${esc(S.name)}">
+    ${avRow()}
     <button class="btn wide" data-act="join">Join the club!</button>
     <p class="sub">No account, email or password. This device will remember you.</p>
   </div>
@@ -567,14 +742,14 @@ dashboard: (mode) => `
     <h2>Hosting order</h2>
     ${ROTA.length < 2 ? '<p class="sub">Just you so far. The order fills in as people join, and everyone takes a turn.</p>' : ''}
     <div class="rota">
-      ${order().slice(0,5).map(([w,c],i,_,m=turn(i)) => `${i?'<i aria-hidden="true">→</i>':''}<div class="who ${i?'':'now'}"><div class="av ${c}">${w[0]}</div>${w}<span class="mono">${m}</span></div>`).join('')}
+      ${order().slice(0,5).map(([w,c],i,_,m=turn(i)) => `${i?'<i aria-hidden="true">→</i>':''}<div class="who ${i?'':'now'} ${w==='You'?'me':''}">${avatar(w)}${w}<span class="mono">${m}</span></div>`).join('')}
     </div>
     <button class="back" style="align-self:flex-start" data-go="club">Manage Club</button>
   </section>
   ${cards(mode, 'bring')}
   </div></div>
 
-  <section class="stack late">
+  <section class="stack late dark">
     <div class="row between" style="align-items:baseline"><h2>${PAST.length ? `The ${PAST.length} ${PAST.length===1?'book':'books'} we've read` : "What we've read"}</h2>${PAST.length ? `<p class="sub">Books land here on their own after each meeting.</p>` : ''}</div>
     ${PAST.length ? shelf() : '<p class="sub">Nothing yet. Each book lands here after its meeting. Been meeting a while? Add the books you\'ve already read.</p>'}
     ${S.adding ? `<div class="card flat stack">
@@ -591,11 +766,13 @@ shortlist: () => `
   <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Explore these options, then rank the ones you\'d most want to read.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
   <div class="grid2">${S.list.map(id => bookCard(id, true)).join('')}</div>
-  ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack">
-    <div class="row between"><label for="add-book">Host only: add another option</label><span class="mono">${S.list.length} of ${MAX}</span></div>
-    <input type="text" id="add-book" placeholder="Paste a Goodreads link or type a title">
-    <button class="btn p" data-act="add">Add book${PLUS}</button>
+  ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack addopt">
+    <span class="pill">Host only</span>
+    <h2>Add another option · ${S.list.length} of ${MAX}</h2>
+    <input type="text" id="add-book" aria-label="Book link or title" placeholder="Paste a Goodreads link or type a title">
     <p class="sub">Goodreads, Bookshop, StoryGraph, Amazon or a library link all work. We fill in the cover and summary.</p>
+    <textarea id="add-note" rows="3" aria-label="Note for the club (optional)" placeholder="Include a note (optional)"></textarea>
+    <button class="btn p" data-act="add">Add this book${PLUS}</button>
     <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p></div>`}
   ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
   <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`,
@@ -636,9 +813,9 @@ reveal: () => {
 
 bring: () => `
   ${head(['dashboard','home'])}
-  <section class="bleed"><img src="assets/bring.jpg" alt="" onerror="this.remove()"><div class="over"><p class="mono">${S.meeting.day} at ${esc(S.meeting.place)}</p><h1>Who's bringing what</h1></div></section>
+  <section class="bleed"><span class="mono phl" aria-hidden="true">Illustration</span><div class="over"><p class="mono">${S.meeting.day} at ${esc(S.meeting.place)}</p><h1>Who's bringing what</h1></div></section>
   <div class="card y overlap" id="bring-list">
-    ${S.bring.map(b => `<div class="claim"><div class="av ${b.c}">${b.w[0]}</div><div class="what"><h3>${b.w}</h3><p class="sub ${b.v?'':'empty'}">${b.v?esc(b.v):'Nothing yet'}</p></div></div>`).join('')}
+    ${S.bring.map(b => `<div class="claim">${avatar(b.w)}<div class="what"><h3>${b.w}</h3><p class="sub ${b.v?'':'empty'}">${b.v?esc(b.v):'Nothing yet'}</p></div></div>`).join('')}
   </div>
   <div class="stack">
     <label for="bring-in">What are you bringing?</label>
@@ -659,7 +836,7 @@ notes: () => {
   <div class="row between"><h2>What stuck with us</h2><span class="mono">${S.notes.length} ${S.notes.length===1?'note':'notes'}</span></div>
   ${S.notes.length ? '' : illo('notes-empty', 124) + '<p>No notes yet. Add the first line that stuck.</p>'}
   ${S.notes.map((n,i) => `<article class="card ${i%2?'y':''} stack">
-    <div class="row"><div class="av ${n.c}">${n.w[0]}</div><b>${n.w}</b><span class="mono">${n.kind}</span></div>
+    <div class="row">${avatar(n.w)}<b>${n.w}</b><span class="mono">${n.kind}</span></div>
     <p class="q">${esc(n.x)}</p>
     <div class="stickers">${n.s.map((s,j) => `<button class="st" data-act="stick" data-i="${i}" data-j="${j}" aria-pressed="${s[2]}" aria-label="${s[0]} ${s[1]}">${s[0]} ${s[1]}</button>`).join('')}
       <button class="st add" data-act="picker" data-i="${i}" aria-label="Add a sticker">+</button></div>
@@ -729,7 +906,7 @@ V.club = () => `
   <section class="stack" id="host-order">
     <div class="row between"><h2>Members</h2>${ROTA.length > 2 ? `<button class="back" data-act="reorder">${S.reorder ? 'Done' : 'Change order'}</button>` : ''}</div>
     <p class="sub">${S.reorder ? `${host()} stays first${S.meeting ? ' since they\'re hosting ' + S.meeting.day : ''}. Move everyone else up or down.` : ROTA.length > 1 ? 'Listed in hosting order. Everyone takes a turn, and any member can change it.' : 'Just you so far. People join in the order they arrive, and everyone takes a turn hosting.'}</p>
-    <ol class="rank hosts${S.reorder ? ' moving' : ''}" id="hosts">${order().map(([w,c],i) => `<li data-w="${w}"><div class="av ${c}">${w[0]}</div><div class="what"><h3>${w}${w==='You' ? ' <span class="sub">(that\'s you)</span>' : ''}</h3>
+    <ol class="rank hosts${S.reorder ? ' moving' : ''}" id="hosts">${order().map(([w,c],i) => `<li data-w="${w}">${avatar(w)}<div class="what"><h3>${w}${w==='You' ? ' <span class="sub">(that\'s you)</span>' : ''}</h3>
       ${S.confirm === w ? `<p class="sub">Remove ${w}? Everyone will see who did it.</p><div class="row" style="margin-top:8px"><button class="btn" data-act="kick" data-v="${w}">Remove</button><button class="back" data-act="cancel">Cancel</button></div>`
       : `<p class="sub">${i===0 ? (S.meeting ? 'Hosting ' + S.meeting.day : 'Hosts first') : turn(i) ? 'Hosts in ' + turn(i) : 'Turn ' + (i+1)}</p>`}</div>
       ${S.reorder ? (i > 0 ? `<div class="mv"><button data-act="hmv" data-v="${w}" data-d="-1" aria-label="Move ${w} earlier" ${i===1?'disabled':''}>↑</button><button data-act="hmv" data-v="${w}" data-d="1" aria-label="Move ${w} later" ${i===ROTA.length-1?'disabled':''}>↓</button></div>` : '')
@@ -772,10 +949,10 @@ V.profile = () => {
   return `
   ${head(['dashboard','home'])}
   ${clubTabs()}
-  <div class="row">${illo('avatar', 84, 'round')}<div class="stack" style="flex:1;gap:8px"><h1>You</h1><p class="sub">${S.fresh ? 'Started the club' : 'Member since March'}</p></div></div>
+  <div class="row" style="gap:16px;align-items:center"><button class="avbig" data-go="avatar" aria-label="Change your picture">${avImg(S.avatar||'you','xl')}</button><div class="stack" style="flex:1;gap:4px"><h1>${esc(S.name||'You')}</h1><p class="sub">${S.fresh ? 'Started the club' : 'Member since March 2025'}</p><button class="back lk" style="align-self:flex-start" data-go="avatar">Change picture<span class="ib">${IPEN}</span></button></div></div>
   <div class="stack"><label for="prof-name">Name</label><input type="text" id="prof-name" placeholder="First name is plenty" value="${esc(S.name)}"></div>
-  <div class="stack"><h2>Favorites</h2><p class="sub">${PAST.length ? 'Just for you. The group doesn\'t see your favorites. Tap a book to add or remove it.' : 'Books the club has read show up here. Pick your favorites; only you see them.'}</p>
-    <div class="shelf">${PAST.slice(S.favPage*6, S.favPage*6+6).map((b,k) => { const i = S.favPage*6+k; return `<button data-act="fav" data-i="${i}" aria-pressed="${S.favs.has(b.t)}">${cover(b,108)}<span>${S.favs.has(b.t)?'♥ ':''}${esc(b.t)}</span></button>`; }).join('')}</div>
+  <div class="stack"><h2>Your Faves</h2><p class="sub">${PAST.length ? 'Only seen by you. Tap a book to add or remove a favorite.' : 'Books the club has read show up here. Pick your favorites; only you see them.'}</p>
+    <div class="shelf">${PAST.slice(S.favPage*6, S.favPage*6+6).map((b,k) => { const i = S.favPage*6+k; return `<button data-act="fav" data-i="${i}" aria-pressed="${S.favs.has(b.t)}">${cover(b,108)}<span>${esc(b.t)}</span>${S.favs.has(b.t)?'<span class="sr">, favorite</span>':''}</button>`; }).join('')}</div>
     ${PAST.length > 6 ? `<div class="row between"><button class="back" data-act="page" data-v="-1" ${S.favPage===0?'disabled':''}>Newer</button><span class="sub">Page ${S.favPage+1} of ${Math.ceil(PAST.length/6)}</span><button class="back" data-act="page" data-v="1" ${(S.favPage+1)*6>=PAST.length?'disabled':''}>Older</button></div>` : ''}</div>
   <div class="stack"><h2>Dietary</h2>${chips('diet',['Vegetarian','Vegan','Gluten-free','No dairy','No nuts','No alcohol'])}
     <p class="sub">Only the host sees these, as a headcount.</p></div>
@@ -788,6 +965,15 @@ V.profile = () => {
     <button class="back ic" style="align-self:flex-start" data-go="another">Join or start another club${PLUS}</button></div>`}`;
 };
 
+
+// ---------- picking your picture ----------
+V.avatar = () => { const pick = S.pickAv || S.avatar || 'you'; return `
+  ${head(['profile','your profile'])}
+  <div class="stack"><h1>Pick your picture</h1><p class="sub">It shows next to your name everywhere in the club. You can change it any time.</p></div>
+  <div class="row" style="gap:16px">${avImg(pick,'xl')}<div class="stack" style="gap:2px"><h2>${esc(S.name||'You')}</h2><p class="sub">Shown next to your name</p></div></div>
+  <div class="avgrid" role="radiogroup" aria-label="Pictures">${AVKEYS.map((k,i) => `<button role="radio" aria-checked="${k===pick}" data-act="pickav" data-v="${k}" aria-label="Picture ${i+1}">${avImg(k)}</button>`).join('')}</div>
+  <div class="row" style="gap:20px"><button class="btn" data-act="saveav">Save picture</button><button class="back" data-act="cancelav">Cancel</button></div>`; };
+const avRow = () => `<div class="stack" style="gap:8px"><label id="av-l">Pick a picture</label><div class="row avrow" role="radiogroup" aria-labelledby="av-l">${['you','extra1','extra2','extra3','extra5','extra7'].map((k,i) => `<button role="radio" aria-checked="${k===(S.avatar||'you')}" data-act="quickav" data-v="${k}" aria-label="Picture ${i+1}">${avImg(k)}</button>`).join('')}<button class="back" data-go="avatar">See all</button></div><p class="sub">Optional. You can change it later from your profile.</p></div>`;
 
 // ---------- starting a new club ----------
 // prototype: keep the sample club so the other screens can switch back to it
@@ -815,14 +1001,14 @@ function loadSnap(k){ swap(ROTA, k.ROTA); swap(PAST, k.PAST); swap(OTHERS, k.OTH
   Object.keys(S).forEach(x => delete S[x]); Object.assign(S, k.S); }
 const clubName = c => c === CUR ? S.club : c.data.S.club;
 function switchClub(c){ if (!CLUBS || !c || c === CUR) return;
-  const me = {name: S.name, on: S.on}; // you are the same person in every club
+  const me = {name: S.name, on: S.on, avatar: S.avatar}; // you are the same person in every club
   CUR.data = snap(); loadSnap(structuredClone(c.data)); Object.assign(S, me); c.data = null; CUR = c; }
 function otherClub(base, o){ const k = structuredClone(base);
   Object.assign(k.S, {club:o.club, desc:o.desc, link:o.link, meeting:o.meeting, hostIdx:0, rsvp:null, list:o.list, order:o.list.slice(), ranked:false, rounds:null, round:0, official:null,
     bring:o.rota.map(([w,c],i) => ({w, c, v: i===0 && o.meeting ? 'Hosting' : ''})), notes:[], notesBy:{}, noteBook:null, favs:new Set(), log:o.log, fresh:false, shared:true, hideStart:true, more:{}, shelfPage:0, favPage:0, editShelf:false, adding:false});
   k.ROTA = o.rota; k.PAST = o.past; k.OTHERS = o.ballots; k.HISTORY = o.history; return k; }
 function multiClubs(){
-  const me = {name: S.name, on: S.on}; CLUBS = null; CUR = null; SAMPLE = null;
+  const me = {name: S.name, on: S.on, avatar: S.avatar}; CLUBS = null; CUR = null; SAMPLE = null;
   loadSnap(structuredClone(PRISTINE)); Object.assign(S, me);
   const base = snap(); CUR = {id:'cool', data:null};
   const thu = {id:'thu', data: otherClub(base, {club:'Thursday Night Reads', desc:'Work friends, one book a month, usually something we can finish.', link:'bookit.example/join/fern-heron-07',
@@ -839,11 +1025,11 @@ function newClubSnap(club, desc){ const k = snap(); Object.assign(k.S, freshFiel
 function joinedClubSnap(){ const base = snap(); return otherClub(base, {club:'Second Chapter Society', desc:'Neighbors on Elm Street. We read slow and eat well.', link:'bookit.example/join/birch-quail-30',
   meeting:{date:new Date(2027,0,14),day:'Thu, Jan 14',time:'6:30 pm',place:"June's place",pill:'62 days to go',book:'Reading The God of the Woods by Liz Moore.',reading:{t:'The God of the Woods',a:'Liz Moore',k:'k3'}},
   rota:[['June','a2','Jan'],['Omar','a3','Feb'],['Lou','a4','Mar'],['You','','Apr']], list:[], past: base.PAST.slice(3,6), ballots:[], history:[], log:[['You joined','Just now']]}); }
-function leaveClub(){ const gone = S.club, i = CLUBS.indexOf(CUR); CLUBS.splice(i, 1); const next = CLUBS[0], me = {name: S.name, on: S.on};
+function leaveClub(){ const gone = S.club, i = CLUBS.indexOf(CUR); CLUBS.splice(i, 1); const next = CLUBS[0], me = {name: S.name, on: S.on, avatar: S.avatar};
   loadSnap(structuredClone(next.data)); Object.assign(S, me); next.data = null; CUR = next; if (CLUBS.length === 1){ CLUBS = null; CUR = null; } return gone; }
 const needsYou = c => { if (c === CUR) return false; const k = c.data.S; return !!k.meeting && ((k.list.length > 1 && !k.ranked && !k.official) || k.bring.some(b => b.w === 'You' && !b.v)); };
 let NOTE = '';
-const limitNote = `You're in ${MAX_CLUBS} clubs, the most Book It allows.`;
+const limitNote = `You're in ${MAX_CLUBS} clubs (the maximum allowed).`;
 function moveClub(i, to){ const [c] = CLUBS.splice(i, 1); CLUBS.splice(to, 0, c); }
 const clubTabs = () => CLUBS && CLUBS.length > 1 ? `<div class="clubtabs" role="tablist" aria-label="Your clubs">${CLUBS.map((c,i) =>
   `<button role="tab" data-act="club" data-i="${i}" aria-selected="${c===CUR}">${esc(clubName(c))}${needsYou(c) ? '<span class="need" aria-hidden="true"></span><span class="sr">, needs you</span>' : ''}</button>`).join('')}</div>` : '';
@@ -855,6 +1041,7 @@ V.start = () => `
   <div class="stack"><h1>Start a book club</h1><p>Name it, share one link, and you're set. Everyone can help run it.</p></div>
   <div class="stack">
     <div class="stack" style="gap:8px"><label for="st-name">What should we call you?</label><input type="text" id="st-name" placeholder="First name is plenty" value="${esc(S.fresh ? S.name : '')}"></div>
+    ${avRow()}
     <div class="stack" style="gap:8px"><label for="st-club">Club name</label><input type="text" id="st-club" placeholder="Cool Babes Book Club"></div>
     <div class="stack" style="gap:8px"><label for="st-desc">What's it like? (optional)</label><textarea id="st-desc" rows="3" maxlength="200" placeholder="Some friends, one book a month, and a table full of wine, noms, cheer, and chatting!"></textarea>
       <p class="sub">New people see this when you invite them. You can change it later.</p></div>
@@ -941,6 +1128,10 @@ document.addEventListener('click', e => {
       const b = {t, a:'', k:'k'+(1 + PAST.length % 6), h:'', w:val('past-when'), hand:true}; PAST.push(b); S.adding = false;
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
     case 'member': S.pickMe = !S.pickMe; break;
+    case 'pickav': S.pickAv = d.v; break;
+    case 'quickav': S.avatar = d.v; break;
+    case 'saveav': if (S.pickAv) S.avatar = S.pickAv; S.pickAv = null; return go('profile');
+    case 'cancelav': S.pickAv = null; return go('profile');
     case 'cal': S.flash = 'Prototype: this opens your calendar with the meeting filled in.'; break;
     case 'tell': { const m = S.meeting, msg = 'Next book club: ' + m.day + ', ' + m.time + ' at ' + m.place + '. Details: https://' + S.link;
       const done = t => { S.flash = t; render(); };
@@ -974,7 +1165,7 @@ document.addEventListener('click', e => {
     case 'rsvp': S.rsvp = S.rsvp === d.v ? null : d.v; break;
     case 'add': { const id = Object.keys(BOOKS).find(k => !S.list.includes(k));
       const v = val('add-book');
-      if (v && id && S.list.length < MAX){ if (/^https?:\/\//i.test(v)) BOOKS[id].u = v; S.list.push(id); S.order.push(id); S.rounds = null; } break; }
+      if (v && id && S.list.length < MAX){ if (/^https?:\/\//i.test(v)) BOOKS[id].u = v; const nt = val('add-note'); if (nt) BOOKS[id].n = nt; S.list.push(id); S.order.push(id); S.rounds = null; } break; }
     case 'more': S.more[d.v] = !S.more[d.v]; break;
     case 'rm': S.list = S.list.filter(k => k !== d.v); S.order = S.order.filter(k => k !== d.v); S.rounds = null; break;
     case 'seal': S.ranked = true; S.editing = false; S.rounds = null; break;
