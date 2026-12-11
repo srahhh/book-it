@@ -604,6 +604,9 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+/* quick picker: nine pictures where they fit, seven on a phone */
+.row.avrow{gap:8px;flex-wrap:nowrap;padding:6px;margin:-6px}
+@media (max-width:419px){.avrow button[role=radio]:nth-of-type(n+8){display:none} .row.avrow .av.pic{width:40px;height:40px}}
 /* pagers: chevron before Older/Previous, after Newer/Next; the underline sits under the words only */
 .back.lk.lead{background-position:19px calc(100% - 1px)}
 .pager .back .ib{background:none}
@@ -1264,8 +1267,7 @@ V.profile = () => {
 // ---------- picking your picture ----------
 const AVANIMALS = ['a61', 'a62', 'a63', 'a64', 'you', 'a66', 'extra5', 'a68', 'a69', 'a70', 'a71', 'a72', 'a73', 'a74', 'a75', 'a76', 'extra4', 'a78', 'maya', 'a80', 'extra3', 'a82', 'extra2', 'dana', 'a85', 'a86', 'extra1', 'extra7'];
 V.avatar = () => { const pick = S.pickAv || S.avatar || 'you', f = S.avFilter || 'all';
-  const all = AVKEYS.filter(k => f === 'all' || (f === 'animals') === AVANIMALS.includes(k)), n = S.avMore || 28;
-  let list = all.slice(0, n); if (!list.includes(pick) && all.includes(pick)) list = [pick, ...list.slice(0, n-1)];   // your current picture always shows
+  const list = AVKEYS.filter(k => f === 'all' || (f === 'animals') === AVANIMALS.includes(k));   // the whole set for the filter; the page scrolls
   const mine = order().findIndex(([w]) => w === 'You'), when = mine > 0 && S.meeting ? new Date(S.meeting.date.getFullYear(), S.meeting.date.getMonth()+mine, 1).toLocaleDateString('en-US',{month:'long'}) : '';
   return `
   ${head(['profile','your profile'])}
@@ -1273,9 +1275,9 @@ V.avatar = () => { const pick = S.pickAv || S.avatar || 'you', f = S.avFilter ||
   <div class="row" style="gap:20px;flex-wrap:nowrap">${avImg(pick,'xxl')}<div class="stack" style="gap:4px"><h2>${esc(S.name||'You')}</h2><p class="sub">${mine === 0 && S.meeting ? 'Hosting ' + S.meeting.day : when ? 'Hosting in ' + when : 'Shown next to your name'}</p></div></div>
   <div class="row" role="group" aria-label="Show">${[['all','All'],['people','People'],['animals','Animals and treats']].map(([k,l]) => `<button class="chip" data-act="avfilter" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
   <div class="avgrid" role="radiogroup" aria-label="Pictures">${list.map(k => `<button role="radio" aria-checked="${k===pick}" data-act="pickav" data-v="${k}" aria-label="Picture ${AVKEYS.indexOf(k)+1}">${avImg(k)}</button>`).join('')}</div>
-  <div class="row between"><p class="sub">Showing ${list.length} of ${all.length}.</p>${list.length < all.length ? `<button class="back" data-act="avmore">Show more</button>` : ''}</div>
+  
   <div class="row" style="gap:20px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="saveav">Save picture</button><button class="back" data-act="cancelav">Cancel</button></div>`; };
-const avRow = (label='Pick a picture') => `<div class="stack" style="gap:12px"><div class="stack" style="gap:6px"><label id="av-l">${label}</label><p class="sub">Optional. You can change it later from your profile.</p></div><div class="row avrow" role="radiogroup" aria-labelledby="av-l">${['extra9','you','sam','hope','extra2','lena'].map((k,i) => `<button role="radio" aria-checked="${k===(S.avatar||'you')}" data-act="quickav" data-v="${k}" aria-label="Picture ${i+1}">${avImg(k)}</button>`).join('')}</div><button class="back lk" style="align-self:flex-start" data-go="avatar">See all<span class="ib">${IARR}</span></button></div>`;
+const avRow = (label='Pick a picture') => `<div class="stack" style="gap:12px"><div class="stack" style="gap:6px"><label id="av-l">${label}</label><p class="sub">Optional. You can change it later from your profile.</p></div><div class="row avrow" role="radiogroup" aria-labelledby="av-l">${[...new Set([S.avatar || 'you', 'extra9','you','sam','hope','extra2','lena','a03','dana','extra5'])].slice(0,9).map((k,i) => `<button role="radio" aria-checked="${k===(S.avatar||'you')}" data-act="quickav" data-v="${k}" aria-label="Picture ${i+1}">${avImg(k)}</button>`).join('')}</div><button class="back lk" style="align-self:flex-start" data-go="avatar">See all<span class="ib">${IARR}</span></button></div>`;
 
 // ---------- starting a new club ----------
 // prototype: keep the sample club so the other screens can switch back to it
@@ -1452,8 +1454,7 @@ document.addEventListener('click', e => {
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
     case 'member': S.pickMe = !S.pickMe; break;
     case 'pickav': S.pickAv = d.v; break;
-    case 'avfilter': S.avFilter = d.v; S.avMore = 28; break;
-    case 'avmore': S.avMore = (S.avMore || 28) + 28; break;
+    case 'avfilter': S.avFilter = d.v; break;
     case 'quickav': S.avatar = d.v; break;
     case 'saveav': if (S.pickAv) S.avatar = S.pickAv; S.pickAv = null; return go('profile');
     case 'cancelav': S.pickAv = null; return go('profile');
