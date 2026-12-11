@@ -666,6 +666,25 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
   .hero h2.date{font-size:34px}
   .avgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+
+/* button hover: the label rolls up and a fresh copy rolls in from below; on Primary a hard-edged block of colour rises with it.
+   Each hover takes the next of three colours (Figma: Button, State=Hover Magenta / Periwinkle / Yellow). */
+:root{--hov-magenta:#D81071;--hov-periwinkle:#E6EAF3;--hov-yellow:#FFDD00}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn .roll{position:relative;display:inline-block;overflow:hidden;vertical-align:top;line-height:1.2}
+.btn .roll>span{display:block;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.btn .roll>.b{position:absolute;left:0;right:0;top:100%}
+.btn:not(.p):not(.y)::before{content:"";position:absolute;inset:-2px;z-index:-1;background:var(--hov,var(--hov-magenta));transform:translateY(101%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.btn:not(.p):not(.y){transition:color .2s .06s}
+@media (hover:hover){
+  .btn:not(:disabled):hover .roll>span{transform:translateY(-100%)}
+  .btn:not(.p):not(.y):not(:disabled):hover::before{transform:none}
+  .btn[data-hov=magenta]:not(:disabled):hover{color:#FCFBF8}
+}
+.btn:focus-visible .roll>span{transform:translateY(-100%)}
+.btn:not(.p):not(.y):focus-visible::before{transform:none}
+.btn[data-hov=magenta]:focus-visible{color:#FCFBF8}
+@media (prefers-reduced-motion:reduce){.btn .roll>span,.btn:not(.p):not(.y)::before{transition:none}.btn .roll>span{transform:none!important}}
 </style>
 </head>
 <body>
@@ -1328,6 +1347,14 @@ function easeTo(el, done){
   const step = now => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (y1 - y0) * ease(t)); t < 1 ? requestAnimationFrame(step) : done && done(); };
   requestAnimationFrame(step);
 }
+// wrap each button's words so they can roll; the copy below is hidden from screen readers
+const HOVS = ['magenta','periwinkle','yellow']; let hovN = 0;
+function rollButtons(root){ root.querySelectorAll('.btn').forEach(b => { if (b.querySelector('.roll')) return;
+  [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(n => { const t = n.textContent.trim(), w = document.createElement('span');
+    w.className = 'roll'; w.innerHTML = `<span class="a">${esc(t)}</span><span class="b" aria-hidden="true">${esc(t)}</span>`; n.replaceWith(w); }); }); }
+const nextHov = b => { if (!b || b.classList.contains('p') || b.classList.contains('y') || b.disabled) return; const k = HOVS[hovN++ % HOVS.length]; b.dataset.hov = k; b.style.setProperty('--hov', `var(--hov-${k})`); };
+document.addEventListener('pointerover', e => { const b = e.target.closest('.btn'); if (b && !b.contains(e.relatedTarget)) nextHov(b); });
+document.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.btn'); if (b) nextHov(b); });
 function render(){
   const r = route;
   $('#screen').innerHTML = !S.meeting && ['shortlist','rank','reveal','bring'].includes(r) ? gate('Book the next meeting first','Book options and the bring list belong to a meeting.','dashboard','Go to home')
@@ -1343,6 +1370,7 @@ function render(){
   if (r === 'rank') drag();
   if (r === 'club' && S.reorder) dragHosts();
   if (r === 'bring') rollIn();
+  rollButtons($('#screen'));
 }
 function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; S.flash = ''; S.confirm = null; S.editShelf = false; S.pasting = false; S.badLink = false; S.reorder = false; S.orderMoved = false; S.flashFor = ''; try { history.replaceState(null,'','#'+r); } catch(e){} render(); window.scrollTo(0,0); }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
