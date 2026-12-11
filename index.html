@@ -1099,9 +1099,9 @@ reveal: () => {
     <div class="card b tally">${S.list.map(id => { const inn = r.live.includes(id), v = inn ? r.n[id] : 0;
       return `<div class="line ${!inn||id===r.out?'out':''} ${inn&&v===max?'lead':''}"><div class="row between"><h3>${esc(BOOKS[id].t)}</h3><span class="mono">${inn? v+(v===1?' vote':' votes') : 'Out'}</span></div>
       <div class="track"><div class="fill" style="width:${inn? v/r.total*100 : 0}%"></div></div></div>`}).join('')}</div>
-    ${last?`<button class="btn wide" data-act="official">Make it official${BOOK}</button>`
+    ${last?`<button class="btn wide" data-act="official">Make it official${sv('M5 12.5l4.5 4.5L19 7',20,1.6)}</button>`
     :`<button class="btn wide" data-act="next">Next round${ARROW}</button>`}
-    <button class="back" data-act="recount">Start the count over</button>`;
+    <button class="back" style="align-self:flex-start" data-act="recount">Start the count over</button>`;
 },
 
 bring: () => `
