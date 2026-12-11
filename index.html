@@ -1124,7 +1124,8 @@ notes: () => {
     <div class="stickers" id="emo-row" role="group" aria-label="Emoji" hidden>${EMOJI.map(e => `<button class="st" data-act="putemoji" data-e="${e}" aria-label="Add ${e}">${e}</button>`).join('')}</div></div>
     ${S.noteKind==='Quote' ? `<div class="stack" style="gap:8px"><label for="note-page">Page (optional)</label><input type="text" id="note-page" inputmode="numeric" maxlength="5" style="max-width:120px"></div>` : ''}
     <button class="btn wide" data-act="note">Add to the book${PENCIL}</button>
-  </div>`;
+  </div>
+  <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`;
 }
 };
 
