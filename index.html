@@ -599,6 +599,9 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+.emo{margin-top:-4px}
+#emo-row[hidden]{display:none}
+#emo-row .st{font-size:18px;min-height:34px;padding:2px 8px;background:var(--paper)}
 
 /* checklist */
 .steps{gap:12px}
@@ -725,7 +728,7 @@ const S = {
   ],
   notes:[
     {w:'You',c:'',kind:'Insight',x:'I went in expecting a book about video games and came out thinking about every friendship I have let drift.',s:[['heart',4,true],['quote',2,false]]},
-    {w:'Maya',c:'',kind:'Quote, p. 212',x:'[Sample quote slot. The line Maya read aloud at the meeting goes here.]',s:[['wine',5,false],['book',1,true]]},
+    {w:'Maya',c:'',kind:'Quote, p. 212',x:'“If I’ve done the work in the scenes before I die, if I’ve made a real impression, they’ll feel me in the scenes I’m not in anyway. 😭',s:[['wine',5,false],['book',1,true]]},
     {w:'Sam',c:'a2',kind:'Insight',x:'Still not over the chapter told from inside the game. We argued about it for forty minutes.',s:[['heart',3,false]]}
   ]
 };
@@ -733,6 +736,7 @@ const OTHERS = [ // six sealed ballots from the rest of the club
   ['woods','james','time','martyr','orbital'],['james','martyr','orbital','woods','time'],['time','woods','james','orbital','martyr'],
   ['woods','time','james','martyr','orbital'],['martyr','james','orbital','time','woods'],['orbital','james','martyr','woods','time']
 ];
+const EMOJI = ['😭','😂','🥲','😍','🤯','🔥','💛','👏','🍷','📚','✨','🙃'];
 const STICKERS = ['heart','quote','wine','book','star','laugh','clap','pin'];
 
 S.notesBy = {[PAST[0].t]: S.notes}; S.noteBook = null;
@@ -1043,7 +1047,9 @@ notes: () => {
     <div class="stack" style="gap:12px"><p class="lbl2" id="kind-l">Add a quote or a thought</p>
     <div class="row" role="group" aria-labelledby="kind-l">${['Insight','Quote'].map(k => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${S.noteKind===k}">${k}</button>`).join('')}</div></div>
     <div class="stack" style="gap:8px"><label for="note-in">Your note</label>
-    <textarea id="note-in" rows="3" placeholder="${S.noteKind==='Quote' ? 'The line you underlined' : 'What you can\'t stop thinking about'}">${esc(S.draft)}</textarea></div>
+    <textarea id="note-in" rows="3" placeholder="${S.noteKind==='Quote' ? 'The line you underlined' : 'What you can\'t stop thinking about'}">${esc(S.draft)}</textarea>
+    <div class="row emo"><button class="back lk" data-act="emoji" aria-expanded="false" aria-controls="emo-row">Add an emoji<span class="ib">${sv('M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM8.5 14a4 4 0 0 0 7 0M9 10h.01M15 10h.01',14)}</span></button></div>
+    <div class="stickers" id="emo-row" role="group" aria-label="Emoji" hidden>${EMOJI.map(e => `<button class="st" data-act="putemoji" data-e="${e}" aria-label="Add ${e}">${e}</button>`).join('')}</div></div>
     ${S.noteKind==='Quote' ? `<div class="stack" style="gap:8px"><label for="note-page">Page (optional)</label><input type="text" id="note-page" inputmode="numeric" maxlength="5" style="max-width:120px"></div>` : ''}
     <button class="btn wide" data-act="note">Add to the book${PENCIL}</button>
   </div>`;
@@ -1408,6 +1414,9 @@ document.addEventListener('click', e => {
     case 'picker': S.picker = S.picker === +d.i ? null : +d.i; break;
     case 'addst': { const list = S.notes[d.i].s, f = list.find(s => s[0] === d.e);
       if (f){ if (!f[2]){ f[2] = true; f[1]++; } } else list.push([d.e,1,true]); S.picker = null; break; }
+    case 'emoji': { const r = $('#emo-row'); r.hidden = !r.hidden; a.setAttribute('aria-expanded', String(!r.hidden)); return; }
+    case 'putemoji': { const t = $('#note-in'), i = t.selectionStart ?? t.value.length, j = t.selectionEnd ?? i;
+      t.value = t.value.slice(0, i) + d.e + t.value.slice(j); t.focus(); t.setSelectionRange(i + d.e.length, i + d.e.length); S.draft = t.value; return; }
     case 'delnote': S.notes.splice(+d.i, 1); S.confirm = null; S.picker = null; break;
     case 'kind': S.draft = val('note-in'); S.noteKind = d.v; break;
     case 'note': { const x = val('note-in'), pg = val('note-page').replace(/\D/g,'');
