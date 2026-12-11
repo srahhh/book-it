@@ -265,7 +265,8 @@ label{font-weight:600;font-size:14px}
   .vote h2{font-size:34px}
   main.wide .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .col{display:flex;flex-direction:column;gap:36px;min-width:0}
-  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:stretch}
+  .grid2>.card>.row:last-child{margin-top:auto}  /* cards in a row share the tallest height; links sit on the bottom edge */
   .masonry{display:block;columns:2;column-gap:32px}
   .masonry>*{break-inside:avoid;margin-bottom:32px}
   .masonry>*:last-child{margin-bottom:0}
@@ -1319,6 +1320,14 @@ let route = V[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
 // edits save as you go; a small "Saved" tick next to the field says so
 function savedTick(el){ if (!el) return; el.querySelectorAll('.saved').forEach(x => x.remove());
   const t = document.createElement('span'); t.className = 'saved'; t.setAttribute('role','status'); t.innerHTML = sv('M5 12l5 5 9-10',12,1.8) + 'Saved'; el.appendChild(t); setTimeout(() => t.remove(), 2400); }
+// anchor links glide with ease-in-out instead of the browser's fixed smooth scroll; instant when motion is reduced
+function easeTo(el, done){
+  const y0 = window.scrollY, y1 = Math.max(0, Math.min(el.getBoundingClientRect().top + y0 - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), document.documentElement.scrollHeight - innerHeight));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(y1 - y0) < 2){ window.scrollTo(0, y1); if (done) done(); return; }
+  const dur = Math.min(900, 380 + Math.abs(y1 - y0) * .35), t0 = performance.now(), ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const step = now => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (y1 - y0) * ease(t)); t < 1 ? requestAnimationFrame(step) : done && done(); };
+  requestAnimationFrame(step);
+}
 function render(){
   const r = route;
   $('#screen').innerHTML = !S.meeting && ['shortlist','rank','reveal','bring'].includes(r) ? gate('Book the next meeting first','Book options and the bring list belong to a meeting.','dashboard','Go to home')
@@ -1340,9 +1349,9 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h
 
 document.addEventListener('click', e => {
   const tb = e.target.closest('[data-act=tobook]'); if (tb){ e.preventDefault(); go('shortlist'); const el = document.getElementById('book-' + tb.dataset.v);
-    if (el){ el.scrollIntoView({behavior:'auto', block:'start'}); el.focus({preventScroll:true}); el.classList.add('flash'); } return; }
+    if (el){ el.focus({preventScroll:true}); easeTo(el, () => el.classList.add('flash')); } return; }
   const tf = e.target.closest('[data-act=tofirst]'); if (tf){ e.preventDefault(); const el = document.getElementById('first-meeting');
-    if (el){ el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); const d = document.getElementById('nm-date'); if (d) d.focus({preventScroll:true}); } return; }
+    if (el){ const d = document.getElementById('nm-date'); easeTo(el, () => d && d.focus({preventScroll:true})); } return; }
   const l = e.target.closest('a[href^="#"]'); if (l){ e.preventDefault(); if (l.getAttribute('href') === '#multi'){ multiClubs(); return go('dashboard'); }
     if (l.closest('.proto') && S.fresh && l.getAttribute('href') !== '#start') sampleClub(); return go(l.getAttribute('href').slice(1)); }
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
