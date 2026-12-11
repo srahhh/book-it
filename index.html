@@ -602,6 +602,12 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+/* ranked history: titles as in Figma, 8px to the author line, a tiny external-link icon on hover */
+.hist .t{gap:8px}
+.hist a{font-family:var(--font-ui);font-weight:600;font-size:17px;line-height:1.2;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.hist a .xi{display:inline-block;margin-left:5px;vertical-align:2px;opacity:0;transform:translate(-3px,2px);transition:opacity .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.hist a:hover .xi,.hist a:focus-visible .xi{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.hist a .xi{transition:none;transform:none}}
 .tobook{display:block;flex:none;border-radius:4px}
 .tobook:hover .cover{transform:translateY(-2px);transition:transform .15s}
 .card.flash{animation:bookflash 1.6s ease}
@@ -1147,7 +1153,7 @@ V.history = () => {
   ${shown.length ? '<div class="masonry">' + shown.map((h,i) => `<section class="card ${i%3===1?'y':i%3===2?'b':''} stack hist">
     <div class="row between"><h2>${h.m}${h.y ? ' ’' + String(h.y).slice(2) : ''}</h2><span class="mono">${h.open ? 'Vote not counted yet' : h.hand ? 'Added by hand' : h.host ? h.host+' hosted' : h.books.length+(h.books.length===1?' option':' options')}</span></div>
     ${h.note ? `<p class="sub">${h.note}</p>` : ''}
-    <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}</a><span class="sub">${[b.a && esc(b.a), b.s ? 'from ' + esc(b.s) : b.hand ? 'Added to What we\'ve read' : ''].filter(Boolean).join(' · ')}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
+    <ol>${h.books.map(b => `<li>${cover({t:b.t,k:'k'+(1+(b.t.length%6))},44)}<div class="t"><a href="${gr(b)}" target="_blank" rel="noopener">${esc(b.t)}<span class="xi" aria-hidden="true">${sv('M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',10,1.8)}</span><span class="sr"> (opens Goodreads in a new tab)</span></a><span class="sub">${[b.a && esc(b.a), b.s ? 'from ' + esc(b.s) : b.hand ? 'Added to What we\'ve read' : ''].filter(Boolean).join(' · ')}</span></div>${b.p?'<span class="won">Picked</span>':''}</li>`).join('')}</ol>
   </section>`).join('') + '</div>' : `<p class="sub">Nothing matches in ${label(S.histYear)}. Try everyone or all options${years.length > 1 ? ', or another year' : ''}.</p>`}
   ${pager}`;
 };
