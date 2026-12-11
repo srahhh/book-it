@@ -601,6 +601,21 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+.tobook{display:block;flex:none;border-radius:4px}
+.tobook:hover .cover{transform:translateY(-2px);transition:transform .15s}
+.card.flash{animation:bookflash 1.6s ease}
+@keyframes bookflash{0%,40%{box-shadow:0 0 0 3px #6C8BE8}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.card.flash{animation:none}.tobook:hover .cover{transform:none}}
+#first-meeting,.card[id^=book-]{scroll-margin-top:64px}
+/* hosts: periwinkle outline on the host's row, no ring on the avatar */
+.claim.host{border:3px solid #6C8BE8;border-radius:11px;padding:11px 12px;margin:6px -12px}
+.claim.host .av,.rank.hosts li.host .av{box-shadow:none}
+.rank.hosts li.host{border:3px solid #6C8BE8;padding:11px 15px}
+/* phones: the club switcher and hosting strip run off the right edge */
+@media (max-width:599px){
+  .clubtabs{width:auto;max-width:none;margin-right:-24px;border-radius:999px 0 0 999px;padding-right:24px}
+  .rota{margin-right:-24px;padding-right:24px}
+}
 /* hosting order: the host's tile gets a periwinkle outline (a ring fought the hand-drawn avatar edge) */
 .rota .who{border:2px solid #fff}
 .rota .who.me{border-color:var(--butter)}
@@ -807,7 +822,7 @@ function count(){
 function hero(mode){
   const m = S.meeting, up = ROTA[(S.hostIdx+1) % ROTA.length][0];
   if (mode === 'unset' || !m) return `
-  <section class="stack">
+  <section class="stack" id="first-meeting">
     ${illo('no-meeting', 150)}
     <h1>${S.fresh && !PAST.length ? 'Book your first meeting' : 'Nothing on the calendar'}</h1>
     <p>${S.fresh && !PAST.length ? 'Pick a date and a host. You can change either later. No need to have a book yet.' : 'Once you\'ve agreed on a date, anyone can add it here.'}</p>
@@ -860,7 +875,7 @@ function cards(mode, which){
     <h2>${S.official ? upFor()+"'s book" : n ? (WORDS[n]||n)+' book option'+(n===1?'':'s')+' for '+upFor() : 'Book options for '+upFor()}</h2>
     ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre ${gcls(BOOKS[S.official].g)}">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank before '+m.day+'.' : 'A vote needs at least two.'}</p>
-       <div class="strip" style="--n:${Math.min(n,5)}">${S.list.map(id => cover(BOOKS[id],72)).join('')}</div>
+       <div class="strip" style="--n:${Math.min(n,5)}">${S.list.map(id => `<a class="tobook" href="#shortlist" data-act="tobook" data-v="${id}" aria-label="${esc(BOOKS[id].t)} on the shortlist">${cover(BOOKS[id],72)}</a>`).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
     : `<p class="sub">No options yet. The host usually adds a few before the meeting on ${m.day}.</p><button class="btn" data-go="shortlist">Add options</button>`}
   </section>`;
@@ -872,7 +887,7 @@ const WINE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-h
 const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14 7l3 3M4 20l4-1L19 8l-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function bookCard(id, rm){ const b = BOOKS[id]; return `
-    <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack">
+    <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack" id="book-${id}" tabindex="-1">
       <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="genre tilt ${gcls(b.g)}">${b.g}</span></span></div></div>
       ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''} ${b.sh?'has-sh':''}" id="bl-${id}">${esc(S.more[id] || !b.sh ? b.b : b.sh)}</p>
         ${b.b.length > 200 || b.sh ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
@@ -1283,7 +1298,7 @@ function setup(){
   const steps = [
     ['Start the club', true, ''],
     ['Invite your people', S.shared || ROTA.length > 1, `<button class="btn p sm" data-act="invite">Copy the link${COPY}</button>`],
-    ['Book the first meeting', !!S.meeting, `<span class="sub">Pick a date below.</span>`],
+    ['Book the first meeting', !!S.meeting, `<a class="back" href="#first-meeting" data-act="tofirst">Pick a date</a>`],
     ['Choose the first book', !!(S.meeting && (S.meeting.reading || S.firstLater)), !S.meeting ? `<span class="sub">Opens once the meeting is booked.</span>`
       : S.pickFirst ? `<div class="stack" style="gap:8px"><label for="fb-title">Book</label><input type="text" id="fb-title" placeholder="Title">
           <input type="text" id="fb-author" placeholder="Author (optional)"><div class="row"><button class="btn p" data-act="firstbook">Set the book</button><button class="back" data-act="pickfirst">Cancel</button></div></div>`
@@ -1324,6 +1339,10 @@ function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; 
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
 
 document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-act=tobook]'); if (tb){ e.preventDefault(); go('shortlist'); const el = document.getElementById('book-' + tb.dataset.v);
+    if (el){ el.scrollIntoView({behavior:'auto', block:'start'}); el.focus({preventScroll:true}); el.classList.add('flash'); } return; }
+  const tf = e.target.closest('[data-act=tofirst]'); if (tf){ e.preventDefault(); const el = document.getElementById('first-meeting');
+    if (el){ el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); const d = document.getElementById('nm-date'); if (d) d.focus({preventScroll:true}); } return; }
   const l = e.target.closest('a[href^="#"]'); if (l){ e.preventDefault(); if (l.getAttribute('href') === '#multi'){ multiClubs(); return go('dashboard'); }
     if (l.closest('.proto') && S.fresh && l.getAttribute('href') !== '#start') sampleClub(); return go(l.getAttribute('href').slice(1)); }
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
