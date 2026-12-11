@@ -604,6 +604,7 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+.tienote{padding:10px 12px;border-radius:8px;background:var(--card);border:1px dashed var(--line);font-size:13px}
 /* quick picker: nine pictures where they fit, seven on a phone */
 .row.avrow{gap:8px;flex-wrap:nowrap;padding:6px;margin:-6px}
 @media (max-width:419px){.avrow button[role=radio]:nth-of-type(n+8){display:none} .row.avrow .av.pic{width:40px;height:40px}}
@@ -826,7 +827,7 @@ const S = {
   ]
 };
 const OTHERS = [ // six sealed ballots from the rest of the club
-  ['woods','james','time','martyr','orbital'],['james','martyr','orbital','woods','time'],['time','woods','james','orbital','martyr'],
+  ['woods','james','time','martyr','orbital'],['james','martyr','orbital','woods','time'],['time','james','woods','orbital','martyr'],
   ['woods','time','james','martyr','orbital'],['martyr','james','orbital','time','woods'],['orbital','james','martyr','woods','time']
 ];
 const EMOJI = ['😭','😂','🥲','😍','🤯','🔥','💛','👏','🍷','📚','✨','🙃'];
@@ -867,6 +868,13 @@ const ILLO = {'invite-hero':'Shelf','start-hero':'Shelf','no-meeting':'Calendar'
 const illo = (slot, h, cls='') => `<div class="illo ${cls}" style="--h:${h}px" data-slot="${slot}" aria-hidden="true"><span class="mono">Illustration${ILLO[slot] ? ': ' + ILLO[slot] : ''}</span></div>`; // grey placeholders while the new art is in progress
 const head = (back) => `<div class="top"><a class="wordmark" href="#dashboard">${LOGO}</a>${back?`<button class="back" data-go="${back[0]}">Back to ${back[1]}</button>`:`<button class="av me pic" data-go="profile" aria-label="Your profile and settings">${avImg(S.avatar||'you')}</button>`}</div>`;
 
+// the draw is seeded from the ballots, so counting the same ballots again gives the same result
+const draw = (ballots, k) => { let h = 2166136261; for (const c of JSON.stringify(ballots) + k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const tieNote = r => { const t = r.tie, names = t.books.map(id => esc(BOOKS[id].t)), out = esc(BOOKS[r.out].t);
+  const tied = (t.books.length === 2 ? names.join(' and ') : names.slice(0,-1).join(', ') + ' and ' + names.slice(-1)) + ` tied with ${t.votes} ${t.votes === 1 ? 'vote' : 'votes'} each`;
+  if (t.how === 'back'){ const keep = t.books.filter(id => id !== r.out).map(id => esc(BOOKS[id].t)); return `Tie-break: ${tied}. ${keep.join(' and ')} had more votes in round ${t.round}, so ${out} is out.`; }
+  const first = S.rounds.indexOf(r) === 0;
+  return first ? `Tie-break: ${tied}. It's the first round, so we drew one at random: ${out} is out.` : `Tie-break: ${tied}, and in every round before. We drew one at random: ${out} is out.`; };
 // ranked-choice count: drop the lowest each round until one book has a majority
 function count(){
   const ballots = OTHERS.map(b => b.concat(S.list.filter(id => !b.includes(id))).filter(id => S.list.includes(id)));
@@ -876,9 +884,23 @@ function count(){
     const n = Object.fromEntries(live.map(id => [id,0]));
     ballots.forEach(b => { const f = b.find(id => live.includes(id)); if (f) n[f]++; });
     const total = Object.values(n).reduce((a,b)=>a+b,0);
-    const hi = live.reduce((a,b)=> n[b]>n[a]?b:a), lo = live.reduce((a,b)=> n[b]<=n[a]?b:a);
+    const hi = live.reduce((a,b)=> n[b]>n[a]?b:a);
     const won = n[hi] > total/2 || live.length === 1;
-    rounds.push({n, total, live:live.slice(), out: won?null:lo, win: won?hi:null});
+    let lo = null, tie = null;
+    if (!won){
+      // fewest votes goes out; a tie for last looks back through earlier rounds, then falls to a random draw
+      const min = Math.min(...live.map(id => n[id])); let tied = live.filter(id => n[id] === min);
+      if (tied.length > 1){
+        const all = tied.slice(); let decidedIn = 0;
+        for (let k = rounds.length - 1; k >= 0 && tied.length > 1; k--){
+          const m = Math.min(...tied.map(id => rounds[k].n[id] ?? 0)), fewer = tied.filter(id => (rounds[k].n[id] ?? 0) === m);
+          if (fewer.length < tied.length){ tied = fewer; decidedIn = k + 1; }
+        }
+        lo = tied.length > 1 ? tied[draw(ballots, rounds.length) % tied.length] : tied[0];
+        tie = {books: all, votes: min, how: tied.length > 1 ? 'draw' : 'back', round: decidedIn};
+      } else lo = tied[0];
+    }
+    rounds.push({n, total, live:live.slice(), out: won?null:lo, win: won?hi:null, tie});
     if (won) return rounds;
     live = live.filter(id => id !== lo);
   }
@@ -1094,7 +1116,8 @@ reveal: () => {
   return `
     ${head(['dashboard','home'])}
     <div class="stack"><p class="mono">Round ${S.round+1} of ${S.rounds.length}</p><h1>${last?'We have a winner':'The count'}</h1>
-    <p>${last?`${esc(BOOKS[r.win].t)} has more than half the votes. It's ${upFor()}'s book.`:`Nobody has a majority yet. The option with the fewest votes is out, and its votes move to each person's next choice.`}</p></div>
+    <p>${last?`${esc(BOOKS[r.win].t)} has more than half the votes. It's ${upFor()}'s book.`:`Nobody has a majority yet. The option with the fewest votes is out, and its votes move to each person's next choice.`}</p>
+    ${(last ? S.rounds.filter(x => x.tie) : r.tie ? [r] : []).map(x => `<p class="sub tienote">${tieNote(x)}</p>`).join('')}</div>
     ${last?`<div class="card win"><div class="dots" aria-hidden="true">${[6,17,29,41,53,64,76,88,95].map((x,i)=>`<i style="left:${x}%;background:var(--${['pink','yellow','blue'][i%3]});animation-delay:${-i*.31}s;animation-duration:${2.2+(i%4)*.35}s"></i>`).join('')}</div><div class="book">${cover(BOOKS[r.win],110)}<div class="stack"><span class="pill y">Picked</span><h2>${esc(BOOKS[r.win].t)}</h2><p class="sub">${esc(BOOKS[r.win].a)} · ${BOOKS[r.win].p} pages</p><p class="sub">Suggested by ${host()}</p></div></div></div>`:''}
     <div class="card b tally">${S.list.map(id => { const inn = r.live.includes(id), v = inn ? r.n[id] : 0;
       return `<div class="line ${!inn||id===r.out?'out':''} ${inn&&v===max?'lead':''}"><div class="row between"><h3>${esc(BOOKS[id].t)}</h3><span class="mono">${inn? v+(v===1?' vote':' votes') : 'Out'}</span></div>
