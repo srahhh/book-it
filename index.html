@@ -599,6 +599,9 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+.saved{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:999px;background:var(--butter);font-family:var(--font-ui);font-weight:500;font-size:12px;line-height:1.3;letter-spacing:0;color:var(--ink);vertical-align:middle;animation:savedin 2.4s ease forwards}
+@keyframes savedin{0%{opacity:0;transform:translateY(3px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.saved{animation:none}}
 .emo{margin-top:-4px}
 #emo-row[hidden]{display:none}
 #emo-row .st{font-size:18px;min-height:34px;padding:2px 8px;background:var(--paper)}
@@ -748,8 +751,8 @@ const COVERS = {}; // title -> image URL, filled from Open Library when the netw
 const REAL = {'James':'james','Martyr!':'martyr','The Ministry of Time':'ministry','Tomorrow, and Tomorrow, and Tomorrow':'tomorrow','The God of the Woods':'woods'}; // real cover art from the Figma file; everything else gets a drawn cover
 const cover = (b, w) => { const r = REAL[b.t] ? `assets/covers/${REAL[b.t]}.webp` : COVERS[b.t]; return `<div class="cover ${b.k}${r?' real':''}" style="--w:${w}px" aria-hidden="true"><span>${esc(b.t)}</span>${r?`<img src="${r}" alt="" onerror="this.remove()">`:''}</div>`; };
 // avatar pictures from the Figma avatar set; a person keeps the same one everywhere (the Bring list is the reference)
-const AVKEYS = ['you','priya','jo','maya','dana','sam','lena','ana','rosa','kim','bea','theo','nia','gus','june','omar','lou','hope','hayley','ariel','ardelle','jenna','staci','extra1','extra2','extra3','extra4','extra5','extra6','extra7','extra8','extra9'];
-const avImg = (k, cls='') => `<img class="av pic ${cls}" src="assets/avatars/${k}.webp" alt="" width="42" height="42">`;
+const AVKEYS = ['ana', 'a02', 'a03', 'rosa', 'a05', 'a06', 'kim', 'a08', 'a09', 'a10', 'a11', 'a12', 'bea', 'a14', 'lena', 'theo', 'a17', 'priya', 'nia', 'a20', 'a21', 'gus', 'a23', 'a24', 'a25', 'a26', 'a27', 'june', 'a29', 'a30', 'sam', 'a32', 'jo', 'omar', 'a35', 'a36', 'lou', 'a38', 'a39', 'hope', 'a41', 'a42', 'hayley', 'a44', 'extra9', 'ariel', 'a47', 'a48', 'ardelle', 'a50', 'extra8', 'jenna', 'extra7', 'a54', 'staci', 'a56', 'extra6', 'a58', 'a59', 'a60', 'a61', 'a62', 'a63', 'a64', 'you', 'a66', 'extra5', 'a68', 'a69', 'a70', 'a71', 'a72', 'a73', 'a74', 'a75', 'a76', 'extra4', 'a78', 'maya', 'a80', 'extra3', 'a82', 'extra2', 'dana', 'a85', 'a86', 'extra1'];
+const avImg = (k, cls='') => `<img class="av pic ${cls}" src="assets/avatars/${k}.webp" alt="" width="42" height="42" loading="lazy" decoding="async">`;
 const avatar = (name, cls='') => { const k = name === 'You' ? (S.avatar || 'you') : ({anastacia:'dana'})[String(name).toLowerCase()] || String(name).toLowerCase(); return AVKEYS.includes(k) ? avImg(k, cls) : `<div class="av ${cls}">${esc(String(name)[0])}</div>`; };
 const GENRES = [['histor','historical'],['literary','literary'],['myster','mystery'],['sci','scifi'],['romance','romance'],['thrill','thriller'],['horror','horror'],['humor','humor'],['comed','humor'],['biog','biography'],['memoir','biography']];
 const gcls = g => 'g-' + ((GENRES.find(([k]) => String(g).toLowerCase().includes(k)) || [0,'other'])[1]);
@@ -1170,9 +1173,10 @@ V.profile = () => {
 
 
 // ---------- picking your picture ----------
-const AVANIMALS = ['you','dana','maya','extra1','extra2','extra3','extra4','extra5','extra7'];
+const AVANIMALS = ['a61', 'a62', 'a63', 'a64', 'you', 'a66', 'extra5', 'a68', 'a69', 'a70', 'a71', 'a72', 'a73', 'a74', 'a75', 'a76', 'extra4', 'a78', 'maya', 'a80', 'extra3', 'a82', 'extra2', 'dana', 'a85', 'a86', 'extra1', 'extra7'];
 V.avatar = () => { const pick = S.pickAv || S.avatar || 'you', f = S.avFilter || 'all';
-  const list = AVKEYS.filter(k => f === 'all' || (f === 'animals') === AVANIMALS.includes(k));
+  const all = AVKEYS.filter(k => f === 'all' || (f === 'animals') === AVANIMALS.includes(k)), n = S.avMore || 28;
+  let list = all.slice(0, n); if (!list.includes(pick) && all.includes(pick)) list = [pick, ...list.slice(0, n-1)];   // your current picture always shows
   const mine = order().findIndex(([w]) => w === 'You'), when = mine > 0 && S.meeting ? new Date(S.meeting.date.getFullYear(), S.meeting.date.getMonth()+mine, 1).toLocaleDateString('en-US',{month:'long'}) : '';
   return `
   ${head(['profile','your profile'])}
@@ -1180,7 +1184,7 @@ V.avatar = () => { const pick = S.pickAv || S.avatar || 'you', f = S.avFilter ||
   <div class="row" style="gap:20px;flex-wrap:nowrap">${avImg(pick,'xxl')}<div class="stack" style="gap:4px"><h2>${esc(S.name||'You')}</h2><p class="sub">${mine === 0 && S.meeting ? 'Hosting ' + S.meeting.day : when ? 'Hosting in ' + when : 'Shown next to your name'}</p></div></div>
   <div class="row" role="group" aria-label="Show">${[['all','All'],['people','People'],['animals','Animals and treats']].map(([k,l]) => `<button class="chip" data-act="avfilter" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
   <div class="avgrid" role="radiogroup" aria-label="Pictures">${list.map(k => `<button role="radio" aria-checked="${k===pick}" data-act="pickav" data-v="${k}" aria-label="Picture ${AVKEYS.indexOf(k)+1}">${avImg(k)}</button>`).join('')}</div>
-  <p class="sub">Showing ${list.length} of ${AVKEYS.length}.</p>
+  <div class="row between"><p class="sub">Showing ${list.length} of ${all.length}.</p>${list.length < all.length ? `<button class="back" data-act="avmore">Show more</button>` : ''}</div>
   <div class="row" style="gap:20px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-act="saveav">Save picture</button><button class="back" data-act="cancelav">Cancel</button></div>`; };
 const avRow = (label='Pick a picture') => `<div class="stack" style="gap:12px"><div class="stack" style="gap:6px"><label id="av-l">${label}</label><p class="sub">Optional. You can change it later from your profile.</p></div><div class="row avrow" role="radiogroup" aria-labelledby="av-l">${['extra9','you','sam','hope','extra2','lena'].map((k,i) => `<button role="radio" aria-checked="${k===(S.avatar||'you')}" data-act="quickav" data-v="${k}" aria-label="Picture ${i+1}">${avImg(k)}</button>`).join('')}</div><button class="back lk" style="align-self:flex-start" data-go="avatar">See all<span class="ib">${IARR}</span></button></div>`;
 
@@ -1288,6 +1292,9 @@ function setup(){
 
 // ---------- routing and events ----------
 let route = V[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
+// edits save as you go; a small "Saved" tick next to the field says so
+function savedTick(el){ if (!el) return; el.querySelectorAll('.saved').forEach(x => x.remove());
+  const t = document.createElement('span'); t.className = 'saved'; t.setAttribute('role','status'); t.innerHTML = sv('M5 12l5 5 9-10',12,1.8) + 'Saved'; el.appendChild(t); setTimeout(() => t.remove(), 2400); }
 function render(){
   const r = route;
   $('#screen').innerHTML = !S.meeting && ['shortlist','rank','reveal','bring'].includes(r) ? gate('Book the next meeting first','Book options and the bring list belong to a meeting.','dashboard','Go to home')
@@ -1338,7 +1345,8 @@ document.addEventListener('click', e => {
       findCover(b).then(() => { if (COVERS[b.t]) render(); }, () => {}); break; }
     case 'member': S.pickMe = !S.pickMe; break;
     case 'pickav': S.pickAv = d.v; break;
-    case 'avfilter': S.avFilter = d.v; break;
+    case 'avfilter': S.avFilter = d.v; S.avMore = 28; break;
+    case 'avmore': S.avMore = (S.avMore || 28) + 28; break;
     case 'quickav': S.avatar = d.v; break;
     case 'saveav': if (S.pickAv) S.avatar = S.pickAv; S.pickAv = null; return go('profile');
     case 'cancelav': S.pickAv = null; return go('profile');
@@ -1370,7 +1378,7 @@ document.addEventListener('click', e => {
         book: S.official ? 'Reading ' + BOOKS[S.official].t + '.' : S.fresh && !PAST.length ? 'First book to be decided. Pick it now or together at the meeting.' : 'Book to be decided.' };
       S.hostIdx = ROTA.findIndex(r => r[0] === w); S.rsvp = null;
       S.list = []; S.order = []; S.ranked = false; S.editing = false; S.rounds = null; S.official = null; S.bring.forEach(b => b.v = ''); S.pickHost = null; return go('dashboard'); }
-    case 'tog': S.on.has(d.v) ? S.on.delete(d.v) : S.on.add(d.v); break;
+    case 'tog': S.on.has(d.v) ? S.on.delete(d.v) : S.on.add(d.v); render(); savedTick(document.querySelector(`[data-act=tog][data-v="${d.v}"]`).closest('.stack').querySelector('h2')); return;
     case 'fav': { const t = PAST[+d.i].t; S.favs.has(t) ? S.favs.delete(t) : S.favs.add(t); break; }
     case 'rsvp': S.rsvp = S.rsvp === d.v ? null : d.v; break;
     case 'add': { const id = Object.keys(BOOKS).find(k => !S.list.includes(k));
@@ -1427,10 +1435,10 @@ document.addEventListener('click', e => {
     if (el){ el.closest('.card').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'}); el.focus({preventScroll:true}); } }
 });
 
-document.addEventListener('change', e => { if (e.target.id === 'prof-name') S.name = e.target.value.trim();
-  if (e.target.dataset.rank !== undefined){ moveClub(+e.target.dataset.rank, +e.target.value); render(); const sel = document.querySelector(`[data-rank="${e.target.value}"]`); if (sel) sel.focus(); }
-  if (e.target.id === 'club-desc' && e.target.value.trim() !== S.desc){ S.desc = e.target.value.trim(); S.log.unshift(['You changed the club description','Just now']); render(); }
-  if (e.target.id === 'club-name' && e.target.value.trim() && e.target.value.trim() !== S.club){ S.club = e.target.value.trim(); S.log.unshift(['You renamed the club','Just now']); render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'prof-name'){ S.name = e.target.value.trim(); savedTick(document.querySelector('label[for=prof-name]')); }
+  if (e.target.dataset.rank !== undefined){ moveClub(+e.target.dataset.rank, +e.target.value); render(); const sel = document.querySelector(`[data-rank="${e.target.value}"]`); if (sel) sel.focus(); savedTick(document.querySelector('.myclubs').closest('.stack').querySelector('h2')); }
+  if (e.target.id === 'club-desc' && e.target.value.trim() !== S.desc){ S.desc = e.target.value.trim(); S.log.unshift(['You changed the club description','Just now']); render(); savedTick(document.querySelector('label[for=club-desc]')); }
+  if (e.target.id === 'club-name' && e.target.value.trim() && e.target.value.trim() !== S.club){ S.club = e.target.value.trim(); S.log.unshift(['You renamed the club','Just now']); render(); savedTick(document.querySelector('label[for=club-name]')); } });
 
 // drag to reorder: the dragged row follows the pointer by swapping places live
 function drag(){
