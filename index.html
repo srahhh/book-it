@@ -602,6 +602,11 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+@media (hover:hover){
+  .avgrid button:hover:not([aria-checked="true"]),.avrow button[role=radio]:hover:not([aria-checked="true"]){box-shadow:0 0 0 3px var(--page),0 0 0 5px #D9D7D2}
+  .avbig:hover,button.av.me.pic:hover{box-shadow:0 0 0 3px var(--page),0 0 0 5px #D9D7D2}
+}
+.avgrid button,.avrow button[role=radio],.avbig,button.av.me.pic{transition:box-shadow .15s}
 .hist .pick{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:none}
 .hist .won{font-family:var(--font-ui);font-weight:400;font-size:12px;line-height:1.3;padding:5px 12px;border-radius:6px;border:0;transform:none;background:var(--yellow);color:var(--ink)}
 .hist .pick .back{padding:2px 0 4px}
@@ -754,6 +759,12 @@ const HISTORY = [
   {m:'May', y:2026, books:[{t:'James',a:'Percival Everett',s:'Ariel',p:1},{t:'Headshot',a:'Rita Bullwinkel',s:'Ariel'},{t:'Poor Deer',a:'Claire Oshetsky',s:'Ariel'},{t:'Under a Neon Sun',a:'Kate Gale',s:'Ariel'}]},
   {m:'Earlier', note:'The sheet has no months for these.', books:[{t:'Tomorrow, and Tomorrow, and Tomorrow',a:'Gabrielle Zevin',s:'Hayley',p:1},{t:'The God of the Woods',a:'Liz Moore',s:'Hope',p:1},{t:'The Road to Tender Hearts',a:'Annie Hartnett',s:'Sarah',p:1},{t:'All the Glimmering Stars',a:'Mark Sullivan',s:'Ardelle',p:1},{t:'Isola',a:'Allegra Goodman',s:'Jenna',p:1},{t:'The Housemaid',a:'Freida McFadden',s:'Staci',p:1},{t:'All the Colors of the Dark',a:'Chris Whitaker',s:'Ariel',p:1},{t:'Culpability',a:'Bruce Holsinger',s:'Hayley',p:1},{t:'The Wedding People',a:'Alison Espach',s:'Hope',p:1},{t:'The Waters',a:'Bonnie Jo Campbell',s:'Ariel'},{t:'Heartwood',a:'Amity Gaige',s:'Ariel'},{t:'Life in Sing Sing',a:'Jonathan Conyers',s:'Hayley'},{t:'Once in a Millennial',a:'Kate Kennedy',s:'Hayley'},{t:'A Spark of Light',a:'Jodi Picoult',s:'Hayley'},{t:'A Little Life',a:'Hanya Yanagihara',s:'Hayley'}]}
 ];
+(() => { const turn = ['Priya','Maya','Lena','Sam','Anastacia','You','Jo'];   // hosts going back from December 2026, in hosting order
+  const hostOf = (m, y) => turn[(((2026 - y) * 12 + (11 - m)) % 7 + 7) % 7];
+  HISTORY.forEach(h => { if (!h.y){ h.books.forEach((b, i) => b.s = turn[i % 7]); return; }
+    const m = ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(h.m);
+    h.host = hostOf(m, h.y); const next = hostOf(m + 1 > 11 ? 0 : m + 1, m + 1 > 11 ? h.y + 1 : h.y); h.books.forEach(b => b.s = next); });
+})();
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function allHistory(){
   const list = HISTORY.map(h => ({...h, books: h.books.slice()}));
@@ -1229,7 +1240,7 @@ V.profile = () => {
   <div class="stack"><label for="prof-name">Name</label><input type="text" id="prof-name" placeholder="First name is plenty" value="${esc(S.name)}"></div>
   <div class="stack"><h2>Your Faves</h2><p class="sub">${PAST.length ? 'Only seen by you. Tap a book to add or remove a favorite.' : 'Books the club has read show up here. Pick your favorites; only you see them.'}</p>
     <div class="shelf faves">${PAST.slice(S.favPage*6, S.favPage*6+6).map((b,k) => { const i = S.favPage*6+k; return `<button data-act="fav" data-i="${i}" aria-pressed="${S.favs.has(b.t)}">${cover(b,108)}<span>${esc(b.t)}</span>${S.favs.has(b.t)?'<span class="sr">, favorite</span>':''}</button>`; }).join('')}</div>
-    ${PAST.length > 6 ? `<div class="row between"><button class="back" data-act="page" data-v="-1" ${S.favPage===0?'disabled':''}>Newer</button><span class="sub">Page ${S.favPage+1} of ${Math.ceil(PAST.length/6)}</span><button class="back" data-act="page" data-v="1" ${(S.favPage+1)*6>=PAST.length?'disabled':''}>Older</button></div>` : ''}</div>
+    ${PAST.length > 6 ? `<div class="row between pager"><button class="back lk" data-act="page" data-v="1" ${(S.favPage+1)*6>=PAST.length?'disabled':''} aria-label="Older books">Older<span class="ib">${ICHL}</span></button><span class="sub">Page ${S.favPage+1} of ${Math.ceil(PAST.length/6)}</span><button class="back lk" data-act="page" data-v="-1" ${S.favPage===0?'disabled':''} aria-label="Newer books">Newer<span class="ib">${ICHR}</span></button></div>` : ''}</div>
   <div class="stack"><h2>Dietary</h2>${chips('diet',['Vegetarian','Vegan','Gluten-free','No dairy','No nuts','No alcohol'])}
     <p class="sub">Only the host sees these, as a count with no names.</p></div>
   <div class="stack"><h2>Remind me</h2>${chips('rem',['A week before','The day before'])}</div>
