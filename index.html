@@ -604,6 +604,7 @@ input::placeholder,textarea::placeholder{color:var(--ink);opacity:.55}
 .st svg{width:18px;height:18px}
 .st span:empty{display:none}
 .composer{gap:16px}
+.countq{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:8px;padding-top:24px;border-top:1px dashed var(--line)}
 .tienote{padding:10px 12px;border-radius:8px;background:var(--card);border:1px dashed var(--line);font-size:13px}
 /* quick picker: nine pictures where they fit, seven on a phone */
 .row.avrow{gap:8px;flex-wrap:nowrap;padding:6px;margin:-6px}
@@ -1082,15 +1083,16 @@ shortlist: () => `
   <div class="stack"><p class="mono">${host()==='You'?'Your':host()+"'s"} picks for ${upFor()}</p><h1>The shortlist</h1><p>${S.list.length ? 'Explore these options, then rank the ones you\'d most want to read.' : 'Nothing here yet. Add a few options for the club to rank.'}</p></div>
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
   <div class="grid2">${S.list.map(id => bookCard(id, true)).join('')}</div>
-  ${S.list.length>=MAX?`<p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>`:`<div class="card flat stack addopt">
+  ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
+  ${S.list.length>=MAX?`<div class="card flat stack addopt"><span class="pill">Host only</span><p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`:`<div class="card flat stack addopt">
     <span class="pill">Host only</span>
     <h2>Add another option · ${S.list.length} of ${MAX}</h2>
     <input type="text" id="add-book" aria-label="Book link or title" placeholder="Paste a Goodreads link or type a title">
     <p class="sub">Goodreads, Bookshop, StoryGraph, Amazon or a library link all work. We fill in the cover and summary.</p>
     <textarea id="add-note" rows="3" aria-label="Note for the club (optional)" placeholder="Include a note (optional)"></textarea>
     <button class="btn p addbtn" data-act="add">Add this book${PLUS}</button>
-    <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p></div>`}
-  ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
+    <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p>
+    ${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`}
   <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`,
 
 rank: () => S.ranked && !S.editing ? `
