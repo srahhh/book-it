@@ -138,7 +138,7 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
       ) : null}
 
       {adding ? (
-        <form className="card stack" onSubmit={add} noValidate aria-label="Add a book we read">
+        <form method="post" className="card stack" onSubmit={add} noValidate aria-label="Add a book we read">
           <div className="field">
             <label htmlFor="past-in" className="label">A book we read</label>
             <input type="text" id="past-in" name="title" placeholder="Type a title" autoComplete="off" autoFocus maxLength={200}

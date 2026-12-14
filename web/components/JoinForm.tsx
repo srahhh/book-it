@@ -84,7 +84,7 @@ export function JoinForm({ token, clubName, header }: Props) {
   return (
     <>
       {header}
-      <form className="stack" style={{ gap: 24 }} onSubmit={join} noValidate aria-label={`Join ${clubName}`}>
+      <form method="post" className="stack" style={{ gap: 24 }} onSubmit={join} noValidate aria-label={`Join ${clubName}`}>
         <div className="field">
           <label htmlFor="join-name" className="label">What should we call you?</label>
           <input type="text" id="join-name" placeholder="First name is plenty" autoComplete="given-name" maxLength={40}

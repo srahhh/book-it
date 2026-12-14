@@ -45,7 +45,7 @@ export function BookMeetingForm({ clubId, first, hosts, compact }: {
 
   const next = hosts[0];
   const form = (
-      <form className="card stack" onSubmit={book} noValidate aria-label={compact ? "Book the next meeting" : undefined}>
+      <form method="post" className="card stack" onSubmit={book} noValidate aria-label={compact ? "Book the next meeting" : undefined}>
         <div className="field">
           <label htmlFor="nm-date" className="label">Date</label>
           <input type="date" id="nm-date" value={date} onChange={(e) => setDate(e.target.value)} required />

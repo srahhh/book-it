@@ -37,6 +37,13 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("too_many_clubs")) return "You're in 3 clubs (the maximum allowed).";
   if (msg.includes("club_full")) return "This club is full. A club can have up to 20 members.";
   if (msg.includes("not_a_member")) return "This device isn't in that club.";
+  if (msg.includes("unreadable_link")) return "We couldn't read that link. Type the book's title instead.";
+  if (msg.includes("already_on_shortlist")) return "That book is already on the shortlist.";
+  if (msg.includes("shortlist_full")) return "That's 10 options, which is the limit. Remove one to add another.";
+  if (msg.includes("need_two_options")) return "Ranking opens once there are at least two options.";
+  if (msg.includes("rank_every_option")) return "The shortlist changed while you were ranking. Have another look.";
+  if (msg.includes("meeting_over")) return "That meeting is over. Book the next one first.";
+  if (msg.includes("note_too_long")) return "Keep the note under 500 characters.";
   if (msg.includes("already_on_shelf")) return "That book is already on the shelf.";
   if (msg.includes("bad_link")) return "This invite link doesn't work anymore. Ask whoever invited you to send it again.";
   if (msg.includes("already_member")) return "This device is already in that club.";

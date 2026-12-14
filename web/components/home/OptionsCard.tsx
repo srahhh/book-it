@@ -57,7 +57,7 @@ export function OptionsCard({ booked, month, day, hostName, options, ranked, off
           </div>
           <div className="row">
             <Button href="/vote" variant="secondary">Explore options</Button>
-            {n < 2 ? null : ranked ? <span className="mono">Your ranking is in</span> : <Button href="/vote">Rank now</Button>}
+            {n < 2 ? null : ranked ? <span className="mono">Your ranking is in</span> : <Button href="/vote/rank">Rank now</Button>}
           </div>
         </>
       ) : (

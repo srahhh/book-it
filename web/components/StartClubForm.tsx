@@ -89,7 +89,7 @@ export function StartClubForm() {
         <h1>Start a book club</h1>
         <p>Name it, share one link, and you&rsquo;re set. Everyone can help run it.</p>
       </div>
-      <form className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
+      <form method="post" className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor="st-name" className="label">What should we call you?</label>
           <input type="text" id="st-name" placeholder="First name is plenty" autoComplete="given-name" maxLength={40}
@@ -115,7 +115,7 @@ export function StartClubForm() {
         <p className="small">No account, email or password. This device will remember you.</p>
       </form>
       {pasting ? (
-        <form className="card stack" onSubmit={openInvite} noValidate>
+        <form method="post" className="card stack" onSubmit={openInvite} noValidate>
           <label htmlFor="inv-link" className="label">Paste your invite link</label>
           <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it-neon.vercel.app/join/…" autoComplete="off"
             aria-invalid={badLink || undefined} aria-describedby="inv-help" />
