@@ -1,13 +1,13 @@
-/** Genre labels from Open Library subjects, and the tag colour for each (tokens --genre-*). */
+/** Genre labels from Open Library subjects, Apple Books or Goodreads genres, and the tag colour for each (tokens --genre-*). */
 const RULES: [RegExp, string, string][] = [
-  [/\b(mystery|detective|crime)\b/, "Mystery", "mystery"],
-  [/\b(thriller|suspense)\b/, "Thriller", "thriller"],
+  [/\b(myster(y|ies)|detective|crime|cozy)\b/, "Mystery", "mystery"],
+  [/\b(thrillers?|suspense)\b/, "Thriller", "thriller"],
   [/\b(horror|ghost stories)\b/, "Horror", "horror"],
   [/\b(science fiction|fantasy|dystopia)/, "Sci-fi and fantasy", "scifi"],
-  [/\b(romance|love stories)\b/, "Romance", "romance"],
+  [/\b(romance|romantic|love stories)\b/, "Romance", "romance"],
   [/\bhistorical fiction\b/, "Historical fiction", "historical"],
   [/\b(humor|humorous|satire)\b/, "Humor", "humor"],
-  [/\b(biography|memoir|autobiography)\b/, "Memoir", "biography"],
+  [/\b(biograph(y|ies)|memoirs?|autobiography)\b/, "Memoir", "biography"],
   [/\bfiction\b/, "Literary fiction", "literary"],
 ];
 

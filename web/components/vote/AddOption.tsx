@@ -34,7 +34,7 @@ export function AddOption({ meetingId, count, max }: { meetingId: string; count:
       <h2 id="add-h">Add another option · {count} of {max}</h2>
       <input type="text" id="add-book" name="book" aria-label="Book link or title" placeholder="Paste a Goodreads link or type a title"
         autoComplete="off" aria-invalid={!!err || undefined} aria-describedby={err ? "add-err add-help" : "add-help"} />
-      <p className="small" id="add-help">Goodreads, Bookshop, StoryGraph, Amazon or a library link all work. We fill in the cover and summary.</p>
+      <p className="small" id="add-help">Paste a Goodreads link, or type the title (add “by” and the author if it’s a common one). We fill in the cover, genre and summary.</p>
       <textarea id="add-note" name="note" rows={3} maxLength={500} aria-label="Note for the club (optional)" placeholder="Include a note (optional)" />
       {err ? <p className="small error" id="add-err" role="alert">{err}</p> : null}
       <Button type="submit" className="self-start" disabled={busy} iconAfter={<Plus size={20} />}>{busy ? "Looking it up…" : "Add this book"}</Button>

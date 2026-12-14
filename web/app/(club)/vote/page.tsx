@@ -49,7 +49,7 @@ export default async function ShortlistPage() {
         <div className="grid2">
           {options.map((o, i) => (
             <BookCard key={o.id} option={o} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null}
-              canRemove={isHost} tone={i % 4 === 1 || i % 4 === 2 ? "butter" : "plain"} />
+              canRemove={isHost} />
           ))}
         </div>
       ) : null}

@@ -34,7 +34,7 @@ export async function addOption(meetingId: string, input: string, note: string):
   if (!sb) return { error: "not_configured" };
   if (!input.trim()) return { error: "title_required" };
   const b = await findBook(input);
-  if (!b) return { error: "unreadable_link" };
+  if (typeof b === "string") return { error: b };
   const { error } = await sb.rpc("add_option", {
     mid: meetingId, book_title: b.title, book_author: b.author, cover: b.cover, book_pages: b.pages,
     book_genre: b.genre, book_description: b.description, source: b.source, option_note: note.trim() || null,

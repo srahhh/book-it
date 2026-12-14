@@ -79,112 +79,142 @@ async function describe(doc: Doc, source: string | null, title?: string): Promis
   };
 }
 
-// Book sites we read pages from. Anything else is never fetched (only its address is looked at).
-const SITES: [RegExp, string][] = [
-  [/(^|\.)goodreads\.com$/, "Goodreads"],
-  [/(^|\.)bookshop\.org$/, "Bookshop.org"],
-  [/(^|\.)thestorygraph\.com$/, "StoryGraph"],
-  [/(^|\.)amazon\.(com|ca|co\.uk|com\.au|de|fr|es|it|in|co\.jp|com\.mx|com\.br|nl|se|ie)$/, "Amazon"],
-  [/(^|\.)barnesandnoble\.com$/, "Barnes & Noble"],
-  [/(^|\.)libbyapp\.com$/, "Libby"],
-  [/(^|\.)overdrive\.com$/, "OverDrive"],
-  [/(^|\.)bibliocommons\.com$/, "your library"],
-  [/(^|\.)worldcat\.org$/, "WorldCat"],
-  [/(^|\.)openlibrary\.org$/, "Open Library"],
-  [/(^|\.)books\.google\.[a-z.]+$/, "Google Books"],
-];
-export const siteName = (url: string) => {
-  try { const h = new URL(url).hostname.replace(/^www\./, ""); return SITES.find(([re]) => re.test(h))?.[1] ?? null; }
-  catch { return null; }
-};
+// ---------------------------------------------------------------- matching titles
 
-const isbnIn = (s: string) => {
-  const d = decodeURIComponent(s);
-  return d.match(/(?<!\d)(97[89]\d{10})(?!\d)/)?.[1]
-    ?? d.match(/\/(?:dp|gp\/product|product)\/(\d{9}[\dX])(?![\dA-Z])/i)?.[1]
-    ?? d.match(/isbn[=:/]\s*(\d{9}[\dX])(?![\dA-Z])/i)?.[1] ?? null;
-};
+/** "Kin: Oprah's Book Club" / "Piranesi (Hardcover)" / "Circe (Circe, #1)" → the bare title, normalised. */
+const bare = (t: string) => norm(t.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*:\s.*$/, ""));
+/** Same title, give or take articles, punctuation and repeated words ("Tomorrow, Tomorrow…" ≈ "Tomorrow, and Tomorrow…"). */
+function sameTitle(found: string, want: string): boolean {
+  const a = bare(found), b = norm(want);
+  if (!a || !b) return false;
+  if (a === b || norm(found) === b) return true;
+  const sa = new Set(a.split(" ")), sb = new Set(b.split(" "));
+  return sa.size === sb.size && [...sa].every((w) => sb.has(w));
+}
+/** The author's surname appears in what was found. */
+const sameAuthor = (found: string | undefined, want: string | null) =>
+  !want || !!found && norm(found).includes(norm(want).split(" ").pop()!);
 
-async function readPage(url: URL): Promise<{ isbn: string | null; title: string | null }> {
+// ---------------------------------------------------------------- Apple Books: the best catalogue for new books
+
+type Apple = { trackName: string; artistName?: string; artworkUrl100?: string; description?: string; genres?: string[]; trackViewUrl?: string };
+
+const fromHtml = (h: string) => h
+  .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>\s*/gi, "\n\n").replace(/<[^>]+>/g, "")
+  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+async function apple(title: string, author: string | null): Promise<Apple | null> {
   try {
-    const res = await fetch(url, {
-      headers: { ...UA, Accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(5000), cache: "no-store",
+    const term = `${title} ${author ?? ""}`.trim();
+    const res = await fetch(`https://itunes.apple.com/search?${new URLSearchParams({ term, media: "ebook", limit: "10" })}`, {
+      headers: UA, signal: AbortSignal.timeout(4000), next: { revalidate: 86400 },
     });
-    if (!res.ok || !siteName(res.url)) return { isbn: null, title: null };
-    const html = (await res.text()).slice(0, 600_000);
-    const meta = (p: string) =>
-      html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]+content=["']([^"']+)["']`, "i"))?.[1]
-      ?? html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${p}["']`, "i"))?.[1] ?? null;
-    const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
-    const isbn = meta("books:isbn") ?? (html.match(/"isbn(?:13)?"\s*:\s*"(\d{10,13})"/)?.[1] ?? null);
-    const t = meta("og:title");
-    return { isbn: isbn && /^\d{9}[\dX]$|^\d{13}$/.test(isbn) ? isbn : null, title: t ? decode(t) : null };
-  } catch { return { isbn: null, title: null }; }
+    if (!res.ok) return null;
+    const all = ((await res.json()) as { results?: Apple[] }).results ?? [];
+    const ok = all.filter((r) => !/^(summary|study guide|analysis|workbook)\b/i.test(r.trackName));
+    return ok.find((r) => sameTitle(r.trackName, title) && sameAuthor(r.artistName, author) && r.artworkUrl100) ?? null;
+  } catch { return null; }
 }
 
-/** "Piranesi by Susanna Clarke | Goodreads" → { title, author } */
-function splitTitle(raw: string): { title: string; author: string | null } {
-  const t = raw.replace(/\s*[|–—]\s*(goodreads|the storygraph|bookshop.*|amazon.*|barnes.*)$/i, "").replace(/:\s*a novel$/i, "").trim();
-  const by = t.match(/^(.*?)\s+by\s+(.+)$/i);
-  return by ? { title: by[1].trim(), author: by[2].trim() } : { title: t, author: null };
-}
-
-/** The words in a book page's address, e.g. goodreads …/50202953-piranesi → "piranesi". */
-function slugWords(url: URL): string | null {
-  const p = url.pathname;
-  const slug = p.match(/\/book\/show\/\d+[-.]([^/?#]+)/)?.[1]
-    ?? p.match(/\/p\/books\/([^/?#]+)/)?.[1]
-    ?? p.match(/^\/([^/]+)\/dp\//)?.[1]
-    ?? p.match(/\/books?\/([a-z][^/?#]{3,})/i)?.[1];
-  return slug ? decodeURIComponent(slug).replace(/[-_.+]+/g, " ").replace(/\b\d+\b/g, "").trim() || null : null;
-}
-
-async function byTitle(title: string, author: string | null, source: string | null): Promise<BookDetails | null> {
+/** Page counts aren't in Apple's catalogue; Open Library usually has one. */
+async function pagesFor(title: string, author: string | null): Promise<number | null> {
   const docs = await search(author ? { title, author } : { title });
-  const want = norm(title);
-  const hit = docs.find((d) => norm(d.title) === want && d.cover_i) ?? docs.find((d) => norm(d.title) === want)
-    ?? docs.find((d) => norm(d.title).startsWith(want) && d.cover_i);
+  return docs.find((d) => sameTitle(d.title, title) && d.number_of_pages_median)?.number_of_pages_median ?? null;
+}
+
+/** Apple lists a book's main genre first, then looser ones; go by the first that says something. */
+function appleGenre(genres: string[]): string | null {
+  for (const g of genres) {
+    if (/^(books|fiction & literature|fiction)$/i.test(g)) continue;
+    const label = genreFromSubjects([g]);
+    if (label && label !== "Nonfiction") return label;
+  }
+  return genreFromSubjects(genres.filter((g) => g !== "Books"));
+}
+
+async function fromApple(a: Apple, title: string, source: string | null): Promise<BookDetails> {
+  const author = a.artistName ?? null;
+  return {
+    title: a.trackName.replace(/\s*:\s*[^:]*\b(novel|memoir|book club|pick|edition|thriller|mystery)\b[^:]*$/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim() || title, // drop "(A Cozy Mystery—Book 2)"
+    author,
+    cover: a.artworkUrl100 ? a.artworkUrl100.replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x600bb.$1") : null,
+    pages: await pagesFor(title, author),
+    genre: appleGenre(a.genres ?? []),
+    description: a.description ? cleanDescription(fromHtml(a.description)) : null,
+    source: source ?? a.trackViewUrl?.replace(/\?.*$/, "") ?? null,
+  };
+}
+
+/** A title (and maybe author) → Apple Books first, then Open Library. */
+async function byTitle(title: string, author: string | null, source: string | null): Promise<BookDetails | null> {
+  const a = await apple(title, author);
+  if (a) return fromApple(a, title, source);
+  const docs = await search(author ? { title, author } : { title });
+  const hit = docs.find((d) => sameTitle(d.title, title) && d.cover_i) ?? docs.find((d) => sameTitle(d.title, title));
   return hit ? describe(hit, source) : null;
 }
 
+// ---------------------------------------------------------------- Goodreads: the only link we read, for now
+
+const isGoodreadsBook = (u: URL) => /(^|\.)goodreads\.com$/.test(u.hostname) && /^\/(en\/)?book\/show\/\d+/.test(u.pathname);
+const unjson = (s: string) => { try { return JSON.parse(`"${s}"`) as string; } catch { return s; } };
+
+/** Everything from the Goodreads page itself: its structured data, genres and summary. Null if Goodreads won't serve it. */
+async function readGoodreads(url: URL): Promise<BookDetails | null> {
+  try {
+    const res = await fetch(url, { headers: { ...UA, Accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(6000), cache: "no-store" });
+    if (res.status !== 200 || !/(^|\.)goodreads\.com$/.test(new URL(res.url).hostname)) return null;
+    const html = (await res.text()).slice(0, 1_500_000);
+    const ld = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
+    if (!ld) return null;
+    const j = JSON.parse(ld) as { name?: string; image?: string; numberOfPages?: number; author?: { name?: string }[] };
+    if (!j.name) return null;
+    const genres = [...html.matchAll(/"genre":\{"__typename":"Genre","name":"([^"]+)"/g)].map((m) => m[1]);
+    const desc = html.match(/"description\(\{\\"stripped\\":true\}\)":"((?:[^"\\]|\\.)*)"/)?.[1];
+    const cover = j.image && /^https:\/\/[^"'\s<>]+\.(jpg|jpeg|png)$/i.test(j.image) ? j.image : null;
+    return {
+      title: fromHtml(j.name).replace(/\s+/g, " ").replace(/\s*\([^)]*#\s*[\d.]+\)\s*$/, "").trim(), // drop "(Series, #1)"
+      author: j.author?.[0]?.name ? fromHtml(j.author[0].name).replace(/\s+/g, " ").trim() : null,
+      cover,
+      pages: j.numberOfPages ?? null,
+      genre: genreFromSubjects(genres),
+      description: desc ? cleanDescription(unjson(desc)) : null,
+      source: `https://www.goodreads.com${url.pathname}`.slice(0, 500),
+    };
+  } catch { return null; }
+}
+
+/** The words in a Goodreads address: …/book/show/50202953-piranesi → "piranesi". */
+const slugWords = (u: URL) => {
+  const slug = u.pathname.match(/\/book\/show\/\d+[-.]([^/?#]+)/)?.[1];
+  return slug ? decodeURIComponent(slug).replace(/[-_.+]+/g, " ").trim() || null : null;
+};
+
+// ---------------------------------------------------------------- findBook
+
+export type FindError = "not_found" | "unsupported_link" | "unreadable_link";
+
 /**
- * Find a book from what a member pasted or typed: a link to a book page (Goodreads, Bookshop, StoryGraph,
- * Amazon, a library…) or a title. Links are read by ISBN where possible, then by the page's title, then by
- * the words in the address. Returns null for a link we can't make sense of; a typed title with no match
- * comes back as typed, with no cover.
+ * Find a book from what a member pasted or typed. A Goodreads link is read from the page itself
+ * (falling back to the words in its address); a title is looked up on Apple Books, then Open Library.
+ * Other links aren't supported yet. Nothing found → an error, never a blank card.
  */
-export async function findBook(input: string): Promise<BookDetails | null> {
-  const text = input.trim();
+export async function findBook(input: string): Promise<BookDetails | FindError> {
+  const text = input.trim().replace(/\s+/g, " ");
   let url: URL | null = null;
-  try { url = new URL(/^https?:\/\//i.test(text) ? text : /^[\w-]+(\.[\w-]+)+\/\S+$/.test(text) ? `https://${text}` : ""); } catch { url = null; }
+  try { url = new URL(/^https?:\/\//i.test(text) ? text : /^[\w-]+(\.[\w-]+)+\/\S*$/.test(text) ? `https://${text}` : ""); } catch { url = null; }
 
   if (!url) {
     // "James by Percival Everett" is a title and author; "Death by Chocolate" is just a title.
-    const { title, author } = splitTitle(text);
-    return (await byTitle(title, author, null))
-      ?? (author ? await byTitle(text, null, null) : null)
-      ?? { title: text, author: null, cover: null, pages: null, genre: null, description: null, source: null };
+    const by = text.match(/^(.*?)\s+by\s+(.+)$/i);
+    return (by ? await byTitle(by[1], by[2], null) : null) ?? (await byTitle(text, null, null)) ?? "not_found";
   }
 
-  const known = !!siteName(url.href);
-  const source = known && url.protocol === "https:" ? url.href.slice(0, 500) : null;
-  const isbn = isbnIn(url.href);
-  if (isbn) {
-    const [doc] = await search({ isbn });
-    if (doc) return describe(doc, source);
-  }
-  if (known) {
-    const page = await readPage(url);
-    if (page.isbn) { const [doc] = await search({ isbn: page.isbn }); if (doc) return describe(doc, source); }
-    if (page.title) { const { title, author } = splitTitle(page.title); const b = await byTitle(title, author, source); if (b) return b; }
-  }
+  if (!isGoodreadsBook(url)) return "unsupported_link";
+  const page = await readGoodreads(url);
+  if (page) return page;
   const words = slugWords(url);
-  if (words) {
-    const docs = await search({ q: words });
-    const w = new Set(norm(words).split(" "));
-    const hit = docs.find((d) => norm(d.title).split(" ").every((x) => w.has(x)) && d.cover_i)
-      ?? docs.find((d) => norm(d.title).split(" ").every((x) => w.has(x)));
-    if (hit) return describe(hit, source);
-  }
-  return null;
+  const source = `https://www.goodreads.com${url.pathname}`.slice(0, 500);
+  return (words ? await byTitle(words, null, source) : null) ?? "unreadable_link";
 }

@@ -14,7 +14,7 @@ const SITE: [RegExp, string][] = [
   [/goodreads\.com$/, "Goodreads"], [/bookshop\.org$/, "Bookshop.org"], [/thestorygraph\.com$/, "StoryGraph"],
   [/amazon\./, "Amazon"], [/barnesandnoble\.com$/, "Barnes & Noble"], [/libbyapp\.com$/, "Libby"],
   [/overdrive\.com$/, "OverDrive"], [/bibliocommons\.com$/, "your library"], [/worldcat\.org$/, "WorldCat"],
-  [/openlibrary\.org$/, "Open Library"], [/books\.google\./, "Google Books"],
+  [/openlibrary\.org$/, "Open Library"], [/books\.google\./, "Google Books"], [/books\.apple\.com$/, "Apple Books"],
 ];
 function linkOut(b: OptionBook["book"]) {
   if (b.source_url) {
@@ -25,8 +25,8 @@ function linkOut(b: OptionBook["book"]) {
 }
 
 /** A book on the shortlist: cover, title, author and pages, genre, summary, the host's note, and a link out. */
-export function BookCard({ option, hostName, hostAvatar, canRemove, tone }: {
-  option: OptionBook; hostName: string; hostAvatar: string | null; canRemove: boolean; tone: "plain" | "butter";
+export function BookCard({ option, hostName, hostAvatar, canRemove }: {
+  option: OptionBook; hostName: string; hostAvatar: string | null; canRemove: boolean;
 }) {
   const router = useRouter();
   const b = option.book;
@@ -43,7 +43,7 @@ export function BookCard({ option, hostName, hostAvatar, canRemove, tone }: {
   }
 
   return (
-    <article className={`card stack bookcard${tone === "butter" ? " bookcard--butter" : ""}`} id={`opt-${option.id}`} tabIndex={-1} aria-labelledby={`bt-${option.id}`}>
+    <article className="card stack bookcard" id={`opt-${option.id}`} tabIndex={-1} aria-labelledby={`bt-${option.id}`}>
       <div className="book">
         <Cover title={b.title} src={b.cover_url} width={84} />
         <div className="stack">

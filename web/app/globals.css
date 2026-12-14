@@ -433,7 +433,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
   .grid2 > .card > .row:last-of-type { margin-top: auto; }
 }
 .bookcard { gap: 18px; scroll-margin-top: 24px; }
-.bookcard--butter { background: var(--butter); border-color: var(--butter); }
 .bookcard .book h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.15; }
 .blurb { display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .blurb.open { display: block; }
