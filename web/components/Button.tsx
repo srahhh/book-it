@@ -9,6 +9,8 @@ type Common = {
   wide?: boolean;
   /** Icon shown before the label (decorative). */
   icon?: ReactNode;
+  /** Icon shown after the label, e.g. the arrow on "Book it". */
+  iconAfter?: ReactNode;
   children: string;
   className?: string;
 };
@@ -22,7 +24,7 @@ type AsLink = Common & { href: string; target?: string; rel?: string };
  * Pass `href` to render a link that looks like a button.
  */
 export function Button(props: AsButton | AsLink) {
-  const { variant = "primary", size = "md", wide, icon, children, className } = props;
+  const { variant = "primary", size = "md", wide, icon, iconAfter, children, className } = props;
   const cls = ["btn", `btn--${variant}`, size === "sm" && "btn--sm", wide && "btn--wide", className].filter(Boolean).join(" ");
   const inner = (
     <>
@@ -31,6 +33,7 @@ export function Button(props: AsButton | AsLink) {
         <span className="roll-a">{children}</span>
         <span className="roll-b" aria-hidden="true">{children}</span>
       </span>
+      {iconAfter}
     </>
   );
 
@@ -38,6 +41,6 @@ export function Button(props: AsButton | AsLink) {
     const { href, target, rel } = props;
     return <Link href={href} target={target} rel={rel} className={cls}>{inner}</Link>;
   }
-  const { variant: _v, size: _s, wide: _w, icon: _i, children: _c, className: _cn, type = "button", ...rest } = props;
+  const { variant: _v, size: _s, wide: _w, icon: _i, iconAfter: _ia, children: _c, className: _cn, type = "button", ...rest } = props;
   return <button type={type} className={cls} {...rest}>{inner}</button>;
 }
