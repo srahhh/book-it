@@ -13,6 +13,7 @@ type Props = {
   club: { id: string; name: string; link_token: string; link_shared_at: string | null };
   memberCount: number;
   meeting: { id: string; hasBook: boolean; decideTogether: boolean } | null;
+  meId: string;
 };
 
 const Tick = () => (
@@ -22,7 +23,7 @@ const Tick = () => (
 );
 
 /** First-run checklist on Home. Hidden per device with "Hide this" / "Done". */
-export function SetupChecklist({ club, memberCount, meeting }: Props) {
+export function SetupChecklist({ club, memberCount, meeting, meId }: Props) {
   const router = useRouter();
   const key = `bookit:hide-setup:${club.id}`;
   const [hidden, setHidden] = useState<boolean | null>(null);
@@ -30,7 +31,7 @@ export function SetupChecklist({ club, memberCount, meeting }: Props) {
   const [pickNow, setPickNow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const { invite, message } = useInvite(club, () => setShared(true));
+  const { invite, message } = useInvite(club, meId, () => setShared(true));
 
   useEffect(() => { setHidden(localStorage.getItem(key) === "1"); }, [key]);
 

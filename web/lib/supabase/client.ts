@@ -37,6 +37,8 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("too_many_clubs")) return "You're in 3 clubs (the maximum allowed).";
   if (msg.includes("club_full")) return "This club is full. A club can have up to 20 members.";
   if (msg.includes("not_a_member")) return "This device isn't in that club.";
+  if (msg.includes("bad_link")) return "This invite link doesn't work anymore. Ask whoever invited you to send it again.";
+  if (msg.includes("already_member")) return "This device is already in that club.";
   if (msg.includes("name_required")) return "Add your first name.";
   if (msg.includes("club_name_required")) return "Give the club a name.";
   if (msg.includes("date_required")) return "Pick a date.";

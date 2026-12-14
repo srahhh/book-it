@@ -33,7 +33,7 @@ export function HostingOrder({ hosts, me, club, meeting }: { hosts: Member[]; me
         {alone ? (
           <>
             <span className="rota-arrow" aria-hidden="true"><ArrowRight /></span>
-            <InviteTile club={club} />
+            <InviteTile club={club} meId={me.id} />
           </>
         ) : null}
       </div>

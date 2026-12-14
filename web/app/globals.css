@@ -352,3 +352,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 }
 .home .band { order: 2; }
 .steps .stepbody > .btn--sm { margin: -6px 0; }
+
+/* ===================================================================== milestone 3: join */
+.chip.chip--person { gap: 8px; padding: 0 14px 0 4px; min-height: 42px; }
+.chip.chip--person .av { --av: 30px; }

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const home = await getClubHome();
   if (!home) redirect("/start");
-  const { club, me, hosts, memberCount, meeting } = home;
+  const { club, me, hosts, memberCount, meeting, founder } = home;
   const host = meeting ? hosts.find((h) => h.id === meeting.host_member_id) : undefined;
 
   return (
@@ -21,11 +21,12 @@ export default async function Home() {
       <AppBar avatarKey={me.avatar_key} name={me.name} />
       <div className="cols">
         <div className="col lead">
-          <SetupChecklist
+          {founder ? <SetupChecklist
             club={club}
             memberCount={memberCount}
+            meId={me.id}
             meeting={meeting ? { id: meeting.id, hasBook: !!meeting.book, decideTogether: meeting.decide_together } : null}
-          />
+          /> : null}
           {meeting ? (
             <MeetingHero meeting={meeting} tz={club.timezone} host={host} meId={me.id} firstMeeting />
           ) : (

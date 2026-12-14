@@ -6,6 +6,7 @@ import { QUICK } from "@/lib/avatars";
 import { ensureDevice, friendlyError } from "@/lib/supabase/client";
 import { AvatarGrid, AvatarQuickRow } from "./AvatarPicker";
 import { Button } from "./Button";
+import { TextLink } from "./TextLink";
 
 /** Start a book club: your name and picture, the club's name and description. */
 export function StartClubForm() {
@@ -17,6 +18,16 @@ export function StartClubForm() {
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field?: "name" | "club"; text: string } | null>(null);
+  const [pasting, setPasting] = useState(false);
+  const [badLink, setBadLink] = useState(false);
+
+  function openInvite(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const v = String(new FormData(e.currentTarget).get("link") ?? "");
+    const m = v.match(/\/join\/([\w-]{6,64})/);
+    if (!m) { setBadLink(true); document.getElementById("inv-link")?.focus(); return; }
+    router.push(`/join/${m[1]}${v.match(/[?&]from=([\w-]+)/) ? `?from=${v.match(/[?&]from=([\w-]+)/)![1]}` : ""}`);
+  }
 
   // A different starting picture per person (a sea of identical chickens helps no one); still optional to change.
   useEffect(() => { setAvatar(QUICK[Math.floor(Math.random() * QUICK.length)]); }, []);
@@ -103,6 +114,23 @@ export function StartClubForm() {
         <Button type="submit" wide disabled={busy}>{busy ? "Starting…" : "Start the club!"}</Button>
         <p className="small">No account, email or password. This device will remember you.</p>
       </form>
+      {pasting ? (
+        <form className="card stack" onSubmit={openInvite} noValidate>
+          <label htmlFor="inv-link" className="label">Paste your invite link</label>
+          <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it-neon.vercel.app/join/…" autoComplete="off"
+            aria-invalid={badLink || undefined} aria-describedby="inv-help" />
+          <p className={badLink ? "small error" : "small"} id="inv-help" role={badLink ? "alert" : undefined}>
+            {badLink ? "That doesn\u2019t look like a Book It invite. Ask whoever invited you to send the link again."
+              : "Usually you can just tap the link in your text. This is for when you opened Book It on its own."}
+          </p>
+          <div className="row" style={{ gap: 20 }}>
+            <Button type="submit" variant="secondary">Open invite</Button>
+            <TextLink onClick={() => { setPasting(false); setBadLink(false); }}>Cancel</TextLink>
+          </div>
+        </form>
+      ) : (
+        <TextLink className="self-start" onClick={() => setPasting(true)}>Got an invite instead?</TextLink>
+      )}
     </>
   );
 }
