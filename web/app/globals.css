@@ -1,0 +1,249 @@
+/* Book It — tokens and foundations.
+   Ported from the prototype's final layers (Dec 11 update + hover states) and BUILD_BRIEF.md section 7.
+   Fonts come from next/font in app/layout.tsx as --font-league and --font-literata. */
+
+:root {
+  /* colour */
+  --ink: #2F2F2F;
+  --graphite: #5C5C62;
+  --muted: #868686;            /* 3.3:1 on page: decoration and large text only, never small body copy */
+  --page: #F5F3F0;
+  --card: #FCFCFC;
+  --paper: #FCFBF8;
+  --paper-2: #EFEDE7;
+  --hair: #EEEEEE;
+  --ph: rgba(223, 223, 223, .6);
+  --pink: #F5A2CC;
+  --yellow: #FFD92E;
+  --butter: #FEECA5;
+  --oat: #F6F2E6;
+  --periwinkle: #6C8BE8;
+  --ring: #D9D7D2;             /* avatar hover ring */
+
+  /* hover fills (Figma: Button, State=Hover) */
+  --color-bg-primary-hover: #D81071;
+  --color-bg-secondary-hover: #E6EAF3;
+  --color-bg-highlight-hover: #FFDD00;
+  --cream: #FCFBF8;
+
+  /* genre tags (Figma: color/genre/*) */
+  --genre-mystery: #7712E3;
+  --genre-literary: #AD5028;
+  --genre-historical: #D81071;
+  --genre-humor: #2F5BD3;
+  --genre-scifi: #17777F;
+  --genre-romance: #A51FA8;
+  --genre-thriller: #C42B23;
+  --genre-horror: #464545;
+  --genre-biography: #1E2A78;
+  --genre-other: #86660A;
+
+  /* type */
+  --font-ui: var(--font-league), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-literata), Georgia, 'Times New Roman', serif;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --roll: 380ms;
+
+  /* layout */
+  --gutter: 24px;
+  --sidebar: 256px;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+img { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--graphite); outline-offset: 2px; }
+
+/* type scale: League Spartan for UI, Literata Light for headings and body */
+h1, .h1 { font-family: var(--font-display); font-weight: 300; font-size: 34px; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+h2, .h2 { font-family: var(--font-display); font-weight: 300; font-size: 28px; line-height: 1.3; text-wrap: balance; }
+h3, .h3 { font-family: var(--font-ui); font-weight: 600; font-size: 17px; line-height: 1.2; }
+p, .body { font-family: var(--font-display); font-weight: 300; font-size: 14px; line-height: 1.48; letter-spacing: -.02em; }
+.small { font-family: var(--font-display); font-weight: 300; font-size: 13px; line-height: 1.3; }
+.label { font-family: var(--font-ui); font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--graphite); }
+.mono { font-family: var(--font-ui); font-weight: 400; font-size: 12px; line-height: 1.3; }
+b, strong { font-weight: 600; }
+p b, p strong { font-family: var(--font-ui); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ===================================================================== app shell
+   Phone: one column, tab bar stuck to the bottom. Tablet (600+): roomier column.
+   Desktop (960+): left sidebar with logo, club name, tabs; Club and Your profile at the foot. */
+
+.app { position: relative; max-width: 420px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; background: var(--page); }
+.app main { flex: 1; padding: 28px var(--gutter) 40px; display: flex; flex-direction: column; gap: 32px; }
+
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wordmark { display: block; margin: -6px 0 -6px -12px; border-radius: 6px; }
+.wordmark img { display: block; width: 90px; height: auto; }
+
+.tabs { position: sticky; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border-top: 1px solid var(--graphite); padding-bottom: env(safe-area-inset-bottom); }
+.tabs a { padding: 12px 4px; text-align: center; text-decoration: none; color: var(--graphite); font-family: var(--font-ui); font-weight: 700; font-size: 13px; }
+.tabs a[aria-current="page"] { background: var(--yellow); color: var(--ink); }
+.tabs a:focus-visible { outline-offset: -3px; }
+.side-only { display: none; }
+
+@media (min-width: 600px) {
+  .app { max-width: 720px; }
+  .app main { padding: 36px 48px 48px; }
+}
+
+@media (min-width: 960px) {
+  .app { max-width: none; margin: 0; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); align-items: start;
+         background: linear-gradient(90deg, var(--page) calc(var(--sidebar) - 1px), var(--hair) calc(var(--sidebar) - 1px) var(--sidebar), var(--page) var(--sidebar)); }
+  .app main { grid-column: 2; grid-row: 1; --w: 680px; min-height: 100dvh; padding: 40px max(48px, calc((100% - var(--w)) / 2)) 64px; gap: 36px; }
+  .app main.wide { --w: 1120px; }
+  .app main.slim { --w: 560px; }
+
+  .tabs { grid-column: 1; grid-row: 1; position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; border-top: 0; background: none; }
+  .tabs a { text-align: left; padding: 12px 16px; border-radius: 999px; font-size: 17px; color: var(--ink); border: 2px solid transparent; transition: border-color .15s; }
+  .tabs a:hover { border-color: var(--hair); }
+  .tabs a[aria-current="page"] { background: var(--yellow); border-color: var(--graphite); }
+  .side-only { display: block; }
+  .tabs .side-logo { padding: 0; margin: 0 0 4px -12px; border: 0; width: fit-content; border-radius: 6px; }
+  .tabs .side-logo:hover { border-color: transparent; }
+  .tabs .side-logo img { width: 110px; height: auto; display: block; }
+  .tabs .side-club { padding: 0 16px; margin: 8px 0 26px; font-size: 14px; color: var(--ink); text-decoration: underline dotted 2px; text-underline-offset: 10px; }
+  .tabs .side-gap { margin-top: auto; }
+
+  /* the sidebar carries the logo and profile, so the app bar only shows when it has a back link */
+  .appbar .wordmark { display: none; }
+  .appbar:not(:has(.link)) { display: none; }
+}
+
+/* ===================================================================== Button
+   Primary (pink), Secondary (paper), Highlight (yellow).
+   Hover: a hard-edged block of the hover colour rises from the bottom while the label rolls up
+   and a copy rolls in from below (380ms ease-out). Primary's label turns cream. */
+
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 24px;
+  font-family: var(--font-ui); font-weight: 600; font-size: 14px; line-height: 1.2; letter-spacing: 0;
+  text-decoration: none; white-space: nowrap;
+  color: var(--ink); background: var(--pink);
+  border: 2px solid var(--graphite); border-radius: 999px;
+  --hov: var(--color-bg-primary-hover);
+  transition: color .2s .06s;
+}
+.btn--secondary { background: var(--paper); color: var(--graphite); --hov: var(--color-bg-secondary-hover); }
+.btn--highlight { background: var(--yellow); --hov: var(--color-bg-highlight-hover); }
+.btn--sm { min-height: 38px; padding: 0 16px; font-size: 12px; }
+.btn--wide { width: 100%; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn--sm svg { width: 16px; height: 16px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn::before { content: ""; position: absolute; inset: -2px; z-index: -1; background: var(--hov); transform: translateY(101%); transition: transform var(--roll) var(--ease-out); }
+.btn .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.2; }
+.btn .roll > span { display: block; transition: transform var(--roll) var(--ease-out); }
+.btn .roll > .roll-b { position: absolute; left: 0; right: 0; top: 100%; }
+
+@media (hover: hover) {
+  .btn:not(:disabled):hover::before { transform: none; }
+  .btn:not(:disabled):hover .roll > span { transform: translateY(-100%); }
+  .btn--primary:not(:disabled):hover { color: var(--cream); }
+}
+.btn:focus-visible::before { transform: none; }
+.btn:focus-visible .roll > span { transform: translateY(-100%); }
+.btn--primary:focus-visible { color: var(--cream); }
+.btn:active:not(:disabled) { filter: brightness(.96); }
+
+@media (min-width: 600px) { .btn--wide { max-width: 360px; } }
+
+/* ===================================================================== Text link
+   12/500 graphite with a 1px underline drawn as a background, so it can redraw left to right on hover.
+   Optional icon in a small rounded square: after the words (forward), or before (back: Older / Previous). */
+
+.link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 0 6px; border: 0; background: none;
+  font-family: var(--font-ui); font-weight: 500; font-size: 12px; line-height: 1.2;
+  color: var(--graphite); text-decoration: none; cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat; background-size: 100% 1px; background-position: 0 calc(100% - 3px);
+  transition: color .15s;
+}
+.link--icon { background-size: calc(100% - 19px) 1px; }
+.link--icon.link--lead { background-position: 19px calc(100% - 3px); }
+.link .ib { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, .7); color: var(--ink); }
+.link .ib svg { width: 14px; height: 14px; }
+.link:disabled, .link[aria-disabled="true"] { opacity: .3; background-image: none; cursor: default; }
+
+@keyframes underline-in { from { background-size: 0 1px; } }
+@media (hover: hover) {
+  .link:not(:disabled):not([aria-disabled="true"]):hover { color: var(--ink); animation: underline-in .26s cubic-bezier(.3, .7, .2, 1); }
+}
+.link:focus-visible { color: var(--ink); }
+.on-dark .link, .on-dark .link .ib { color: var(--paper); background-color: transparent; }
+
+/* ===================================================================== Chip
+   Pill toggle, 12/500. Selected: yellow with a small tick. Hover: mist fill (same as Secondary). */
+
+.chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 0 16px;
+  font-family: var(--font-ui); font-weight: 500; font-size: 12px; line-height: 1.2;
+  color: var(--ink); background: var(--paper);
+  border: 2px solid var(--graphite); border-radius: 999px;
+  transition: background-color .15s;
+}
+.chip[aria-pressed="true"] { background: var(--yellow); }
+.chip[aria-pressed="true"]::after { content: ""; display: inline-block; width: 9px; height: 5px; margin: 0 0 3px 8px; border-left: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor; transform: rotate(-45deg); }
+@media (hover: hover) {
+  .chip:not([aria-pressed="true"]):not(:disabled):hover { background: var(--color-bg-secondary-hover); }
+  .chip[aria-pressed="true"]:hover { background: var(--color-bg-highlight-hover); }
+}
+
+/* ===================================================================== Avatar
+   Round picture from the 87-picture set; a letter on yellow when there's no picture.
+   As a button: a light grey ring on hover. */
+
+.av { display: block; flex: none; width: var(--av, 42px); height: var(--av, 42px); border-radius: 50%; object-fit: cover; background: var(--oat); }
+.av--letter { display: grid; place-items: center; background: var(--yellow); border: 2px solid var(--graphite); font-family: var(--font-ui); font-weight: 700; font-size: calc(var(--av, 42px) * .4); color: var(--ink); }
+.av--sm { --av: 34px; }
+.av--md { --av: 42px; }
+.av--xl { --av: 84px; }
+.av--xxl { --av: 120px; }
+.av-btn { display: block; flex: none; padding: 0; border: 0; background: none; border-radius: 50%; transition: box-shadow .15s; }
+@media (hover: hover) { .av-btn:hover { box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--ring); } }
+
+/* ===================================================================== Card
+   Card fill with a 2px white edge. Dashed variant for "add" slots; host variant gets the periwinkle outline. */
+
+.card { position: relative; background: var(--card); border: 2px solid #fff; border-radius: 8px; padding: 24px; }
+.card--dashed { border: 1px dashed var(--graphite); }
+.card--host { border: 3px solid var(--periwinkle); }
+.card--you { background: var(--butter); border-color: var(--butter); }
+
+/* ===================================================================== small bits */
+.pill { align-self: flex-start; display: inline-block; font-family: var(--font-ui); font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--graphite); background: #fff; padding: 5px 12px; border-radius: 6px; }
+.pill--yellow { background: var(--yellow); color: var(--ink); }
+.genre { display: inline-block; align-self: flex-start; font-family: var(--font-ui); font-weight: 500; font-size: 14px; line-height: 1.3; color: #fff; padding: 5px 12px; border-radius: 3px; background: var(--genre-other); }
+.genre--tilt { transform: rotate(-4deg); border-radius: 4px; }
+.illo { border-radius: 9px; background: var(--ph) center / cover no-repeat; aspect-ratio: 342 / 181; }
+
+/* all motion off when asked */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .btn .roll > span { transform: none !important; }
+}
