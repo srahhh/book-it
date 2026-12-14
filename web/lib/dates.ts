@@ -34,3 +34,15 @@ export function meetingPill(startsAt: string, createdAt: string, tz: string, now
   const days = Math.round((b.getTime() - a.getTime()) / 86400000);
   return days <= 0 ? 'Tonight' : days === 1 ? 'Tomorrow' : `${days} days to go`;
 }
+
+/** The month after the meeting, in full ("February"): the book options are for that meeting. */
+export const monthAfter = (iso: string, tz: string) => {
+  const [y, m] = fmt(iso, tz, { year: 'numeric', month: 'numeric' }).split('/').map(Number).reverse();
+  return new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long' });
+};
+
+/** "Friday, January 15" */
+export const longDay = (iso: string, tz: string) => fmt(iso, tz, { weekday: 'long', month: 'long', day: 'numeric' });
+
+/** Three hours after a meeting starts, Home asks to set the next one. */
+export const isThreeHoursIn = (startsAt: string, now = Date.now()) => now >= new Date(startsAt).getTime() + 3 * 3600 * 1000;

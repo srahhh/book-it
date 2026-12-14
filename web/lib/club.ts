@@ -13,8 +13,9 @@ export type Meeting = {
   status: string;
   host_member_id: string | null;
   decide_together: boolean;
-  book: { title: string; author: string | null } | null;
+  book: Book | null;
 };
+export type Book = { id: string; title: string; author: string | null; cover_url: string | null };
 
 export type ClubHome = {
   club: Club;
@@ -25,6 +26,8 @@ export type ClubHome = {
   meeting: Meeting | null;
   /** Whether this device's member started the club (the getting-started checklist is theirs). */
   founder: boolean;
+  /** Whether the club has held a meeting before (then "Nothing on the calendar" rather than "Book your first meeting"). */
+  hadMeetings: boolean;
 };
 
 /**
@@ -49,11 +52,14 @@ export const getClubHome = cache(async (): Promise<ClubHome | null> => {
   if (!row) return null;
   const { club, ...me } = row.member;
 
+  // A meeting whose day has ended is marked done here, and its book goes on the shelf.
+  await sb.rpc("settle_club", { cid: club.id });
+
   const [{ data: members }, { data: meetings }] = await Promise.all([
     sb.from("members").select("id, name, avatar_key, hosting_position, joined_at, left_at").eq("club_id", club.id)
       .order("hosting_position", { ascending: true, nullsFirst: false }).order("joined_at"),
     sb.from("meetings")
-      .select("id, starts_at, created_at, place, status, host_member_id, decide_together, book:books(title, author)")
+      .select("id, starts_at, created_at, place, status, host_member_id, decide_together, book:books(id, title, author, cover_url)")
       .eq("club_id", club.id).in("status", ["upcoming", "done"])
       .order("starts_at", { ascending: false }).limit(5),
   ]);
@@ -78,5 +84,5 @@ export const getClubHome = cache(async (): Promise<ClubHome | null> => {
   }
   const hosts = all.slice(start).concat(all.slice(0, start));
 
-  return { club, me, hosts, memberCount: all.length, meeting, founder: founderId === me.id };
+  return { club, me, hosts, memberCount: all.length, meeting, founder: founderId === me.id, hadMeetings: !!lastDone };
 });

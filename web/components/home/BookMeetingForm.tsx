@@ -15,7 +15,11 @@ type Host = { id: string; name: string; isMe: boolean };
  * Defaults: third Friday of next month at 6:00 pm, next person in the hosting order.
  * The first meeting asks for date and time only: the person who started the club hosts.
  */
-export function BookMeetingForm({ clubId, first, hosts }: { clubId: string; first: boolean; hosts: Host[] }) {
+export function BookMeetingForm({ clubId, first, hosts, compact }: {
+  clubId: string; first: boolean; hosts: Host[];
+  /** Just the form, for under the "three hours in" banner. */
+  compact?: boolean;
+}) {
   const router = useRouter();
   const [date, setDate] = useState(defaultMeetingDate);
   const [time, setTime] = useState("18:00");
@@ -40,12 +44,8 @@ export function BookMeetingForm({ clubId, first, hosts }: { clubId: string; firs
   }
 
   const next = hosts[0];
-  return (
-    <section className="stack" id="first-meeting" aria-labelledby="bm-h">
-      <div className="illo" style={{ backgroundImage: "url(/assets/illo/calendar.webp)" }} aria-hidden="true" />
-      <h1 id="bm-h">{first ? "Book your first meeting" : "Nothing on the calendar"}</h1>
-      <p>{first ? "Pick a date. You can change it later. No need to have a book yet." : "Once you’ve agreed on a date, anyone can add it here."}</p>
-      <form className="card stack" onSubmit={book} noValidate>
+  const form = (
+      <form className="card stack" onSubmit={book} noValidate aria-label={compact ? "Book the next meeting" : undefined}>
         <div className="field">
           <label htmlFor="nm-date" className="label">Date</label>
           <input type="date" id="nm-date" value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -66,6 +66,14 @@ export function BookMeetingForm({ clubId, first, hosts }: { clubId: string; firs
         {err ? <p className="small error" role="alert">{err}</p> : null}
         <Button type="submit" wide disabled={busy} iconAfter={<ArrowRight size={20} />}>{busy ? "Booking…" : "Book it"}</Button>
       </form>
+  );
+  if (compact) return form;
+  return (
+    <section className="stack" id="first-meeting" aria-labelledby="bm-h">
+      <div className="illo" style={{ backgroundImage: "url(/assets/illo/calendar.webp)" }} aria-hidden="true" />
+      <h1 id="bm-h">{first ? "Book your first meeting" : "Nothing on the calendar"}</h1>
+      <p>{first ? "Pick a date. You can change it later. No need to have a book yet." : "Once you’ve agreed on a date, anyone can add it here."}</p>
+      {form}
     </section>
   );
 }

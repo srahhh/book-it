@@ -10,7 +10,13 @@ type Common = {
   className?: string;
 };
 type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className"> & { href?: undefined };
-type AsLink = Common & { href: string; external?: boolean };
+type AsLink = Common & {
+  href: string;
+  /** Opens in a new tab. */
+  external?: boolean;
+  /** A plain link for files the browser hands to another app (the calendar's .ics), not an in-app page. */
+  file?: boolean;
+};
 
 /**
  * Text link: 12/500 graphite, underlined. On hover the words turn ink and the underline redraws left to right.
@@ -26,6 +32,7 @@ export function TextLink(props: AsButton | AsLink) {
     if (props.external) {
       return <a href={props.href} className={cls} target="_blank" rel="noopener noreferrer">{inner}</a>;
     }
+    if (props.file) return <a href={props.href} className={cls}>{inner}</a>;
     return <Link href={props.href} className={cls}>{inner}</Link>;
   }
   const { children: _c, icon: _i, iconPosition: _p, className: _cn, type = "button", ...rest } = props;

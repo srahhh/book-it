@@ -1,5 +1,6 @@
 "use client";
 
+import { chooseMeetingBook } from "@/app/actions/books";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { friendlyError, getSupabase } from "@/lib/supabase/client";
@@ -62,9 +63,9 @@ export function SetupChecklist({ club, memberCount, meeting, meId }: Props) {
     if (!title) { setErr("Add the book's title."); document.getElementById("fb-title")?.focus(); return; }
     setErr("");
     setBusy(true);
-    const { error } = await getSupabase()!.rpc("set_meeting_book", { mid: meeting.id, book_title: title, book_author: String(f.get("author") ?? "") });
+    const { error } = await chooseMeetingBook(meeting.id, title, String(f.get("author") ?? ""));
     setBusy(false);
-    if (error) setErr(friendlyError(error)); else { setPickNow(false); router.refresh(); }
+    if (error) setErr(friendlyError({ message: error })); else { setPickNow(false); router.refresh(); }
   }
 
   const actions: React.ReactNode[] = [

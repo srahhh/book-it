@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { shareText } from "@/lib/share";
 import { getSupabase } from "@/lib/supabase/client";
 
 /**
@@ -15,20 +16,8 @@ export function useInvite(club: { id: string; name: string; link_token: string }
   async function invite() {
     const url = `${window.location.origin}/join/${club.link_token}?from=${fromMember}`;
     const text = `Join ${club.name} on Book It: ${url}`;
-    let done = "";
-    try {
-      if (navigator.share) {
-        await navigator.share({ text });
-        done = "Shared.";
-      } else {
-        await navigator.clipboard.writeText(text);
-        done = "Link copied. Paste it into your group text.";
-      }
-    } catch (e) {
-      if ((e as Error)?.name === "AbortError") return; // closed the share sheet
-      try { await navigator.clipboard.writeText(text); done = "Link copied. Paste it into your group text."; }
-      catch { done = `Copy this into your group text: ${text}`; }
-    }
+    const done = await shareText(text, "Link copied. Paste it into your group text.");
+    if (done === null) return; // closed the share sheet
     setMessage(done);
     onShared?.();
     const sb = getSupabase();
