@@ -80,7 +80,6 @@ export function MeetingCard(p: MeetingCardProps) {
           <div className="links">
             <TextLink href={`/meeting/${p.meetingId}/calendar`} file icon={<Calendar />}>Add to calendar</TextLink>
             <TextLink onClick={copyDetails} icon={<Copy />}>Copy details</TextLink>
-            {p.notesHref ? <TextLink href={p.notesHref} icon={<Pen />}>Add notes</TextLink> : null}
             {editing ? null : <TextLink onClick={open} icon={<Pen />}>Change date or place</TextLink>}
           </div>
           {editing ? (
