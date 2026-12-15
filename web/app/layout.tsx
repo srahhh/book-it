@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <DeviceProvider>{children}</DeviceProvider>
         {/* Microsoft Clarity: session recordings and heatmaps for the Dec 2026 user test. Production only, so local
-            testing isn't recorded. Masking is set to Strict in the Clarity project, so typed text stays hidden.
+            testing isn't recorded. Masking is Relaxed in the Clarity project (page text shows; typed input is always hidden).
             The id must not be "clarity": browsers expose an element's id as a window global, and the snippet would
             find the <script> there instead of making its queue, so nothing would record. */}
         {process.env.NODE_ENV === "production" ? (
