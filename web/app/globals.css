@@ -435,7 +435,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .hero .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: -4px; }
 .hero p.det + .art { margin-top: 0; }
 
-/* Three hours in */
+/* Meeting under way: set the next one */
 .banner { background: var(--card); border: 2px solid #fff; border-radius: 8px; padding: 24px; gap: 12px; }
 .banner .card { padding: 0; border: 0; background: none; }
 

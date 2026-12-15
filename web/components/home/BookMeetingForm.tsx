@@ -17,7 +17,7 @@ type Host = { id: string; name: string; isMe: boolean };
  */
 export function BookMeetingForm({ clubId, first, hosts, compact }: {
   clubId: string; first: boolean; hosts: Host[];
-  /** Just the form, for under the "three hours in" banner. */
+  /** Just the form, for under the "while you're all here" banner. */
   compact?: boolean;
 }) {
   const router = useRouter();

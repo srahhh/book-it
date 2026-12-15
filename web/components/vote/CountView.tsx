@@ -33,6 +33,7 @@ export function CountView({ meetingId, options, ballots, memberCount, month, hos
   const [s, setS] = useState<State>(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [undo, setUndo] = useState(false);
   const byId = new Map(options.map((o) => [o.id, o]));
   const t = (id: string | null) => (id && byId.get(id)?.title) || "A removed option";
 
@@ -156,7 +157,23 @@ export function CountView({ meetingId, options, ballots, memberCount, month, hos
       ) : (
         <Button wide onClick={() => act("show_round", { round: shown + 1 })} disabled={busy} iconAfter={<ArrowRight />}>Next round</Button>
       )}
-      {s.confirmed ? null : (
+      {s.confirmed ? (
+        // Anyone can undo the pick: back to before the count, with every ballot kept.
+        undo ? (
+          <div className="stack" style={{ gap: 12 }}>
+            <p className="small">
+              {win ? `${win.title} stops being the pick. ` : ""}Everyone’s votes stay in: people can change their ranking,
+              options can be added or removed, and you count again.
+            </p>
+            <div className="row" style={{ gap: 20 }}>
+              <TextLink onClick={() => act("reset_count", {}, () => router.push("/vote"))} disabled={busy}>{busy ? "Resetting…" : "Yes, reset it"}</TextLink>
+              <TextLink onClick={() => setUndo(false)}>Keep it official</TextLink>
+            </div>
+          </div>
+        ) : (
+          <TextLink className="self-start" onClick={() => setUndo(true)}>Reset official pick</TextLink>
+        )
+      ) : (
         <TextLink className="self-start" onClick={() => act("run_count", {})}>Start the count over</TextLink>
       )}
     </>

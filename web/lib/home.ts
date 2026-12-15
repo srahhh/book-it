@@ -41,8 +41,8 @@ export async function getHomeDetails(clubId: string, meetingId: string | null, m
     official: c?.confirmed_at ? c.winner : null,
     claims: ((claims.data ?? []) as unknown as { member_id: string; member: { name: string } | null }[])
       .map((x) => ({ memberId: x.member_id, name: x.member?.name ?? "Someone" })),
-    // Most recent first: the meeting date, or for books added by hand the month given (else when added).
+    // Most recent first by the month read; books with no month go last, newest added first.
     shelf: shelfRows.map((x) => ({ ...x.book, readOn: x.read_on, added: x.created_at }))
-      .sort((a, b) => (b.readOn ?? b.added).localeCompare(a.readOn ?? a.added)),
+      .sort((a, b) => (a.readOn ? 0 : 1) - (b.readOn ? 0 : 1) || (b.readOn ?? b.added).localeCompare(a.readOn ?? a.added)),
   };
 }

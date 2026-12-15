@@ -70,7 +70,8 @@ Adjust freely; the important parts are: members are per club, a person can hold 
 - Hosting order is a list; the next host is the member after the last meeting's host. Anyone can reorder (the current host stays first while their meeting is upcoming).
 - **Default for a new meeting:** third Friday of next month, 6:00 pm, next person in the hosting order. All editable.
 - **Booking** a new meeting: advances the hosting order, resets RSVPs, moves the book just discussed into What we've read, and starts a fresh shortlist and bring list.
-- **Three hours after a meeting starts**, if nothing is booked, Home shows "Set the next one before everyone leaves".
+- **Once a meeting starts**, if nothing is booked, Home shows "Set the next one before everyone leaves". An hour in, if the next date isn't booked or the next book isn't official, people there get one notification.
+- **Reset official pick:** from the It's official screen, anyone can undo the pick while that meeting is still upcoming. It goes back to before the count with every ballot kept; people can re-rank, options can be added or removed, and the count runs again.
 - After the date passes with nothing booked, Home shows the "Nothing on the calendar" form. With no meeting booked, there's no shortlist or bring list.
 - First meeting only: the onboarding form asks for date and time only (the person who started the club hosts).
 
@@ -103,7 +104,7 @@ Each milestone should end deployed on Vercel and usable on a phone.
 1. **Foundations.** Next.js app, tokens and fonts, app bar, tab bar (phone) / sidebar (desktop), Button / Text link / Chip / Avatar / Card components with their hover states. Supabase project, anonymous sign-in, RLS.
 2. **Start a club** (name, description, your name and picture) → **Home – getting started** (checklist, book the first meeting, hosting order with "Invite some folks!").
 3. **Invite / join** via link, "I'm already a member", club limit screen, Pick your picture (87 avatars; filters All / People / Animals and treats).
-4. **Home** with a booked meeting: next meeting card (RSVP, Add to calendar `.ics`, Copy details, Add notes), book options card, bring card, hosting order, What we've read shelf. Plus the "three hours in" and "no date set" states.
+4. **Home** with a booked meeting: next meeting card (RSVP, Add to calendar `.ics`, Copy details, Add notes), book options card, bring card, hosting order, What we've read shelf. Plus the "meeting under way" and "no date set" states.
 5. **Shortlist** (book cards, add option with link lookup, remove, host module with Open the count) and **Rank** (drag + arrows, sealed ballot screen).
 6. **The count**: ready → rounds → winner, live via Realtime, tie-break notes, Make it official.
 7. **Bring list.**

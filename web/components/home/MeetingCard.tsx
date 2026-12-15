@@ -15,7 +15,7 @@ import { RsvpChips, useRsvp } from "./Rsvp";
 export type MeetingCardProps = {
   meetingId: string;
   memberId: string;
-  /** "now" from three hours in: "Happening now", no RSVP or links. */
+  /** "now" once it starts: "Happening now", no RSVP or links. */
   mode: "upcoming" | "now";
   pill: string;
   day: string;

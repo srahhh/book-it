@@ -13,7 +13,7 @@ import { getClubHome } from "@/lib/club";
 import { getMyClubs } from "@/lib/clubs";
 import { ClubTabs } from "@/components/ClubTabs";
 import { InstallHint } from "@/components/home/InstallHint";
-import { fmt, isThreeHoursIn, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
+import { fmt, hasStarted, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
 export const dynamic = "force-dynamic";
@@ -27,9 +27,9 @@ export default async function Home() {
   const tz = club.timezone;
   const hostList = hosts.map((h) => ({ id: h.id, name: h.name, isMe: h.id === me.id }));
 
-  // From three hours in, the meeting is "happening now" and Home asks for the next date.
+  // Once it starts, the meeting is "happening now" and Home asks for the next date.
   // (Once its day is over, getClubHome has marked it done, and Home shows "Nothing on the calendar".)
-  const now = meeting ? isThreeHoursIn(meeting.starts_at) : false;
+  const now = meeting ? hasStarted(meeting.starts_at) : false;
 
   let hero: React.ReactNode;
   if (meeting) {

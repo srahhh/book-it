@@ -44,5 +44,5 @@ export const monthAfter = (iso: string, tz: string) => {
 /** "Friday, January 15" */
 export const longDay = (iso: string, tz: string) => fmt(iso, tz, { weekday: 'long', month: 'long', day: 'numeric' });
 
-/** Three hours after a meeting starts, Home asks to set the next one. */
-export const isThreeHoursIn = (startsAt: string, now = Date.now()) => now >= new Date(startsAt).getTime() + 3 * 3600 * 1000;
+/** Once a meeting starts, Home asks to set the next one. */
+export const hasStarted = (startsAt: string, now = Date.now()) => now >= new Date(startsAt).getTime();
