@@ -55,6 +55,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+html { overflow-x: clip; } /* the tab bar reaches past the app column; never let it make the page scroll sideways */
 body {
   background: var(--page);
   color: var(--ink);
@@ -106,8 +107,11 @@ p b, p strong { font-family: var(--font-ui); }
 .tab-track { display: contents; }
 .tab-pill { display: none; }
 @media (max-width: 959px) {
+  /* the glass runs the full width of the screen even where the app column is narrower (tablets, wide phones):
+     pull the bar out to the screen edges, then pad the pill track back in line with the column */
   .tabs { position: sticky; bottom: 0; z-index: 6;
-          padding: 12px 32px calc(12px + env(safe-area-inset-bottom));
+          margin-inline: min(0px, calc(50% - 50vw));
+          padding: 12px max(32px, calc(50vw - 50% + 32px)) calc(12px + env(safe-area-inset-bottom));
           background: rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
   .tab-track { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 2px; border-radius: 999px; background: var(--paper-2);
