@@ -25,7 +25,7 @@ const FIELDS = "key,title,author_name,cover_i,number_of_pages_median,subject";
 
 async function search(params: Record<string, string>): Promise<Doc[]> {
   try {
-    const res = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ ...params, fields: FIELDS, limit: "8" })}`, {
+    const res = await fetch(`https://openlibrary.org/search.json?${new URLSearchParams({ ...params, fields: FIELDS, limit: "8", lang: "en" })}`, {
       headers: UA, signal: AbortSignal.timeout(4000), next: { revalidate: 86400 },
     });
     if (!res.ok) return [];
@@ -48,9 +48,27 @@ export async function lookupBook(title: string, author?: string | null): Promise
   return { title: typed.title, author: typed.author ?? hit.author_name?.[0] ?? null, cover: coverUrl(hit.cover_i) };
 }
 
+const NAMED: Record<string, string> = { nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201d", ldquo: "\u201c",
+  mdash: "\u2014", ndash: "\u2013", hellip: "\u2026", bull: "\u2022", middot: "\u00b7", eacute: "\u00e9", egrave: "\u00e8", aacute: "\u00e1", oacute: "\u00f3", iacute: "\u00ed", uacute: "\u00fa", ntilde: "\u00f1", ouml: "\u00f6", uuml: "\u00fc", auml: "\u00e4", ccedil: "\u00e7", copy: "\u00a9", reg: "\u00ae", trade: "\u2122" };
+/** Book sites send descriptions as HTML: tags off, every entity (&#xa0; &#8217; &rsquo; …) turned back into its character. */
+const fromHtml = (h: string) => h
+  .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>\s*/gi, "\n\n").replace(/<[^>]+>/g, "")
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&([a-z]+);/gi, (m, n) => NAMED[n.toLowerCase()] ?? m)
+  .replace(/\u00a0/g, " ");
+
+const ENGLISH = new Set("the and of to with that for her his she he from this their was are who when into but not it by as at has have they them one".split(" "));
+/** Apple and Open Library list translations under the same title and author: only English text belongs on a card. */
+export function looksEnglish(text: string): boolean {
+  const words = text.toLowerCase().match(/\p{L}+/gu)?.slice(0, 150) ?? [];
+  if (words.length < 8) return true; // too short to tell
+  return words.filter((w) => ENGLISH.has(w)).length / words.length >= 0.08;
+}
+
 /** Open Library descriptions are markdown with source notes and links tacked on; keep the plain prose. */
 function cleanDescription(d: string): string | null {
-  let text = d.replace(/\r/g, "")
+  let text = fromHtml(d).replace(/\r/g, "")
     .split(/\n\s*(?:-{3,}|\(?\[?source\b|see also\b|contains\b:?|also contained in\b)/i)[0]
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")      // [text](link) → text
     .replace(/\[([^\]]+)\]\[\d*\]/g, "$1")       // [text][1] → text
@@ -60,7 +78,7 @@ function cleanDescription(d: string): string | null {
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   // **bold**, *italic*, and the two nested: strip a layer at a time until none are left.
   for (let i = 0, prev = ""; i < 4 && prev !== text; i++) { prev = text; text = text.replace(/(\*\*|__|\*|_)(\S(?:.*?\S)?)\1/g, "$2"); }
-  return text ? text.slice(0, 1800) : null;
+  return text && looksEnglish(text) ? text.slice(0, 1800) : null;
 }
 
 async function describe(doc: Doc, source: string | null, title?: string): Promise<BookDetails> {
@@ -105,11 +123,6 @@ const sameAuthor = (found: string | undefined, want: string | null) =>
 
 type Apple = { trackName: string; artistName?: string; artworkUrl100?: string; description?: string; genres?: string[]; trackViewUrl?: string };
 
-const fromHtml = (h: string) => h
-  .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>\s*/gi, "\n\n").replace(/<[^>]+>/g, "")
-  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"')
-  .replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-
 async function apple(title: string, author: string | null): Promise<Apple | null> {
   try {
     const term = `${title} ${author ?? ""}`.trim();
@@ -119,7 +132,10 @@ async function apple(title: string, author: string | null): Promise<Apple | null
     if (!res.ok) return null;
     const all = ((await res.json()) as { results?: Apple[] }).results ?? [];
     const ok = all.filter((r) => !/^(summary|study guide|analysis|workbook)\b/i.test(r.trackName));
-    return ok.find((r) => sameTitle(r.trackName, title) && sameAuthor(r.artistName, author) && r.artworkUrl100) ?? null;
+    const same = ok.filter((r) => sameTitle(r.trackName, title) && sameAuthor(r.artistName, author) && r.artworkUrl100
+      && !/\b(edici[oó]n en espa[nñ]ol|edition fran[cç]aise|deutsche ausgabe)\b/i.test(r.trackName));
+    // Translations share the title and author; their cover and blurb are in another language.
+    return same.find((r) => r.description && looksEnglish(fromHtml(r.description))) ?? null;
   } catch { return null; }
 }
 
@@ -147,7 +163,7 @@ async function fromApple(a: Apple, title: string, source: string | null): Promis
     cover: a.artworkUrl100 ? a.artworkUrl100.replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x600bb.$1") : null,
     pages: await pagesFor(title, author),
     genre: appleGenre(a.genres ?? []),
-    description: a.description ? cleanDescription(fromHtml(a.description)) : null,
+    description: a.description ? cleanDescription(a.description) : null,
     source: source ?? a.trackViewUrl?.replace(/\?.*$/, "") ?? null,
   };
 }

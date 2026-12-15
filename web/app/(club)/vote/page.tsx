@@ -7,6 +7,7 @@ import { Card } from "@/components/Card";
 import { Gate } from "@/components/Gate";
 import { AddOption } from "@/components/vote/AddOption";
 import { BookCard } from "@/components/vote/BookCard";
+import { JumpTo } from "@/components/vote/JumpTo";
 import { getClubHome } from "@/lib/club";
 import { monthAfter } from "@/lib/dates";
 import { ballotCurrent, getCount, getShortlist } from "@/lib/vote";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
 const MAX = 10;
 
 /** The shortlist: the host's picks for next month's book, to explore and then rank. */
-export default async function ShortlistPage() {
+export default async function ShortlistPage({ searchParams }: { searchParams: Promise<{ book?: string }> }) {
+  const { book: jumpTo } = await searchParams;
   const home = await getClubHome();
   if (!home) redirect("/start");
   const { club, me, meeting, hosts } = home;
@@ -70,6 +72,7 @@ export default async function ShortlistPage() {
             <BookCard key={o.id} option={o} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null}
               canRemove={isHost && !settled} />
           ))}
+          <JumpTo bookId={jumpTo ?? null} />
         </div>
       ) : null}
       {n > 1 && !settled ? <Button href="/vote/rank" wide>{ranked ? "Change my ranking" : myRanking ? "Rank the new options" : "Rank these"}</Button> : null}

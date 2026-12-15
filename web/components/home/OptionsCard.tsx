@@ -53,7 +53,7 @@ export function OptionsCard({ booked, month, day, hostName, options, ranked, off
           <p className="small">{hostName} picked {n === 1 ? "this" : "these"}. {n > 1 ? `Rank before ${day}.` : "A vote needs at least two."}</p>
           <div className="strip" style={{ "--n": Math.min(n, 5) } as React.CSSProperties}>
             {options.map((b) => (
-              <Link key={b.id} href="/vote" className="tobook" aria-label={`${b.title} on the shortlist`}>
+              <Link key={b.id} href={`/vote?book=${b.id}`} scroll={false} className="tobook" aria-label={`${b.title} on the shortlist`}>
                 <Cover title={b.title} src={b.cover_url} width={72} />
               </Link>
             ))}

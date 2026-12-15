@@ -78,15 +78,14 @@ export function ProfileEditor({ clubId, personId, memberId, name, dietary, remin
       </div>
 
       <section className="stack" aria-labelledby="faves-h">
-        <h2 id="faves-h">Your faves</h2>
+        <h2 id="faves-h">Your Faves</h2>
         <p className="small">{shelf.length ? "Only seen by you. Tap a book to add or remove a favorite." : "Books the club has read show up here. Pick your favorites; only you see them."}</p>
         {shelf.length ? (
           <ul className="faves">
             {shelf.slice(p * PER, p * PER + PER).map((b) => (
               <li key={b.id}>
-                <button type="button" aria-pressed={favs.has(b.id)} onClick={() => fav(b)}>
+                <button type="button" aria-pressed={favs.has(b.id)} aria-label={b.title} onClick={() => fav(b)}>
                   <Cover title={b.title} src={b.cover_url} width={108} />
-                  <span>{b.title}</span>
                 </button>
               </li>
             ))}

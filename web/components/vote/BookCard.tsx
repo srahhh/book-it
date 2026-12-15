@@ -43,7 +43,7 @@ export function BookCard({ option, hostName, hostAvatar, canRemove }: {
   }
 
   return (
-    <article className="card stack bookcard" id={`opt-${option.id}`} tabIndex={-1} aria-labelledby={`bt-${option.id}`}>
+    <article className="card stack bookcard" id={`opt-${option.id}`} data-book={option.book.id} tabIndex={-1} aria-labelledby={`bt-${option.id}`}>
       <div className="book">
         <Cover title={b.title} src={b.cover_url} width={84} />
         <div className="stack">
