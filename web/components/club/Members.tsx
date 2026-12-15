@@ -12,10 +12,12 @@ import { ClubLink } from "./ClubLink";
 
 /**
  * Members in hosting order, plus the club link (so removing someone can suggest resetting it).
- * Anyone can change the order (whoever hosts next stays first), remove someone, or leave.
+ * Anyone can change the order (whoever ends up first hosts the booked meeting), remove someone, or leave.
  */
-export function Members({ clubId, token, hosts, meId, hostingDay, turns }: {
+export function Members({ clubId, token, hosts, meId, meetingId, hostingDay, turns }: {
   clubId: string; token: string; hosts: Member[]; meId: string;
+  /** The booked meeting, if any: it goes to whoever is first. */
+  meetingId: string | null;
   /** "Fri, Jan 16" when a meeting is booked. */
   hostingDay: string | null;
   /** "March" for each position, when a meeting is booked. */
@@ -39,7 +41,7 @@ export function Members({ clubId, token, hosts, meId, hostingDay, turns }: {
   async function done() {
     if (order.map((m) => m.id).join() === hosts.map((m) => m.id).join()) { setMoving(false); setMsg(""); return; }
     setBusy(true);
-    const { error } = await getSupabase()!.rpc("set_hosting_order", { cid: clubId, ids: order.map((m) => m.id) });
+    const { error } = await getSupabase()!.rpc("set_hosting_order", { cid: clubId, ids: order.map((m) => m.id), mid: meetingId });
     setBusy(false);
     if (error) { setMsg(friendlyError(error)); return; }
     setMoving(false); setMsg("Order saved.");
@@ -61,12 +63,12 @@ export function Members({ clubId, token, hosts, meId, hostingDay, turns }: {
       <section className="stack" aria-labelledby="mem-h">
         <div className="row between" style={{ alignItems: "center" }}>
           <h2 id="mem-h">Members</h2>
-          {hosts.length > 2 ? (moving
+          {hosts.length > 1 ? (moving
             ? <TextLink onClick={done} disabled={busy}>Done</TextLink>
             : <TextLink onClick={() => { setOrder(hosts); setMoving(true); setMsg(""); setConfirm(null); }} icon={<Pen />}>Change order</TextLink>) : null}
         </div>
         <p className="small">
-          {moving ? `${list[0].id === meId ? "You stay" : `${list[0].name} stays`} first${hostingDay ? `, since ${list[0].id === meId ? "you’re" : "they’re"} hosting ${hostingDay}` : ""}. Move everyone else up or down, then tap Done. Changes show up in Recent changes.`
+          {moving ? `Move anyone up or down, then tap Done. Whoever is first hosts ${hostingDay ?? "next"}. Changes show up in Recent changes.`
             : hosts.length > 1 ? "Listed in hosting order. Everyone takes a turn, and any member can change it."
             : "Just you so far. People join in the order they arrive, and everyone takes a turn hosting."}
         </p>
@@ -88,12 +90,12 @@ export function Members({ clubId, token, hosts, meId, hostingDay, turns }: {
                     </div>
                   ) : <p className="small">{sub(i)}</p>}
                 </div>
-                {moving ? (i > 0 ? (
+                {moving ? (
                   <div className="mv">
-                    <button type="button" aria-label={`Move ${m.name} earlier`} disabled={i === 1} onClick={() => mv(i, -1)}><ArrowUp /></button>
+                    <button type="button" aria-label={`Move ${m.name} earlier`} disabled={i === 0} onClick={() => mv(i, -1)}><ArrowUp /></button>
                     <button type="button" aria-label={`Move ${m.name} later`} disabled={i === list.length - 1} onClick={() => mv(i, 1)}><ArrowDown /></button>
                   </div>
-                ) : null)
+                )
                   : you ? (hosts.length > 1 ? <TextLink href="/club/leave">Leave</TextLink> : null)
                   : i === 0 || confirm === m.id ? null
                   : <button type="button" className="iconbtn" aria-label={`Remove ${m.name}`} onClick={() => { setConfirm(m.id); setMsg(""); }}><Trash size={18} /></button>}

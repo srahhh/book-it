@@ -30,7 +30,7 @@ export default async function ClubPage() {
       </div>
       <ClubDetails clubId={club.id} name={club.name} description={club.description} />
       <Members clubId={club.id} token={club.link_token} meId={me.id}
-        hosts={hosts}
+        hosts={hosts} meetingId={meeting?.id ?? null}
         hostingDay={meeting ? shortDay(meeting.starts_at, tz) : null} turns={turns} />
       <section className="stack" aria-labelledby="log-h">
         <h2 id="log-h">Recent changes</h2>

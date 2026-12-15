@@ -67,7 +67,7 @@ Adjust freely; the important parts are: members are per club, a person can hold 
 
 **Meetings and hosting**
 - One upcoming meeting per club at a time.
-- Hosting order is a list; the next host is the member after the last meeting's host. Anyone can reorder (the current host stays first while their meeting is upcoming).
+- Hosting order is a list; the next host is the member after the last meeting's host. Anyone can reorder, even while someone is down to host: whoever ends up first hosts the booked meeting.
 - **Default for a new meeting:** third Friday of next month, 6:00 pm, next person in the hosting order. All editable.
 - **Booking** a new meeting: advances the hosting order, resets RSVPs, moves the book just discussed into What we've read, and starts a fresh shortlist and bring list.
 - **Once a meeting starts**, if nothing is booked, Home shows "Set the next one before everyone leaves". An hour in, if the next date isn't booked or the next book isn't official, people there get one notification.
