@@ -780,6 +780,8 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
 .navpill[hidden],.navpill.still{transition:none}
 .navpill[hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){.navpill{transition:none}}
+.sharenote{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:8px;padding-top:24px;border-top:1px dashed var(--line)}
+.sharenote blockquote{margin:0;padding:12px 16px;border-left:3px solid var(--yellow);background:var(--card);border-radius:0 8px 8px 0;max-width:560px;font-family:var(--font-display);font-weight:300;letter-spacing:-.02em;font-size:14px;line-height:1.48}
 .proto button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
@@ -1041,6 +1043,13 @@ function bookCard(id, rm){ const b = BOOKS[id]; return `
       <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener"><span class="u">View on ${esc(l.site)}</span><span class="ib">${IEXT}</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
       ${rm?`<button class="iconbtn" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">${ITRASH}</button>`:''}</div>
     </article>`; }
+const SHAREIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M7 11H6v9h12v-9h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The host's ready-made note for the group chat, once there are options to rank.
+const optsNote = () => { const t = S.list.map(id => BOOKS[id].t);
+  const list = t.length <= 5 ? (t.length > 1 ? t.slice(0,-1).join(', ') + ' and ' + t.at(-1) : t[0]) : t.slice(0,4).join(', ') + ' and ' + (t.length-4) + ' more';
+  return 'The book options for ' + upFor() + ' are in: ' + list + '. Rank them in Book It before ' + S.meeting.day + '.'; };
+const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
+const shareOpts = () => S.list.length > 1 ? `<section class="sharenote" aria-labelledby="share-h"><p class="lbl2" id="share-h">Done adding? Tell the club</p><blockquote>${esc(optsNote())}</blockquote><button class="btn p" data-act="tellopts">${canShare() ? 'Share with the club' + SHAREIC : 'Copy the message' + COPY}</button>${S.flash && S.flashFor === 'opts' ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}</section>` : '';
 const PLUS = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
@@ -1141,7 +1150,7 @@ shortlist: () => `
   ${S.list.length ? '' : illo('shortlist-empty', 130)}
   <div class="grid2">${S.list.map(id => bookCard(id, true)).join('')}</div>
   ${S.list.length>1?`<button class="btn wide" data-go="rank">${S.ranked?'Change my ranking':'Rank these'}</button>`:''}
-  ${S.list.length>=MAX?`<div class="card flat stack addopt"><span class="pill">Host only</span><p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`:`<div class="card flat stack addopt">
+  ${S.list.length>=MAX?`<div class="card flat stack addopt"><span class="pill">Host only</span><p class="sub">That's ${MAX} options, which is the limit. Remove one to add another.</p>${shareOpts()}${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`:`<div class="card flat stack addopt">
     <span class="pill">Host only</span>
     <h2>Add another option · ${S.list.length} of ${MAX}</h2>
     <input type="text" id="add-book" aria-label="Book link or title" placeholder="Paste a Goodreads link or type a title">
@@ -1149,7 +1158,7 @@ shortlist: () => `
     <textarea id="add-note" rows="3" aria-label="Note for the club (optional)" placeholder="Include a note (optional)"></textarea>
     <button class="btn p addbtn" data-act="add">Add this book${PLUS}</button>
     <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p>
-    ${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`}
+    ${shareOpts()}${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`}
   <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`,
 
 rank: () => S.ranked && !S.editing ? `
@@ -1567,6 +1576,11 @@ document.addEventListener('click', e => {
       const done = t => { S.flash = t; render(); };
       const copy = () => { try { navigator.clipboard.writeText(msg).then(() => done('Message copied. Paste it into your group text.'), () => done('Copy this into your group text: ' + msg)); } catch (err) { done('Copy this into your group text: ' + msg); } };
       if (navigator.share) navigator.share({text: msg}).then(() => done('Shared.'), copy); else copy();
+      return; }
+    case 'tellopts': { const msg = optsNote() + '\nhttps://' + S.link.split('/')[0] + '/vote';
+      const done = t => { S.flash = t; S.flashFor = 'opts'; render(); };
+      const copy = () => { try { navigator.clipboard.writeText(msg).then(() => done('Copied. Paste it into your group text.'), () => done('Copy this into your group text: ' + msg)); } catch (err) { done('Copy this into your group text: ' + msg); } };
+      if (canShare()) navigator.share({text: msg}).then(() => done('Sent. New options show up for everyone, so you can still add more.'), e => { if (e && e.name !== 'AbortError') copy(); }); else copy();
       return; }
     case 'copylink': { S.flashFor = ''; const done = t => { S.flash = t; render(); };
       try { navigator.clipboard.writeText('https://' + S.link).then(() => done('Link copied.'), () => done('Select the link above to copy it.')); } catch (err) { done('Select the link above to copy it.'); }

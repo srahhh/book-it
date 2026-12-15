@@ -497,6 +497,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .addopt { gap: 16px; }
 .addopt h2 { font-size: 28px; }
 .addopt textarea, .addopt input { width: 100%; }
+.sharenote { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 8px; padding-top: 24px; border-top: 1px dashed var(--graphite); }
+.sharenote blockquote { margin: 0; padding: 12px 16px; border-left: 3px solid var(--yellow); background: var(--card); border-radius: 0 8px 8px 0; max-width: 560px; }
+.sharenote .small:empty { display: none; }
 .countq { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 8px; padding-top: 24px; border-top: 1px dashed var(--graphite); }
 .label--ink { color: var(--ink); }
 .row.between { justify-content: space-between; align-items: center; }

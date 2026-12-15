@@ -8,8 +8,9 @@ import { Gate } from "@/components/Gate";
 import { AddOption } from "@/components/vote/AddOption";
 import { BookCard } from "@/components/vote/BookCard";
 import { JumpTo } from "@/components/vote/JumpTo";
+import { ShareShortlist } from "@/components/vote/ShareShortlist";
 import { getClubHome } from "@/lib/club";
-import { monthAfter } from "@/lib/dates";
+import { monthAfter, shortDay } from "@/lib/dates";
 import { ballotCurrent, getCount, getShortlist } from "@/lib/vote";
 
 export const metadata = { title: "The shortlist · Book It" };
@@ -81,6 +82,9 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
           <span className="pill">Host only</span>
           {n >= MAX ? <p className="small">That&rsquo;s {MAX} options, which is the limit. Remove one to add another.</p>
             : <AddOption meetingId={meeting.id} count={n} max={MAX} />}
+          {n > 1 && !count.counted ? (
+            <ShareShortlist clubId={club.id} month={month} titles={options.map((o) => o.book.title)} deadline={shortDay(meeting.starts_at, club.timezone)} />
+          ) : null}
           {countQ}
         </Card>
       ) : null}
