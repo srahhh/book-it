@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // Which tab lights up for each route (the prototype's data-tab lists).
 const TABS = [
@@ -23,16 +23,18 @@ const isOn = (path: string, match: string[]) =>
  * One nav, two layouts: a glass tab bar stuck to the bottom on phones and tablets,
  * a left sidebar (logo, club name, tabs, then Club and Your profile) from 960px.
  *
- * On the bar, a yellow pill slides to the tab you tap. You can also press on the bar and
- * drag along it: the pill follows your finger, and letting go opens that tab.
+ * One yellow pill marks where you are. On the bar it slides to the tab you tap, and you can
+ * press and drag along the bar: the pill follows your finger, and letting go opens that tab.
+ * In the sidebar the same pill slides up and down, Club and Your profile included.
  */
 export function ClubNav({ clubName }: { clubName?: string }) {
   const path = usePathname();
   const router = useRouter();
   const current = TABS.findIndex((t) => isOn(path, t.match));
+  const currentHref = [...TABS, ...FOOT].find((t) => isOn(path, t.match))?.href ?? null;
 
-  // pending: a tab we're on our way to (shown before the page arrives); drag: where the finger is.
-  const [pending, setPending] = useState<number | null>(null);
+  // pending: where we're on our way to (shown before the page arrives); drag: where the finger is.
+  const [pending, setPending] = useState<string | null>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const track = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
@@ -40,7 +42,36 @@ export function ClubNav({ clubName }: { clubName?: string }) {
 
   useEffect(() => { setPending(null); }, [path]);
 
-  const shown = drag ?? pending ?? current;
+  const shownHref = drag !== null ? TABS[drag].href : pending ?? currentHref;
+  const shown = TABS.findIndex((t) => t.href === shownHref);
+
+  // The sidebar pill is placed by measuring the lit link. The first placement (and any resize) doesn't animate.
+  const nav = useRef<HTMLElement>(null);
+  const sidePill = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    const place = (still: boolean) => {
+      const pill = sidePill.current;
+      if (!pill) return;
+      const a = nav.current?.querySelector<HTMLAnchorElement>("a[data-lit]");
+      if (!a || !a.offsetParent || !window.matchMedia("(min-width: 960px)").matches) { pill.hidden = true; placed.current = false; return; }
+      const jump = still || !placed.current;
+      pill.classList.toggle("still", jump);
+      pill.hidden = false;
+      pill.style.width = `${a.offsetWidth}px`;
+      pill.style.height = `${a.offsetHeight}px`;
+      pill.style.setProperty("--x", `${a.offsetLeft}px`);
+      pill.style.setProperty("--y", `${a.offsetTop}px`);
+      placed.current = true;
+      if (jump) requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.remove("still")));
+    };
+    place(false);
+    const onResize = () => place(true);
+    window.addEventListener("resize", onResize);
+    let live = true;
+    document.fonts?.ready.then(() => { if (live) place(true); });
+    return () => { live = false; window.removeEventListener("resize", onResize); };
+  }, [shownHref]);
 
   const indexAt = (clientX: number) => {
     const r = track.current!.getBoundingClientRect();
@@ -73,11 +104,12 @@ export function ClubNav({ clubName }: { clubName?: string }) {
     const i = indexAt(e.clientX);
     setDrag(null);
     if (!commit) return;
-    if (i !== current) { setPending(i); router.push(TABS[i].href); }
+    if (i !== current) { setPending(TABS[i].href); router.push(TABS[i].href); }
   };
 
   return (
-    <nav className="tabs" aria-label="Club">
+    <nav ref={nav} className="tabs" aria-label="Club">
+      <span ref={sidePill} className="side-pill" aria-hidden="true" hidden />
       <Link className="side-only side-logo" href="/" aria-label="Book It home">
         <img src="/assets/logo-book.png" alt="" width={110} height={79} />
       </Link>
@@ -99,14 +131,21 @@ export function ClubNav({ clubName }: { clubName?: string }) {
             draggable={false}
             aria-current={i === current ? "page" : undefined}
             data-lit={i === shown ? "" : undefined}
-            onClick={() => { if (i !== current) setPending(i); }}
+            onClick={() => { if (t.href !== currentHref) setPending(t.href); }}
           >
             {t.label}
           </Link>
         ))}
       </div>
       {FOOT.map((t, i) => (
-        <Link key={t.href} href={t.href} className={i === 0 ? "side-only side-gap" : "side-only"} aria-current={isOn(path, t.match) ? "page" : undefined}>
+        <Link
+          key={t.href}
+          href={t.href}
+          className={i === 0 ? "side-only side-gap" : "side-only"}
+          aria-current={isOn(path, t.match) ? "page" : undefined}
+          data-lit={t.href === shownHref ? "" : undefined}
+          onClick={() => { if (t.href !== currentHref) setPending(t.href); }}
+        >
           {t.label}
         </Link>
       ))}

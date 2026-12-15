@@ -754,6 +754,27 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
   body.glass .tabs a[aria-current="page"]{background:var(--yellow);box-shadow:0 0 7px rgba(0,0,0,.09),0 6px 10px rgba(0,0,0,.05)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ body.glass .tabs{background:rgba(245,243,240,.94)} }
 }
+/* One yellow pill that travels (Figma: Nav item & Tab bar, Motion notes). On the glass bar it slides between
+   the four tabs; in the desktop sidebar it slides up and down, Club and Your profile included. The links sit on
+   top of it and keep no fill of their own. Desktop hover fills with the track colour. */
+.navpill{display:none}
+@media (max-width:959px){
+  body.glass .navpill{display:block}
+  body.glass .tabs a[aria-current="page"]{background:none;box-shadow:none}
+}
+@media (min-width:960px){
+  .navpill{display:block}
+  .tabs a{position:relative;z-index:1;border:0;padding:14px 18px;transition:background-color .2s}
+  .tabs a:hover{background:#EFEDE7}
+  .tabs a[aria-current="page"],.tabs a[aria-current="page"]:hover{background:none;box-shadow:none}
+  .tabs .side-logo:hover{background:none}
+}
+.navpill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--yellow);pointer-events:none;
+  box-shadow:0 0 7px rgba(0,0,0,.09),0 6px 10px rgba(0,0,0,.05);
+  transform:translate(var(--x,0),var(--y,0));transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+.navpill[hidden],.navpill.still{transition:none}
+.navpill[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){.navpill{transition:none}}
 .proto button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
@@ -767,6 +788,7 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
   <div class="grain" aria-hidden="true"></div>
   <main id="screen"></main>
   <nav class="tabs" id="tabs" aria-label="Club">
+    <span class="navpill" id="navpill" aria-hidden="true" hidden></span>
     <a class="side-only side-logo" href="#dashboard" aria-label="Book It home"><img src="assets/logo-book.png" alt="Book It"></a><p class="side-only side-club mono" id="side-club"></p>
     <a href="#dashboard" data-tab="dashboard reminder unset">Home</a><a href="#shortlist" data-tab="shortlist rank reveal history">Vote</a><a href="#bring" data-tab="bring">Bring</a><a href="#notes" data-tab="notes">Notes</a>
     <a class="side-only side-gap" href="#club" data-tab="club leave">Club</a><a class="side-only" href="#profile" data-tab="profile another avatar">Your profile</a>
@@ -1457,7 +1479,7 @@ function rollButtons(root){ root.querySelectorAll('.btn').forEach(b => { if (b.q
 (() => { let v = 'glass'; try { v = localStorage.getItem('bookit-tabs') || 'glass'; } catch(e){}
   const set = g => { document.body.classList.toggle('glass', g); const b = document.getElementById('tabstyle'); if (b){ b.textContent = 'Tab bar: ' + (g ? 'Glass' : 'Classic'); b.setAttribute('aria-pressed', String(g)); } };
   set(v === 'glass');
-  document.getElementById('tabstyle').addEventListener('click', () => { const g = !document.body.classList.contains('glass'); set(g); try { localStorage.setItem('bookit-tabs', g ? 'glass' : 'classic'); } catch(e){} });
+  document.getElementById('tabstyle').addEventListener('click', () => { const g = !document.body.classList.contains('glass'); set(g); placePill(true); try { localStorage.setItem('bookit-tabs', g ? 'glass' : 'classic'); } catch(e){} });
 })();
 function render(){
   const r = route;
@@ -1471,11 +1493,27 @@ function render(){
   $('#side-club').textContent = S.club;
   document.querySelectorAll('.proto a').forEach(a => a.getAttribute('href') === '#'+r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   document.querySelectorAll('.tabs a').forEach(a => (a.dataset.tab||'').split(' ').includes(r) ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  placePill();
   if (r === 'rank') drag();
   if (r === 'club' && S.reorder) dragHosts();
   if (r === 'bring') rollIn();
   rollButtons($('#screen'));
 }
+// Move the one yellow pill under the current nav item. It slides from wherever it was; the first placement,
+// a hidden bar or a resize put it there without moving.
+function placePill(still){
+  const pill = $('#navpill'); if (!pill) return;
+  const a = [...document.querySelectorAll('.tabs a[aria-current="page"]')].find(x => x.offsetParent && !x.classList.contains('side-logo'));
+  if (!a || $('#tabs').hidden){ pill.hidden = true; return; }
+  const wasHidden = pill.hidden;
+  pill.classList.toggle('still', !!still || wasHidden);
+  pill.hidden = false;
+  pill.style.width = a.offsetWidth + 'px'; pill.style.height = a.offsetHeight + 'px';
+  pill.style.setProperty('--x', a.offsetLeft + 'px'); pill.style.setProperty('--y', a.offsetTop + 'px');
+  if (pill.classList.contains('still')) requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.remove('still')));
+}
+addEventListener('resize', () => placePill(true));
+document.fonts && document.fonts.ready.then(() => placePill(true));
 function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; S.flash = ''; S.confirm = null; S.editShelf = false; S.pasting = false; S.badLink = false; S.reorder = false; S.orderMoved = false; S.flashFor = ''; try { history.replaceState(null,'','#'+r); } catch(e){} render(); window.scrollTo(0,0); }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
 
