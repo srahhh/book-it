@@ -3,6 +3,8 @@ import type { Book } from "@/lib/club";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { Cover } from "../Cover";
+import { TextLink } from "../TextLink";
+import { Pen } from "../icons";
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
@@ -34,10 +36,11 @@ export function OptionsCard({ booked, month, day, hostName, options, ranked, off
     return (
       <Card className="stack vote" aria-labelledby="opts-h">
         <h2 id="opts-h">{month}&rsquo;s book</h2>
-        <div className="book">
+        <Link className="book tobook" href={`/notes?book=${official.id}`} aria-label={`${official.title}: notes`}>
           <Cover title={official.title} src={official.cover_url} width={72} />
           <div className="stack"><h3>{official.title}</h3>{official.author ? <p className="small">{official.author}</p> : null}</div>
-        </div>
+        </Link>
+        <TextLink href={`/notes?book=${official.id}`} icon={<Pen />} className="self-start">Add notes</TextLink>
       </Card>
     );
   }

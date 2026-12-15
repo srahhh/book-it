@@ -9,6 +9,7 @@ import { LiveNotes } from "@/components/notes/LiveNotes";
 import { NoteCard, type Note } from "@/components/notes/NoteCard";
 import { STICKERS, type StickerKey } from "@/components/notes/stickers";
 import { getClubHome, type Book } from "@/lib/club";
+import { monthAfter } from "@/lib/dates";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 export const metadata = { title: "Notes · Book It" };
@@ -29,8 +30,14 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   const { data: shelf } = await sb.from("past_reads")
     .select("read_on, created_at, added_by_hand, host:members!past_reads_hosted_by_fkey(name), book:books(id, title, author, cover_url)")
     .eq("club_id", club.id).order("read_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  // The official pick comes first: as soon as the vote is official, it's the book everyone starts reading.
+  const { data: count } = meeting
+    ? await sb.from("counts").select("confirmed_at, winner:books!counts_winner_book_id_fkey(id, title, author, cover_url)").eq("meeting_id", meeting.id).maybeSingle()
+    : { data: null };
+  const pick = count?.confirmed_at ? (count.winner as unknown as Book | null) : null;
   const seq: Entry[] = [];
-  if (meeting?.book) seq.push({ book: meeting.book, tag: "Reading now" });
+  if (pick && pick.id !== meeting?.book?.id) seq.push({ book: pick, tag: meeting?.book ? `Picked for ${monthAfter(meeting.starts_at, club.timezone)}` : "Reading now" });
+  if (meeting?.book) seq.push({ book: meeting.book, tag: pick ? "Up for discussion" : "Reading now" });
   for (const r of (shelf ?? []) as unknown as { added_by_hand: boolean; host: { name: string } | null; book: Book }[]) {
     if (seq.some((e) => e.book.id === r.book.id)) continue;
     seq.push({ book: r.book, tag: r.host ? `${r.host.name === me.name ? "You" : r.host.name} hosted` : "Added by hand" });

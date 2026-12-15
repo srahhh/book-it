@@ -10,7 +10,7 @@ import { ReminderBanner } from "@/components/home/ReminderBanner";
 import { SetupChecklist } from "@/components/home/SetupChecklist";
 import { Shelf } from "@/components/home/Shelf";
 import { getClubHome } from "@/lib/club";
-import { isThreeHoursIn, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
+import { fmt, isThreeHoursIn, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,9 @@ export default async function Home() {
     const hostIsMe = host?.id === me.id;
     const place = meeting.place || (host ? (hostIsMe ? "your place" : `${host.name}’s place`) : "a place to be decided");
     const placeForOthers = meeting.place || (host ? `${host.name}’s place` : "");
-    const reading = meeting.book ? `Reading ${meeting.book.title}${meeting.book.author ? ` by ${meeting.book.author}` : ""}.` : "";
+    // The book set on the meeting, or else the official pick, which everyone starts reading right away.
+    const rb = meeting.book ?? d.official;
+    const reading = rb ? `Reading ${rb.title}${rb.author ? ` by ${rb.author}` : ""}.` : "";
     const book = reading
       || (meeting.decide_together ? "You’ll pick the first book together."
         : !hadMeetings ? "First book to be decided. Pick it now or together at the meeting." : "Book to be decided.");
@@ -45,11 +47,17 @@ export default async function Home() {
         pill={now ? "Tonight" : meetingPill(meeting.starts_at, meeting.created_at, tz)}
         day={shortDay(meeting.starts_at, tz)}
         det={`${timeOfDay(meeting.starts_at, tz)} at ${place}. ${book}`}
-        cover={meeting.book ? { title: meeting.book.title, src: meeting.book.cover_url } : null}
+        cover={(meeting.book ?? d.official) ? { title: (meeting.book ?? d.official)!.title, src: (meeting.book ?? d.official)!.cover_url } : null}
         rsvp={d.rsvp}
         details={`Next book club: ${longDay(meeting.starts_at, tz)}, ${timeOfDay(meeting.starts_at, tz)}${placeForOthers ? ` at ${placeForOthers}` : ""}.${reading ? ` ${reading}` : ""}`}
         linkPath={`/join/${club.link_token}?from=${me.id}`}
-        notesHref={meeting.book ? `/notes?book=${meeting.book.id}` : null}
+        notesHref={(meeting.book ?? d.official) ? `/notes?book=${(meeting.book ?? d.official)!.id}` : null}
+        edit={{
+          date: fmt(meeting.starts_at, tz, { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$1-$2"),
+          time: fmt(meeting.starts_at, tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+          place: meeting.place,
+          placeHint: host ? `${hostIsMe ? "Your" : `${host.name}’s`} place` : "",
+        }}
       />
     );
   } else {
