@@ -76,7 +76,7 @@ export function SetupChecklist({ club, memberCount, meeting, meId }: Props) {
     : pickNow ? (
       <form method="post" key="c" className="stack" style={{ gap: 8, width: "100%" }} onSubmit={setBook}>
         <label htmlFor="fb-title" className="label">Book</label>
-        <input type="text" id="fb-title" name="title" placeholder="Title" maxLength={200} />
+        <input type="text" id="fb-title" name="title" placeholder="Title or Goodreads link" autoComplete="off" maxLength={300} />
         <input type="text" name="author" placeholder="Author (optional)" aria-label="Author (optional)" maxLength={200} />
         <div className="row" style={{ gap: 20 }}>
           <Button type="submit" variant="secondary" disabled={busy}>Set the book</Button>

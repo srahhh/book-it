@@ -65,11 +65,11 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
     const title = String(f.get("title") ?? "").trim();
     if (!title) { setErr("Add the book’s title."); document.getElementById("past-in")?.focus(); return; }
     setBusy(true); setErr("");
-    const { error } = await addPastRead(clubId, title, String(f.get("when") ?? ""));
+    const { error, title: added } = await addPastRead(clubId, title, String(f.get("when") ?? ""));
     setBusy(false);
     if (error) { setErr(friendlyError({ message: error })); return; }
     setAdding(false); setSort("recent"); setPage(0);
-    setMsg(`Added ${title}.`);
+    setMsg(`Added ${added ?? title}.`);
     router.refresh();
   }
 
@@ -141,7 +141,7 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
         <form method="post" className="card stack" onSubmit={add} noValidate aria-label="Add a book we read">
           <div className="field">
             <label htmlFor="past-in" className="label">A book we read</label>
-            <input type="text" id="past-in" name="title" placeholder="Type a title" autoComplete="off" autoFocus maxLength={200}
+            <input type="text" id="past-in" name="title" placeholder="Type a title or paste a Goodreads link" autoComplete="off" autoFocus maxLength={300}
               aria-invalid={!!err || undefined} aria-describedby={err ? "past-err" : undefined} />
           </div>
           <div className="field">

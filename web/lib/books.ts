@@ -11,6 +11,12 @@ export type BookDetails = FoundBook & {
 };
 
 const UA = { "User-Agent": "BookIt/1.0 (book club app)" };
+/** Drop a long marketing subtitle ("Atomic Habits: An Easy & Proven Way to…"); keep a short one ("Star Wars: Lost Stars"). */
+const shortTitle = (t: string) => {
+  const m = t.match(/^(.+?):\s+(.+)$/);
+  return m && m[2].split(/\s+/).length >= 4 ? m[1].trim() : t;
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const coverUrl = (id?: number) => (id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : null);
 
@@ -174,7 +180,7 @@ async function readGoodreads(url: URL): Promise<BookDetails | null> {
     const desc = html.match(/"description\(\{\\"stripped\\":true\}\)":"((?:[^"\\]|\\.)*)"/)?.[1];
     const cover = j.image && /^https:\/\/[^"'\s<>]+\.(jpg|jpeg|png)$/i.test(j.image) ? j.image : null;
     return {
-      title: fromHtml(j.name).replace(/\s+/g, " ").replace(/\s*\([^)]*#\s*[\d.]+\)\s*$/, "").trim(), // drop "(Series, #1)"
+      title: shortTitle(fromHtml(j.name).replace(/\s+/g, " ").replace(/\s*\([^)]*#\s*[\d.]+\)\s*$/, "").trim()), // drop "(Series, #1)"
       author: j.author?.[0]?.name ? fromHtml(j.author[0].name).replace(/\s+/g, " ").trim() : null,
       cover,
       pages: j.numberOfPages ?? null,
