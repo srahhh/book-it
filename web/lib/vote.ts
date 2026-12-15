@@ -44,3 +44,27 @@ export function ballotOrder(options: OptionBook[], ranking: string[] | null): Op
 /** Whether your sealed ballot still covers exactly the current shortlist. */
 export const ballotCurrent = (options: OptionBook[], ranking: string[] | null) =>
   !!ranking && ranking.length === options.length && options.every((o) => ranking.includes(o.id));
+
+export type Round = {
+  n: Record<string, number>;
+  total: number;
+  live: string[];
+  out: string | null;
+  win: string | null;
+  tie: { books: string[]; votes: number; how: "back" | "draw"; round: number } | null;
+};
+export type CountState = { rounds: Round[]; shown: number; counted: boolean; confirmed: boolean };
+
+/** The count for a meeting, as everyone watching sees it. */
+export async function getCount(meetingId: string): Promise<CountState> {
+  const sb = (await getServerSupabase())!;
+  const { data } = await sb.from("counts").select("rounds, shown, counted_at, confirmed_at").eq("meeting_id", meetingId).maybeSingle();
+  return toCount(data);
+}
+
+export const toCount = (row: { rounds?: unknown; shown?: number; counted_at?: string | null; confirmed_at?: string | null } | null): CountState => ({
+  rounds: (row?.rounds as Round[] | undefined) ?? [],
+  shown: row?.shown ?? 0,
+  counted: !!row?.counted_at,
+  confirmed: !!row?.confirmed_at,
+});

@@ -38,6 +38,10 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("club_full")) return "This club is full. A club can have up to 20 members.";
   if (msg.includes("not_a_member")) return "This device isn't in that club.";
   if (msg.includes("unreadable_link")) return "We couldn't read that Goodreads link. Type the book's title instead.";
+  if (msg.includes("no_ballots")) return "Nobody has ranked yet. Once someone seals a ballot, you can count.";
+  if (msg.includes("count_confirmed")) return "The count is official, so the shortlist is settled.";
+  if (msg.includes("count_not_finished")) return "Step through every round before making it official.";
+  if (msg.includes("not_counted")) return "Count the votes first.";
   if (msg.includes("unsupported_link")) return "For now, only Goodreads links work. Paste one of those, or type the title.";
   if (msg.includes("not_found")) return "We couldn't find that book. Check the spelling, add the author (\u201cKin by Tayari Jones\u201d), or paste its Goodreads link.";
   if (msg.includes("already_on_shortlist")) return "That book is already on the shortlist.";

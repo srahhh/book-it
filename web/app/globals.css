@@ -460,3 +460,21 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .rank .mv button:disabled { opacity: .3; cursor: default; }
 @media (hover: hover) { .rank .mv button:not(:disabled):hover { background: var(--yellow); color: var(--ink); } }
 @media (prefers-reduced-motion: reduce) { .rank li { transition: none; } .rank li.drag { transform: none; } }
+
+/* ===================================================================== Milestone 6: the count */
+.tally { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px; }
+.tally .line { display: flex; flex-direction: column; gap: 6px; }
+.tally h3 { font-family: var(--font-ui); font-weight: 600; font-size: 16px; margin: 0; }
+.track { height: 14px; border: 1px solid var(--hair); background: var(--card); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; background: var(--pink); border-radius: 999px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.line.lead .fill { background: var(--pink); }
+.line.out { opacity: .55; }
+.line.out h3 { text-decoration: line-through; }
+.tienote { color: var(--graphite); }
+.win { position: relative; overflow: hidden; }
+.win .book { position: relative; z-index: 1; }
+.win .book h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 0; }
+.dots i { position: absolute; top: -14px; width: 12px; height: 12px; border-radius: 50%; animation: fall 2.4s linear infinite; }
+@keyframes fall { to { transform: translateY(420px) rotate(200deg); } }
+.banner-pick { display: flex; gap: 16px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; top: 12px; } .fill { transition: none; } }

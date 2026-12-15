@@ -7,7 +7,7 @@ import { BookCard } from "@/components/vote/BookCard";
 import { RankList } from "@/components/vote/RankList";
 import { getClubHome } from "@/lib/club";
 import { longDay } from "@/lib/dates";
-import { ballotCurrent, ballotOrder, getShortlist } from "@/lib/vote";
+import { ballotCurrent, ballotOrder, getCount, getShortlist } from "@/lib/vote";
 
 export const metadata = { title: "Rank them · Book It" };
 export const dynamic = "force-dynamic";
@@ -20,7 +20,8 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
   if (!meeting) {
     return <Gate title="Book the next meeting first" text="Book options and the bring list belong to a meeting." href="/" label="Go to home" art="calendar" />;
   }
-  const { options, myRanking } = await getShortlist(meeting.id, me.id);
+  const [{ options, myRanking }, count] = await Promise.all([getShortlist(meeting.id, me.id), getCount(meeting.id)]);
+  if (count.confirmed) redirect("/vote/count");
   if (options.length < 2) redirect("/vote");
   const host = hosts.find((h) => h.id === meeting.host_member_id) ?? null;
   const ordered = ballotOrder(options, myRanking);

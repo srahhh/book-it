@@ -21,3 +21,4 @@ export const Trash = make("M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6", 
 export const ArrowUp = make("M12 19V5M6 11l6-6 6 6", 18, 1.6);
 export const ArrowDown = make("M12 5v14M6 13l6 6 6-6", 18, 1.6);
 export const Plus = make("M12 5v14M5 12h14", 20);
+export const Check = make("M5 12.5l4.5 4.5L19 7", 20, 1.6);

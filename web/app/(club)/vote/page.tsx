@@ -7,7 +7,7 @@ import { AddOption } from "@/components/vote/AddOption";
 import { BookCard } from "@/components/vote/BookCard";
 import { getClubHome } from "@/lib/club";
 import { monthAfter } from "@/lib/dates";
-import { ballotCurrent, getShortlist } from "@/lib/vote";
+import { ballotCurrent, getCount, getShortlist } from "@/lib/vote";
 
 export const metadata = { title: "The shortlist · Book It" };
 export const dynamic = "force-dynamic";
@@ -23,14 +23,18 @@ export default async function ShortlistPage() {
   }
   const host = hosts.find((h) => h.id === meeting.host_member_id) ?? null;
   const isHost = host?.id === me.id;
-  const { options, myRanking } = await getShortlist(meeting.id, me.id);
+  const [{ options, myRanking }, count] = await Promise.all([getShortlist(meeting.id, me.id), getCount(meeting.id)]);
+  const month = monthAfter(meeting.starts_at, club.timezone);
+  // Once the count is official the shortlist is settled: no adding, removing or ranking.
+  const settled = count.confirmed;
+  const winner = settled ? options.find((o) => o.id === count.rounds.at(-1)?.win) : undefined;
   const n = options.length;
   const ranked = ballotCurrent(options, myRanking);
 
   const countQ = n > 1 ? (
     <div className="countq">
       <p className="label label--ink">Are all votes in?</p>
-      <Button href="/vote/count" variant="highlight">Open the count</Button>
+      <Button href="/vote/count" variant="highlight">{count.counted ? "Back to the count" : "Open the count"}</Button>
     </div>
   ) : null;
 
@@ -38,23 +42,36 @@ export default async function ShortlistPage() {
     <main className="wide">
       <AppBar back={{ href: "/", label: "home" }} />
       <div className="stack">
-        <p className="mono">{isHost ? "Your" : host ? `${host.name}’s` : "The"} picks for {monthAfter(meeting.starts_at, club.timezone)}</p>
+        <p className="mono">{isHost ? "Your" : host ? `${host.name}’s` : "The"} picks for {month}</p>
         <h1>The shortlist</h1>
         <p>{n ? "Explore these options, then rank the ones you’d most want to read."
           : isHost ? "Nothing here yet. Add a few options for the club to rank."
           : `Nothing here yet. ${host ? `${host.name} is hosting and` : "The host"} usually adds a few before the meeting.`}</p>
       </div>
+      {settled ? (
+        <Card className="stack" aria-labelledby="pick-h">
+          <span className="pill pill--yellow">Official</span>
+          <h2 id="pick-h">{winner ? `${winner.book.title} is ${month}’s book` : `${month}’s book is picked`}</h2>
+          <Button href="/vote/count" variant="secondary" className="self-start">See the count</Button>
+        </Card>
+      ) : count.counted ? (
+        <Card className="stack" aria-labelledby="live-h">
+          <h2 id="live-h">The count is under way</h2>
+          <p className="small">Follow along as the votes are counted.</p>
+          <Button href="/vote/count" variant="highlight" className="self-start">Watch the count</Button>
+        </Card>
+      ) : null}
       {n ? null : <div className="illo" style={{ backgroundImage: "url(/assets/illo/rank.webp)" }} aria-hidden="true" />}
       {n ? (
         <div className="grid2">
-          {options.map((o, i) => (
+          {options.map((o) => (
             <BookCard key={o.id} option={o} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null}
-              canRemove={isHost} />
+              canRemove={isHost && !settled} />
           ))}
         </div>
       ) : null}
-      {n > 1 ? <Button href="/vote/rank" wide>{ranked ? "Change my ranking" : myRanking ? "Rank the new options" : "Rank these"}</Button> : null}
-      {isHost ? (
+      {n > 1 && !settled ? <Button href="/vote/rank" wide>{ranked ? "Change my ranking" : myRanking ? "Rank the new options" : "Rank these"}</Button> : null}
+      {isHost && !settled ? (
         <Card variant="dashed" className="stack addopt">
           <span className="pill">Host only</span>
           {n >= MAX ? <p className="small">That&rsquo;s {MAX} options, which is the limit. Remove one to add another.</p>
