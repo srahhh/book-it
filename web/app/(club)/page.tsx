@@ -12,6 +12,7 @@ import { Shelf } from "@/components/home/Shelf";
 import { getClubHome } from "@/lib/club";
 import { getMyClubs } from "@/lib/clubs";
 import { ClubTabs } from "@/components/ClubTabs";
+import { InstallHint } from "@/components/home/InstallHint";
 import { fmt, isThreeHoursIn, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
@@ -82,6 +83,7 @@ export default async function Home() {
           {/* The next host is whoever follows tonight's host. */}
           {meeting && now ? <ReminderBanner clubId={club.id} hosts={hostList.slice(1).concat(hostList.slice(0, 1))} /> : null}
           {hero}
+          <InstallHint />
         </div>
         <div className="col side">
           <HostingOrder hosts={hosts} me={me} club={club} meeting={meeting} />

@@ -7,6 +7,7 @@ import { Chip } from "../Chip";
 import { Cover } from "../Cover";
 import { SaveStatus, track, type Save } from "../SaveStatus";
 import { TextLink } from "../TextLink";
+import { PushToggle } from "./PushToggle";
 import { ChevronLeft, ChevronRight } from "../icons";
 
 const DIET = ["Vegetarian", "Vegan", "Gluten-free", "No dairy", "No nuts", "No alcohol"];
@@ -115,8 +116,9 @@ export function ProfileEditor({ clubId, personId, memberId, name, dietary, remin
         <div className="row" role="group" aria-labelledby="rem-h">
           {REMIND.map(([k, l]) => <Chip key={k} pressed={rem.includes(k)} onClick={() => saveRemind(k)}>{l}</Chip>)}
         </div>
-        <p className="small">Before each meeting, in all your clubs. Reminders start once Book It is on your Home Screen.</p>
+        <p className="small">Before each meeting, in all your clubs, unless you’ve said you can’t make it.</p>
         <SaveStatus state={remSave} />
+        <PushToggle wanted={rem.length > 0} />
       </section>
     </>
   );

@@ -593,3 +593,9 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .bookcard:focus { outline: none; }
 @keyframes bookflash { 0%, 40% { box-shadow: 0 0 0 3px #6C8BE8; } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .bookcard.flash { animation: none; } }
+
+/* Milestone 11: install hint on Home, notifications row in Profile */
+.installhint { gap: 10px; }
+.installhint .row { align-items: center; gap: 20px; margin-top: 4px; }
+.installhint strong { font-weight: 600; }
+.pushrow { gap: 10px; }
