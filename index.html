@@ -761,6 +761,8 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
 @media (max-width:959px){
   body.glass .navpill{display:block}
   body.glass .tabs a[aria-current="page"]{background:none;box-shadow:none}
+  body.glass .tabs a{color:var(--line)}
+  body.glass .tabs a[aria-current="page"]{color:var(--ink)}
 }
 @media (min-width:960px){
   .navpill{display:block}
@@ -768,6 +770,9 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
   .tabs a:hover{background:#EFEDE7}
   .tabs a[aria-current="page"],.tabs a[aria-current="page"]:hover{background:none;box-shadow:none}
   .tabs .side-logo:hover{background:none}
+  /* lighter labels, as on the phone bar: Medium, graphite, ink on the current item */
+  .tabs a{font-weight:500;font-size:17px;color:var(--line)}
+  .tabs a:hover,.tabs a[aria-current="page"]{color:var(--ink)}
 }
 .navpill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--yellow);pointer-events:none;
   box-shadow:0 0 7px rgba(0,0,0,.09),0 6px 10px rgba(0,0,0,.05);

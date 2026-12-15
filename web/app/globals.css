@@ -152,7 +152,9 @@ p b, p strong { font-family: var(--font-ui); }
   .tabs { grid-column: 1; grid-row: 1; position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; border-top: 0; background: none; }
   /* the same travelling yellow pill as the phone bar: it slides up and down to the current item (ClubNav places it).
      Hover fills with the track colour. */
-  .tabs a { position: relative; z-index: 1; text-align: left; padding: 14px 18px; border-radius: 999px; font-size: 17px; color: var(--ink); transition: background-color .2s; }
+  /* lighter labels, as on the phone bar: Medium, graphite, ink on the current item and on hover */
+  .tabs a { position: relative; z-index: 1; text-align: left; padding: 14px 18px; border-radius: 999px; font-size: 17px; font-weight: 500; color: var(--graphite); transition: background-color .2s, color .2s; }
+  .tabs a:hover, .tabs a[data-lit] { color: var(--ink); }
   .tabs a:hover:not([data-lit]) { background: var(--paper-2); }
   .side-pill { display: block; position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; background: var(--yellow); pointer-events: none;
                box-shadow: 0 0 7px rgba(0, 0, 0, .09), 0 6px 10px rgba(0, 0, 0, .05);
