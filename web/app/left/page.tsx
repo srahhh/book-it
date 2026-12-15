@@ -6,9 +6,10 @@ import { getClubHome } from "@/lib/club";
 export const metadata = { title: "You’ve left · Book It" };
 
 /** After leaving your only club. */
-export default async function LeftPage({ searchParams }: { searchParams: Promise<{ club?: string }> }) {
+export default async function LeftPage({ searchParams }: { searchParams: Promise<{ club?: string; deleted?: string }> }) {
   if (await getClubHome()) redirect("/");
-  const club = (await searchParams).club?.slice(0, 80);
+  const { club: name, deleted } = await searchParams;
+  const club = name?.slice(0, 80);
   return (
     <div className="app app--bare">
       <main className="slim">
@@ -19,7 +20,9 @@ export default async function LeftPage({ searchParams }: { searchParams: Promise
         </header>
         <div className="stack">
           <h1>You&rsquo;ve left</h1>
-          <p>You&rsquo;re no longer in {club || "the club"}. Ask a member for the club link if you change your mind.</p>
+          {deleted
+            ? <p>{club || "The club"} and everything in it has been deleted.</p>
+            : <p>You&rsquo;re no longer in {club || "the club"}. Ask a member for the club link if you change your mind.</p>}
         </div>
         <Button href="/start" className="self-start">Start a new club</Button>
       </main>

@@ -57,7 +57,8 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("club_name_required")) return "Give the club a name.";
   if (msg.includes("date_required")) return "Pick a date.";
   if (msg.includes("title_required")) return "Add the book's title.";
-  if (msg.includes("last_member")) return "You're the only member. A club needs someone in it.";
+  if (msg.includes("not_last_member")) return "Someone else is in the club now, so it won’t be deleted. You can still leave.";
+  if (msg.includes("last_member")) return "You’re the only one left, so leaving now deletes the club. Read the new warning first.";
   if (msg.includes("members_changed")) return "Someone joined or left while you were moving people. Have another look.";
   if (msg.includes("meeting_changed")) return "The next meeting changed while you were moving people. Refresh and have another look.";
   if (msg.includes("clubs_changed")) return "Your clubs changed. Reload and try again.";

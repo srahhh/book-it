@@ -96,7 +96,7 @@ export function Members({ clubId, token, hosts, meId, meetingId, hostingDay, tur
                     <button type="button" aria-label={`Move ${m.name} later`} disabled={i === list.length - 1} onClick={() => mv(i, 1)}><ArrowDown /></button>
                   </div>
                 )
-                  : you ? (hosts.length > 1 ? <TextLink href="/club/leave">Leave</TextLink> : null)
+                  : you ? <TextLink href="/club/leave">Leave</TextLink>
                   : i === 0 || confirm === m.id ? null
                   : <button type="button" className="iconbtn" aria-label={`Remove ${m.name}`} onClick={() => { setConfirm(m.id); setMsg(""); }}><Trash size={18} /></button>}
               </li>

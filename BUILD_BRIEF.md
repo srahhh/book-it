@@ -62,6 +62,7 @@ Adjust freely; the important parts are: members are per club, a person can hold 
 
 **Clubs and members**
 - Max **20 members** per club. Max **3 clubs** per person. A 4th invite shows the "You're in 3 clubs" screen.
+- **The last person in a club can leave, which deletes the club** and all its data, after a warning. Members added by name who haven't joined yet count as people in the club.
 - Leaving a club removes you from the member list and hosting order; your notes and stickers stay, shown with your first name. Leaving moves your next club up (secondary becomes primary). With one club left, the club switcher disappears.
 - Removing someone asks for confirmation, is logged, and suggests resetting the link.
 
