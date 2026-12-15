@@ -11,6 +11,8 @@ export async function GET(req: Request) {
     return Response.json(await sendReminders());
   } catch (e) {
     console.error("reminders:", e);
-    return Response.json({ error: e instanceof Error ? e.message : "failed" }, { status: 500 });
+    // Supabase errors are plain objects with a message, not Error instances.
+    const msg = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : "failed";
+    return Response.json({ error: msg }, { status: 500 });
   }
 }
