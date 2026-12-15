@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book It Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Literata:wght@300;400&display=swap" rel="stylesheet">
@@ -737,12 +737,27 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
 }
 .back:focus-visible,.ext:focus-visible{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.btn .roll>span,.btn::before{transition:none}.btn .roll>span{transform:none!important}.back,.ext .u{animation:none!important}}
+
+/* Tab bar, second version (Figma: Tab bar, Property 1=Glass): frosted glass running to the bottom edge, pill track, yellow active pill.
+   Phones and tablets only; desktop keeps the sidebar. Toggle in the prototype bar. */
+@media (max-width:959px){
+  body.glass .tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;
+    padding:14px 34px max(34px, calc(env(safe-area-inset-bottom) + 14px));border-top:0;
+    background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+  body.glass .tabs::before{content:"";position:absolute;left:32px;right:32px;top:12px;height:37px;border-radius:999px;background:#EFEDE7}
+  body.glass .tabs a{position:relative;z-index:1;padding:8px 4px;border-radius:999px;font-weight:500;font-size:14px;line-height:1.2;color:var(--ink);background:none;transition:background-color .2s}
+  body.glass .tabs a[aria-current="page"]{background:var(--yellow);box-shadow:0 0 7px rgba(0,0,0,.09),0 6px 10px rgba(0,0,0,.05)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ body.glass .tabs{background:rgba(245,243,240,.94)} }
+}
+.proto button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
 <nav class="proto mono" aria-label="Prototype screens">
   <span>Screens</span>
   <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
+  <button type="button" id="tabstyle" aria-pressed="true">Tab bar: Glass</button>
 </nav>
 <div class="app">
   <div class="grain" aria-hidden="true"></div>
@@ -1434,6 +1449,12 @@ function easeTo(el, done){
 function rollButtons(root){ root.querySelectorAll('.btn').forEach(b => { if (b.querySelector('.roll')) return;
   [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(n => { const t = n.textContent.trim(), w = document.createElement('span');
     w.className = 'roll'; w.innerHTML = `<span class="a">${esc(t)}</span><span class="b" aria-hidden="true">${esc(t)}</span>`; n.replaceWith(w); }); }); }
+// prototype: compare the two tab bars (remembered on this device where storage is available)
+(() => { let v = 'glass'; try { v = localStorage.getItem('bookit-tabs') || 'glass'; } catch(e){}
+  const set = g => { document.body.classList.toggle('glass', g); const b = document.getElementById('tabstyle'); if (b){ b.textContent = 'Tab bar: ' + (g ? 'Glass' : 'Classic'); b.setAttribute('aria-pressed', String(g)); } };
+  set(v === 'glass');
+  document.getElementById('tabstyle').addEventListener('click', () => { const g = !document.body.classList.contains('glass'); set(g); try { localStorage.setItem('bookit-tabs', g ? 'glass' : 'classic'); } catch(e){} });
+})();
 function render(){
   const r = route;
   $('#screen').innerHTML = !S.meeting && ['shortlist','rank','reveal','bring'].includes(r) ? gate('Book the next meeting first','Book options and the bring list belong to a meeting.','dashboard','Go to home')
