@@ -10,7 +10,7 @@ import { Button } from "./Button";
 import { TextLink } from "./TextLink";
 
 /** Open a club on Home next time (until the club switcher arrives, Home shows this club first). */
-const rememberClub = (id: string) => { document.cookie = `bookit-club=${id}; path=/; max-age=31536000; samesite=lax`; };
+import { rememberClub } from "./ClubTabs";
 
 type Props = { token: string; clubName: string; header: React.ReactNode };
 

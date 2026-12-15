@@ -10,6 +10,8 @@ import { ReminderBanner } from "@/components/home/ReminderBanner";
 import { SetupChecklist } from "@/components/home/SetupChecklist";
 import { Shelf } from "@/components/home/Shelf";
 import { getClubHome } from "@/lib/club";
+import { getMyClubs } from "@/lib/clubs";
+import { ClubTabs } from "@/components/ClubTabs";
 import { fmt, isThreeHoursIn, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
@@ -19,7 +21,7 @@ export default async function Home() {
   const home = await getClubHome();
   if (!home) redirect("/start");
   const { club, me, hosts, memberCount, meeting, founder, hadMeetings } = home;
-  const d = await getHomeDetails(club.id, meeting?.id ?? null, me.id);
+  const [d, clubs] = await Promise.all([getHomeDetails(club.id, meeting?.id ?? null, me.id), getMyClubs()]);
   const host = meeting ? hosts.find((h) => h.id === meeting.host_member_id) : undefined;
   const tz = club.timezone;
   const hostList = hosts.map((h) => ({ id: h.id, name: h.name, isMe: h.id === me.id }));
@@ -67,6 +69,7 @@ export default async function Home() {
   return (
     <main className="wide home">
       <AppBar avatarKey={me.avatar_key} name={me.name} />
+      <ClubTabs clubs={clubs} currentId={club.id} />
       {meeting ? <LiveRefresh meetingId={meeting.id} /> : null}
       <div className="cols">
         <div className="col lead">

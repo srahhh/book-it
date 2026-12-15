@@ -7,6 +7,8 @@ import { Pen } from "@/components/icons";
 import { MyClubs } from "@/components/profile/MyClubs";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { getClubHome } from "@/lib/club";
+import { getMyClubs } from "@/lib/clubs";
+import { ClubTabs } from "@/components/ClubTabs";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 export const metadata = { title: "Your profile · Book It" };
@@ -21,7 +23,8 @@ export default async function ProfilePage() {
   const { me, club, founder } = home;
   const sb = (await getServerSupabase())!;
 
-  const [{ data: mine }, { data: joined }, { data: shelf }, { data: favs }] = await Promise.all([
+  const [clubTabs, { data: mine }, { data: joined }, { data: shelf }, { data: favs }] = await Promise.all([
+    getMyClubs(),
     sb.from("memberships").select("person_id, sort_order, member:members!inner(id, left_at, club:clubs!inner(id, name))")
       .is("member.left_at", null).order("sort_order"),
     sb.from("members").select("joined_at").eq("id", me.id).single(),
@@ -39,6 +42,7 @@ export default async function ProfilePage() {
   return (
     <main className="slim">
       <AppBar back={{ href: "/", label: "home" }} />
+      <ClubTabs clubs={clubTabs} currentId={club.id} />
       <div className="row" style={{ gap: 16, flexWrap: "nowrap", alignItems: "center" }}>
         <Link href="/picture" className="av-btn" aria-label="Change your picture"><Avatar avatarKey={me.avatar_key} name={me.name} size="xl" /></Link>
         <div className="stack" style={{ gap: 4 }}>

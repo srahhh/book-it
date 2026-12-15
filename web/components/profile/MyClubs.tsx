@@ -4,9 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import { SaveStatus, track, type Save } from "../SaveStatus";
+import { rememberClub } from "../ClubTabs";
 import { TextLink } from "../TextLink";
+import { Plus } from "../icons";
 
 const RANKS = ["Primary", "Secondary", "Tertiary"];
+const MAX = 3;
 type Mine = { memberId: string; clubId: string; name: string };
 
 /** Your clubs in the order you see them. With one club, just its name and Manage Club. */
@@ -23,10 +26,21 @@ export function MyClubs({ clubs, currentClubId }: { clubs: Mine[]; currentClubId
     if (ok) router.refresh(); else setList(list);
   }
 
+  // Manage Club for another club switches to it first.
+  function manage(c: Mine) {
+    if (c.clubId !== currentClubId) rememberClub(c.clubId);
+    router.push("/club");
+    router.refresh();
+  }
+  const another = list.length < MAX
+    ? <TextLink href="/another" icon={<Plus size={16} stroke={1.6} />} className="self-start">Join or start another club</TextLink>
+    : <p className="small">You&rsquo;re in {MAX} clubs (the maximum allowed).</p>;
+
   if (list.length < 2) {
     return (
       <section className="stack" aria-label="Your club">
         <div className="row between"><p className="mono">{list[0]?.name}</p><TextLink href="/club">Manage Club</TextLink></div>
+        {another}
       </section>
     );
   }
@@ -39,7 +53,7 @@ export function MyClubs({ clubs, currentClubId }: { clubs: Mine[]; currentClubId
           <li key={c.memberId}>
             <div className="stack" style={{ gap: 4 }}>
               <strong>{c.name}</strong>
-              {c.clubId === currentClubId ? <TextLink href="/club" className="self-start">Manage Club</TextLink> : null}
+              <TextLink onClick={() => manage(c)} className="self-start">Manage Club</TextLink>
             </div>
             <select aria-label={`Order for ${c.name}`} value={i} onChange={(e) => move(i, Number(e.target.value))}>
               {list.map((_, j) => <option key={j} value={j}>{RANKS[j]}</option>)}
@@ -48,6 +62,7 @@ export function MyClubs({ clubs, currentClubId }: { clubs: Mine[]; currentClubId
         ))}
       </ul>
       <SaveStatus state={save} />
+      {another}
     </section>
   );
 }

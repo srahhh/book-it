@@ -570,3 +570,17 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 a.book.tobook { display: flex; gap: 16px; align-items: center; }
 @media (hover: hover) { a.tobook:hover .cover { transform: translateY(-2px); } }
 .editmeet .row > .stack { min-width: 0; }
+
+/* ===================================================================== Milestone 10: several clubs */
+.clubtabs { display: flex; gap: 4px; padding: 4px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 999px; background: var(--card); border: 2px solid #fff; }
+.clubtabs::-webkit-scrollbar { display: none; }
+.clubtabs button { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border: 0; border-radius: 999px; background: none; font-family: var(--font-ui); font-weight: 500; font-size: 12px; color: var(--graphite); white-space: nowrap; cursor: pointer; }
+.clubtabs button[aria-current="true"] { background: var(--yellow); color: var(--ink); font-weight: 600; }
+.clubtabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (hover: hover) { .clubtabs button:not([aria-current="true"]):hover { background: var(--paper-2); color: var(--ink); } }
+.clubtabs[aria-busy="true"] { opacity: .7; }
+.clubtabs .need { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--pink-deep, #D81071); }
+@media (max-width: 599px) {
+  .clubtabs { width: auto; max-width: none; margin-right: calc(-1 * var(--gutter)); border-radius: 999px 0 0 999px; padding-right: var(--gutter); border-right: 0; }
+}
+.clubtabs { position: relative; }
