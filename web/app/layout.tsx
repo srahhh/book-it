@@ -10,12 +10,17 @@ export const metadata: Metadata = {
   title: "Book It",
   description: "Pick the next book together, see who's bringing what, and keep notes on what you read.",
   robots: { index: false, follow: false },
+  // Added to the home screen, it opens full screen with no browser bars.
+  appleWebApp: { capable: true, title: "Book It", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#F5F3F0",
+  // Draw to the phone's edges, so the tab bar's colour runs down under the home bar.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
