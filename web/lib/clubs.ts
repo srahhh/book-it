@@ -7,8 +7,8 @@ export const MAX_CLUBS = 3;
 
 /**
  * This device's clubs in the person's own order (primary first), each with whether it needs them:
- * its next meeting is booked and they haven't answered the RSVP, haven't ranked an open shortlist,
- * or said they're in without claiming something to bring.
+ * its next meeting is booked and they haven't answered the RSVP or haven't ranked an open shortlist.
+ * (Bringing something is optional, so the bring list never raises a dot.)
  */
 export const getMyClubs = cache(async (): Promise<MyClub[]> => {
   const sb = await getServerSupabase();
@@ -24,11 +24,10 @@ export const getMyClubs = cache(async (): Promise<MyClub[]> => {
   const { data: meetings } = await sb.from("meetings").select("id, club_id").in("club_id", rows.map((r) => r.clubId)).eq("status", "upcoming");
   const mids = (meetings ?? []).map((m) => m.id);
   if (!mids.length) return rows.map((r) => ({ ...r, needsYou: false }));
-  const [{ data: rsvps }, { data: options }, { data: ballots }, { data: claims }, { data: counts }] = await Promise.all([
+  const [{ data: rsvps }, { data: options }, { data: ballots }, { data: counts }] = await Promise.all([
     sb.from("rsvps").select("meeting_id, member_id, answer").in("meeting_id", mids).in("member_id", mine),
     sb.from("options").select("meeting_id, book_id").in("meeting_id", mids),
     sb.from("ballots").select("meeting_id, member_id, ranking").in("meeting_id", mids).in("member_id", mine),
-    sb.from("claims").select("meeting_id, member_id").in("meeting_id", mids).in("member_id", mine),
     sb.from("counts").select("meeting_id, confirmed_at").in("meeting_id", mids),
   ]);
 
@@ -40,7 +39,6 @@ export const getMyClubs = cache(async (): Promise<MyClub[]> => {
     const ranking = ((ballots ?? []).find((x) => x.meeting_id === m.id && x.member_id === r.memberId)?.ranking ?? null) as string[] | null;
     const settled = !!(counts ?? []).find((x) => x.meeting_id === m.id)?.confirmed_at;
     const toRank = opts.length > 1 && !settled && !(ranking && ranking.length === opts.length && opts.every((o) => ranking.includes(o)));
-    const toBring = rsvp?.answer === "in" && !(claims ?? []).some((x) => x.meeting_id === m.id && x.member_id === r.memberId);
-    return { ...r, needsYou: !rsvp || toRank || toBring };
+    return { ...r, needsYou: !rsvp || toRank };
   });
 });
