@@ -488,3 +488,23 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .claim h3 { font-family: var(--font-ui); font-weight: 600; font-size: 16px; margin: 0; }
 .claim .mono { font-weight: 400; color: var(--graphite); }
 .empty { opacity: .6; font-style: italic; }
+
+/* ===================================================================== Milestone 8: notes */
+.tag { align-self: flex-start; display: inline-block; font-family: var(--font-ui); font-size: 12px; line-height: 1.3; padding: 5px 12px; border: 1px solid var(--graphite); border-radius: 6px; color: var(--ink); }
+.nbook { justify-content: space-between; gap: 16px; }
+.nbook h1 { font-size: 34px; line-height: 1.15; }
+.nbook .stack { gap: 8px; }
+.author { display: flex; align-items: center; gap: 10px; }
+.author h3 { font-family: var(--font-ui); font-weight: 600; font-size: 16px; margin: 0; }
+.q { font-family: var(--font-display); font-weight: 300; font-size: 17px; line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.stickers { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.st { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 999px; background: var(--paper-2); font-family: var(--font-ui); font-size: 12px; color: var(--ink); cursor: pointer; }
+.st[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--graphite); }
+.st:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .st:hover { box-shadow: inset 0 0 0 1px var(--graphite); } .st[aria-pressed="true"]:hover { box-shadow: inset 0 0 0 2px var(--ink); } }
+.st.emo { font-size: 18px; padding: 2px 8px; }
+.st span:empty { display: none; }
+.composer { gap: 16px; }
+.pager .link[disabled] { opacity: .35; cursor: default; }
+/* Section labels inside forms, as in the prototype (Bring's "What are you bringing?", the notes composer) */
+.lbl2 { font-family: var(--font-ui); font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--ink); margin: 0; }
