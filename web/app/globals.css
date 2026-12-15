@@ -478,3 +478,13 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 @keyframes fall { to { transform: translateY(420px) rotate(200deg); } }
 .banner-pick { display: flex; gap: 16px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; top: 12px; } .fill { transition: none; } }
+
+/* ===================================================================== Milestone 7: the bring list */
+.claims ul { list-style: none; margin: 0; padding: 0; }
+.claim { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.claim:first-child { padding-top: 0; }
+.claim:last-child { border-bottom: 0; padding-bottom: 0; }
+.claim .what { flex: 1; min-width: 0; }
+.claim h3 { font-family: var(--font-ui); font-weight: 600; font-size: 16px; margin: 0; }
+.claim .mono { font-weight: 400; color: var(--graphite); }
+.empty { opacity: .6; font-style: italic; }
