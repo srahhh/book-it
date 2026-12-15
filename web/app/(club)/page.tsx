@@ -99,7 +99,7 @@ export default async function Home() {
           official={d.official}
         />
       </div>
-      <Shelf clubId={club.id} books={d.shelf} />
+      <Shelf clubId={club.id} books={d.shelf} members={hosts.map((m) => ({ id: m.id, name: m.id === me.id ? "You" : m.name }))} />
     </main>
   );
 }

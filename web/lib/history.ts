@@ -73,7 +73,7 @@ export async function getHistory(clubId: string, tz: string, meId: string, readi
   for (const r of (shelf ?? []) as unknown as { read_on: string | null; added_by_hand: boolean; host: { id: string; name: string } | null; book: Book }[]) {
     if (winners.has(r.book.id) || winners.has(key(r.book))) continue;
     const ym = r.read_on ? r.read_on.slice(0, 7) : "";
-    const h = month(ym, r.added_by_hand ? "Added by hand" : r.host ? `${name(r.host)} hosted` : "Picked without a vote");
+    const h = month(ym, r.host ? `${name(r.host)} hosted` : r.added_by_hand ? "Added by hand" : "Picked without a vote");
     if (h.books.some((b) => b.id === r.book.id)) continue;
     h.books.push({ ...r.book, by: null, picked: true, hand: true, notes: true });
   }

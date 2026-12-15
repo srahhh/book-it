@@ -32,7 +32,7 @@ function usePerPage() {
  * Edit lets anyone take a book off (its notes go too, so it asks first); Add a book is for books read
  * before Book It.
  */
-export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] }) {
+export function Shelf({ clubId, books, members }: { clubId: string; books: ShelfBook[]; members: { id: string; name: string }[] }) {
   const router = useRouter();
   const per = usePerPage();
   const [sort, setSort] = useState<"recent" | "az">("recent");
@@ -40,6 +40,7 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [host, setHost] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -65,10 +66,10 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
     const title = String(f.get("title") ?? "").trim();
     if (!title) { setErr("Add the book’s title."); document.getElementById("past-in")?.focus(); return; }
     setBusy(true); setErr("");
-    const { error, title: added } = await addPastRead(clubId, title, String(f.get("when") ?? ""));
+    const { error, title: added } = await addPastRead(clubId, title, String(f.get("when") ?? ""), host);
     setBusy(false);
     if (error) { setErr(friendlyError({ message: error })); return; }
-    setAdding(false); setSort("recent"); setPage(0);
+    setAdding(false); setHost(null); setSort("recent"); setPage(0);
     setMsg(`Added ${added ?? title}.`);
     router.refresh();
   }
@@ -148,10 +149,18 @@ export function Shelf({ clubId, books }: { clubId: string; books: ShelfBook[] })
             <label htmlFor="past-when" className="label">When (optional)</label>
             <input type="month" id="past-when" name="when" />
           </div>
+          {members.length > 1 ? (
+            <div className="field">
+              <span className="label" id="past-host">Who hosted (optional)</span>
+              <div className="row" role="group" aria-labelledby="past-host">
+                {members.map((m) => <Chip key={m.id} pressed={host === m.id} onClick={() => setHost(host === m.id ? null : m.id)}>{m.name}</Chip>)}
+              </div>
+            </div>
+          ) : null}
           {err ? <p className="small error" id="past-err" role="alert">{err}</p> : null}
           <div className="row" style={{ gap: 20 }}>
             <Button type="submit" disabled={busy} iconAfter={<Plus size={20} />}>{busy ? "Adding…" : "Add book"}</Button>
-            <TextLink onClick={() => { setAdding(false); setErr(""); }}>Cancel</TextLink>
+            <TextLink onClick={() => { setAdding(false); setHost(null); setErr(""); }}>Cancel</TextLink>
           </div>
         </form>
       ) : n ? null : <div className="self-start">{addLink}</div>}

@@ -38,9 +38,12 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   const seq: Entry[] = [];
   if (pick && pick.id !== meeting?.book?.id) seq.push({ book: pick, tag: meeting?.book ? `Picked for ${monthAfter(meeting.starts_at, club.timezone)}` : "Reading now" });
   if (meeting?.book) seq.push({ book: meeting.book, tag: pick ? "Up for discussion" : "Reading now" });
-  for (const r of (shelf ?? []) as unknown as { added_by_hand: boolean; host: { name: string } | null; book: Book }[]) {
+  // "April 2026 · Ariel hosted": the month it was read (when known), then who hosted it.
+  const monthOf = (d: string) => { const [y, m] = d.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }); };
+  for (const r of (shelf ?? []) as unknown as { read_on: string | null; added_by_hand: boolean; host: { name: string } | null; book: Book }[]) {
     if (seq.some((e) => e.book.id === r.book.id)) continue;
-    seq.push({ book: r.book, tag: r.host ? `${r.host.name === me.name ? "You" : r.host.name} hosted` : "Added by hand" });
+    const who = r.host ? `${r.host.name === me.name ? "You" : r.host.name} hosted` : r.read_on ? null : "Added by hand";
+    seq.push({ book: r.book, tag: [r.read_on ? monthOf(r.read_on) : null, who].filter(Boolean).join(" · ") });
   }
   if (!seq.length) {
     return <Gate title="No books yet" text="Notes appear once the club has a book: choose the one you're reading, or add one you've read to the shelf." href="/" label="Go to home" art="notes" />;

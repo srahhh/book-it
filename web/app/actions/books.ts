@@ -30,7 +30,7 @@ export async function chooseMeetingBook(meetingId: string, title: string, author
 }
 
 /** "Add a book" on What we've read, from a Goodreads link or a title. month is "YYYY-MM" or empty. */
-export async function addPastRead(clubId: string, title: string, month: string): Promise<Result> {
+export async function addPastRead(clubId: string, title: string, month: string, hostId: string | null = null): Promise<Result> {
   const sb = await getServerSupabase();
   if (!sb) return { error: "not_configured" };
   if (!title.trim()) return { error: "title_required" };
@@ -39,6 +39,7 @@ export async function addPastRead(clubId: string, title: string, month: string):
   const { error } = await sb.rpc("add_past_read", {
     cid: clubId, book_title: b.title, book_author: b.author, cover: b.cover,
     read_month: /^\d{4}-\d{2}$/.test(month) ? `${month}-01` : null,
+    host_member: hostId,
   });
   return error ? { error: error.message } : { title: b.title };
 }
