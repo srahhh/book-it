@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { TextLink } from "@/components/TextLink";
+import { ArrowRight } from "@/components/icons";
 import { AppBar } from "@/components/AppBar";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -79,6 +81,7 @@ export default async function ShortlistPage() {
           {countQ}
         </Card>
       ) : null}
+      <TextLink href="/vote/history" icon={<ArrowRight />} className="self-start">Every book we&rsquo;ve ranked</TextLink>
     </main>
   );
 }

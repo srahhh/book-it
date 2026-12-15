@@ -20,7 +20,7 @@ type Entry = { book: Book; tag: string };
  * One notes page per book, opening on the book being read. Older/Newer step back through the shelf.
  * Anyone can add an insight or a quote, put stickers on notes, and delete their own.
  */
-export default async function NotesPage({ searchParams }: { searchParams: Promise<{ book?: string }> }) {
+export default async function NotesPage({ searchParams }: { searchParams: Promise<{ book?: string; from?: string }> }) {
   const home = await getClubHome();
   if (!home) redirect("/start");
   const { club, me, meeting } = home;
@@ -39,7 +39,9 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
     return <Gate title="No books yet" text="Notes appear once the club has a book: choose the one you're reading, or add one you've read to the shelf." href="/" label="Go to home" art="notes" />;
   }
 
-  const want = (await searchParams).book;
+  const { book: want, from } = await searchParams;
+  // Past picks opened from Ranked history stand on their own, with a way back.
+  const solo = from === "history" && seq.some((e) => e.book.id === want);
   const idx = Math.max(0, seq.findIndex((e) => e.book.id === want));
   const { book, tag } = seq[idx];
 
@@ -62,8 +64,8 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   return (
     <main className="slim">
       <LiveNotes clubId={club.id} />
-      <AppBar back={{ href: "/", label: "home" }} />
-      {seq.length > 1 ? (
+      <AppBar back={solo ? { href: "/vote/history", label: "ranked history" } : { href: "/", label: "home" }} />
+      {seq.length > 1 && !solo ? (
         <nav className="pager" aria-label="Books">
           {older ? <TextLink href={`/notes?book=${older.book.id}`} icon={<ChevronLeft />} iconPosition="before">Older</TextLink>
             : <TextLink disabled icon={<ChevronLeft />} iconPosition="before">Older</TextLink>}
