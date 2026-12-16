@@ -11,7 +11,7 @@ const ROWS: [string, string, string][] = [
   ["Book options you add, with any note", "So the club can choose a book", "Everyone in that club"],
   ["Your ranked ballot", "To count the vote", "Only you. The club sees the result of the count, not your ballot"],
   ["Notes, quotes and reactions", "To share thoughts on the book", "Everyone in that club"],
-  ["Food preferences you choose, such as vegetarian or no nuts", "So hosts can plan food", "Everyone in your clubs"],
+  ["Food preferences you choose, such as vegetarian or no nuts", "So hosts can plan food", "Only you. Your club sees counts with no names, such as “two vegetarians are coming”"],
   ["Your favorite books", "For your own profile", "Only you"],
   ["Reminder settings and your notification subscription", "To send the reminders you asked for", "No one"],
   ["Recordings of how you use the app (see Microsoft Clarity below)", "To find and fix what’s confusing", "Book It, and Microsoft as the provider"],
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
             <tbody>{ROWS.map(([what, why, who]) => <tr key={what}><td>{what}</td><td>{why}</td><td>{who}</td></tr>)}</tbody>
           </table>
         </div>
-        <p>Food preferences are optional. Some, such as no nuts or gluten-free, can hint at an allergy or a health need, so only choose the ones you’re comfortable sharing with your club.</p>
+        <p>Food preferences are optional. Some, such as no nuts or gluten-free, can hint at an allergy or a health need. Your club never sees whose they are, only how many of the people coming have each one.</p>
 
         <h2>Who else handles it</h2>
         <p>Book It uses a few services to run. They handle your information only to provide that service.</p>
