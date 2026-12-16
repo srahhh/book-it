@@ -646,3 +646,15 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .installhint .row { align-items: center; gap: 20px; margin-top: 4px; }
 .installhint strong { font-weight: 600; }
 .pushrow { gap: 10px; }
+
+/* The privacy policy: a plain reading page. */
+.prose h1 { margin-bottom: 0; }
+.prose h2 { margin-top: 16px; }
+.prose ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-family: var(--font-display); font-weight: 300; }
+.prose p, .prose li { line-height: 1.5; }
+.prose a:not(.wordmark) { color: var(--ink); text-underline-offset: 3px; }
+.table-wrap { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-family: var(--font-display); font-weight: 300; font-size: 14px; line-height: 1.4; }
+.prose th { font-family: var(--font-ui); font-weight: 500; font-size: 13px; text-align: left; }
+.prose th, .prose td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.legal { margin-top: 24px; }

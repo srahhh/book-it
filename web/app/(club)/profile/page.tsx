@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { redirect } from "next/navigation";
 import { AppBar } from "@/components/AppBar";
 import { Avatar } from "@/components/Avatar";
@@ -56,6 +57,7 @@ export default async function ProfilePage() {
         shelf={((shelf ?? []) as unknown as { book: Book }[]).map((r) => r.book)}
         favorites={(favs ?? []).map((f) => f.book_id as string)} />
       <MyClubs currentClubId={club.id} clubs={clubs.map((c) => ({ memberId: c.member.id, clubId: c.member.club.id, name: c.member.club.name }))} />
+      <PrivacyLink />
     </main>
   );
 }

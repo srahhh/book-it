@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { StartClubForm } from "@/components/StartClubForm";
 import { getClubHome } from "@/lib/club";
 
@@ -17,6 +18,7 @@ export default async function StartPage() {
           </Link>
         </header>
         <StartClubForm />
+        <PrivacyLink />
       </main>
     </div>
   );

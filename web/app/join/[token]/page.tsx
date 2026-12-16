@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/Button";
 import { JoinForm } from "@/components/JoinForm";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { getInvite, type Invite } from "@/lib/invite";
 import { fmt, timeOfDay } from "@/lib/dates";
 
@@ -26,6 +27,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           </Link>
         </header>
         {children}
+        <PrivacyLink />
       </main>
     </div>
   );
