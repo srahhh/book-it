@@ -14,7 +14,7 @@ const ROWS: [string, string, string][] = [
   ["Food preferences you choose, such as vegetarian or no nuts", "So hosts can plan food", "Everyone in your clubs"],
   ["Your favorite books", "For your own profile", "Only you"],
   ["Reminder settings and your notification subscription", "To send the reminders you asked for", "No one"],
-  ["Recordings of how you use the app (see Microsoft Clarity below)", "To find and fix what’s confusing", "Sarah, and Microsoft as the provider"],
+  ["Recordings of how you use the app (see Microsoft Clarity below)", "To find and fix what’s confusing", "Book It, and Microsoft as the provider"],
 ];
 
 /** The privacy policy. Public: no club or device needed. Keep it in step with the doc "Book It privacy policy". */
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
 
         <h1>Privacy policy</h1>
         <p className="small">Effective December 16, 2026</p>
-        <p>Book It is a free, independent app for book clubs, made by Sarah Spitler. This page says what Book It keeps about you, who can see it, and how to remove it.</p>
+        <p>Book It (book-it.club) is a free, independent app for book clubs. In this policy, “Book It”, “we” and “us” mean the person who runs it. This page says what Book It keeps about you, who can see it, and how to remove it.</p>
 
         <h2>The short version</h2>
         <ul>
