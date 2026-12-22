@@ -1193,16 +1193,19 @@ reveal: () => {
   const r = S.rounds[S.round], last = S.round === S.rounds.length-1, max = Math.max(...Object.values(r.n));
   return `
     ${head(['dashboard','home'])}
-    <div class="stack"><p class="mono">Round ${S.round+1} of ${S.rounds.length}</p><h1>${last?'We have a winner':'The count'}</h1>
+    <div class="stack"><p class="mono">Round ${S.round+1} of ${S.rounds.length}</p><h1>${last?(S.official?"It's official":'We have a winner'):'The count'}</h1>
     <p>${last?`${esc(BOOKS[r.win].t)} has more than half the votes. It's ${upFor()}'s book.`:`Nobody has a majority yet. The option with the fewest votes is out, and its votes move to each person's next choice.`}</p>
     ${(last ? S.rounds.filter(x => x.tie) : r.tie ? [r] : []).map(x => `<p class="sub tienote">${tieNote(x)}</p>`).join('')}</div>
-    ${last?`<div class="card win"><div class="dots" aria-hidden="true">${[6,17,29,41,53,64,76,88,95].map((x,i)=>`<i style="left:${x}%;background:var(--${['pink','yellow','blue'][i%3]});animation-delay:${-i*.31}s;animation-duration:${2.2+(i%4)*.35}s"></i>`).join('')}</div><div class="book">${cover(BOOKS[r.win],110)}<div class="stack"><span class="pill y">Picked</span><h2>${esc(BOOKS[r.win].t)}</h2><p class="sub">${esc(BOOKS[r.win].a)} · ${BOOKS[r.win].p} pages</p><p class="sub">Suggested by ${host()}</p></div></div></div>`:''}
+    ${last?`<div class="card win"><div class="dots" aria-hidden="true">${[6,17,29,41,53,64,76,88,95].map((x,i)=>`<i style="left:${x}%;background:var(--${['pink','yellow','blue'][i%3]});animation-delay:${-i*.31}s;animation-duration:${2.2+(i%4)*.35}s"></i>`).join('')}</div><div class="book">${cover(BOOKS[r.win],110)}<div class="stack"><span class="pill y">${S.official?'Official':'Picked'}</span><h2>${esc(BOOKS[r.win].t)}</h2><p class="sub">${esc(BOOKS[r.win].a)} · ${BOOKS[r.win].p} pages</p><p class="sub">Suggested by ${host()}</p></div></div></div>`:''}
     <div class="card b tally">${S.list.map(id => { const inn = r.live.includes(id), v = inn ? r.n[id] : 0;
       return `<div class="line ${!inn||id===r.out?'out':''} ${inn&&v===max?'lead':''}"><div class="row between"><h3>${esc(BOOKS[id].t)}</h3><span class="mono">${inn? v+(v===1?' vote':' votes') : 'Out'}</span></div>
       <div class="track"><div class="fill" style="width:${inn? v/r.total*100 : 0}%"></div></div></div>`}).join('')}</div>
-    ${last?`<button class="btn wide" data-act="official">Make it official${sv('M5 12.5l4.5 4.5L19 7',20,1.6)}</button>`
+    ${S.official ? `<button class="back lk" style="align-self:flex-start" data-act="tellpick">${canShare() ? 'Share with the club' : 'Copy a note for the club'}<span class="ib">${canShare() ? SHAREIC : COPY}</span></button>${S.flash && S.flashFor === 'pick' ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}
+    <button class="btn wide" data-go="dashboard">Back to home</button>
+    <button class="back" style="align-self:flex-start" data-act="unofficial">Reset official pick</button>`
+    : `${last?`<button class="btn wide" data-act="official">Make it official${sv('M5 12.5l4.5 4.5L19 7',20,1.6)}</button>`
     :`<button class="btn wide" data-act="next">Next round${ARROW}</button>`}
-    <button class="back" style="align-self:flex-start" data-act="recount">Start the count over</button>`;
+    <button class="back" style="align-self:flex-start" data-act="recount">Start the count over</button>`}`;
 },
 
 bring: () => `
@@ -1651,7 +1654,13 @@ document.addEventListener('click', e => {
     case 'hpicks': S.histPicks = d.v === 'true'; break;
     case 'hwho': S.histWho = d.v; break;
     case 'hyear': S.histYear = isNaN(+d.v) ? d.v : +d.v; window.scrollTo(0,0); break;
-    case 'official': S.official = S.rounds[S.round].win; return go('dashboard');
+    case 'official': S.official = S.rounds[S.round].win; S.flash = ''; break;   // stay on the count, with a note to share
+    case 'unofficial': S.official = null; S.flash = ''; break;
+    case 'tellpick': { const b = BOOKS[S.official], msg = "It's official: our book for " + upFor() + ' is ' + b.t + (b.a ? ' by ' + b.a : '') + '. Happy reading!\nhttps://' + S.link.split('/')[0];
+      const done = t => { S.flash = t; S.flashFor = 'pick'; render(); };
+      const copy = () => { try { navigator.clipboard.writeText(msg).then(() => done('Copied. Paste it into your group text.'), () => done('Copy this into your group text: ' + msg)); } catch (err) { done('Copy this into your group text: ' + msg); } };
+      if (canShare()) navigator.share({text: msg}).then(() => done('Sent.'), e => { if (e && e.name !== 'AbortError') copy(); }); else copy();
+      return; }
     case 'pick': document.getElementById('bring-in').value = d.v; return;
     case 'claim': me().v = val('bring-in'); break;
     case 'stick': { const s = S.notes[d.i].s[d.j]; s[2] = !s[2]; s[1] += s[2] ? 1 : -1; if (s[1] < 1) S.notes[d.i].s.splice(d.j,1); break; }
