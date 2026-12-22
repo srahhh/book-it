@@ -24,6 +24,7 @@ export default async function CountPage() {
     <main className="slim">
       <AppBar back={{ href: "/vote", label: "shortlist" }} />
       <CountView
+        clubId={club.id}
         meetingId={meeting.id}
         options={options.map((o) => ({ id: o.id, title: o.book.title, author: o.book.author, pages: o.book.pages, cover_url: o.book.cover_url, addedBy: o.addedBy }))}
         ballots={ballots}

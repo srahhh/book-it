@@ -5,7 +5,7 @@ import { TextLink } from "../TextLink";
 import { Copy, Share } from "../icons";
 
 /**
- * Once a book is official: a note for the club's group chat with the book and a link to its notes.
+ * Once a count is official: a note for the club's group chat with the book and a link to the club.
  * On phones it opens the share sheet; elsewhere it copies the note.
  */
 export function ShareBook({ clubId, month, title, author }: { clubId: string; month: string; title: string; author: string | null }) {
@@ -17,8 +17,8 @@ export function ShareBook({ clubId, month, title, author }: { clubId: string; mo
 
   async function send() {
     setMsg("");
-    const link = `${window.location.origin}/switch?club=${clubId}&to=/notes`;
-    const text = `It’s official: our book for ${month} is ${title}${author ? ` by ${author}` : ""}. Notes and thoughts go in Book It.\n${link}`;
+    const link = `${window.location.origin}/switch?club=${clubId}&to=/`;
+    const text = `It’s official: our book for ${month} is ${title}${author ? ` by ${author}` : ""}. Happy reading!\n${link}`;
     if (canShare) {
       try { await navigator.share({ text }); setMsg("Sent."); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }

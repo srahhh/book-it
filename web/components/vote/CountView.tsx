@@ -7,6 +7,7 @@ import { Button } from "../Button";
 import { Cover } from "../Cover";
 import { TextLink } from "../TextLink";
 import { ArrowRight, Check } from "../icons";
+import { ShareBook } from "./ShareBook";
 
 type Opt = { id: string; title: string; author: string | null; pages: number | null; cover_url: string | null; addedBy: string | null };
 type Round = {
@@ -26,8 +27,8 @@ const CONFETTI = [6, 17, 29, 41, 53, 64, 76, 88, 95];
  * The count, live for everyone watching: ready → rounds → winner. Anyone in the club can start it,
  * step it on, start it over or make it official; everyone else's screen follows along (Realtime).
  */
-export function CountView({ meetingId, options, ballots, memberCount, month, hostName, initial }: {
-  meetingId: string; options: Opt[]; ballots: number; memberCount: number; month: string; hostName: string; initial: State;
+export function CountView({ clubId, meetingId, options, ballots, memberCount, month, hostName, initial }: {
+  clubId: string; meetingId: string; options: Opt[]; ballots: number; memberCount: number; month: string; hostName: string; initial: State;
 }) {
   const router = useRouter();
   const [s, setS] = useState<State>(initial);
@@ -150,10 +151,14 @@ export function CountView({ meetingId, options, ballots, memberCount, month, hos
       </ul>
 
       {err ? <p className="error" role="alert">{err}</p> : null}
+      {s.confirmed && win ? (
+        // Tell the group chat. No date: the next meeting usually isn't booked yet at this point.
+        <div className="stack" style={{ gap: 8 }}><ShareBook clubId={clubId} month={month} title={win.title} author={win.author} /></div>
+      ) : null}
       {s.confirmed ? (
         <Button wide href="/">Back to home</Button>
       ) : last ? (
-        <Button wide onClick={() => act("confirm_count", {}, () => router.push("/"))} disabled={busy} iconAfter={<Check />}>Make it official</Button>
+        <Button wide onClick={() => act("confirm_count", {})} disabled={busy} iconAfter={<Check />}>Make it official</Button>
       ) : (
         <Button wide onClick={() => act("show_round", { round: shown + 1 })} disabled={busy} iconAfter={<ArrowRight />}>Next round</Button>
       )}

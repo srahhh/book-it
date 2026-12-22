@@ -659,9 +659,6 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .prose th, .prose td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
 .legal { margin-top: 24px; }
 
-/* "January's book": Add notes and the share note side by side */
-.vote .row.links { gap: 20px; }
-
 /* hero: the looping video sits under the RSVP chips and fills the art box */
 .hero .art { position: relative; overflow: hidden; isolation: isolate; }
 .hero .art-vid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center 80%; }
