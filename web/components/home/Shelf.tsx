@@ -10,7 +10,7 @@ import { Button } from "../Button";
 import { Chip } from "../Chip";
 import { Cover } from "../Cover";
 import { TextLink } from "../TextLink";
-import { ChevronLeft, ChevronRight, Plus } from "../icons";
+import { ArrowRight, ChevronLeft, ChevronRight, Plus } from "../icons";
 
 const WORDS = ["No", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const sortKey = (t: string) => t.replace(/^(the|a|an)\s+/i, "");
@@ -175,6 +175,7 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
 
       {err && !adding ? <p className="small" role="alert">{err}</p> : null}
       <p className="small sr-only" role="status">{msg}</p>
+      {n ? <TextLink href="/vote/history" icon={<ArrowRight size={14} />} className="self-start">Every book we&rsquo;ve ranked</TextLink> : null}
     </section>
   );
 }
