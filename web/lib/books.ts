@@ -240,3 +240,28 @@ export async function findBook(input: string): Promise<BookDetails | FindError> 
   const source = `https://www.goodreads.com${url.pathname}`.slice(0, 500);
   return (words ? await byTitle(words, null, source) : null) ?? "unreadable_link";
 }
+
+// ---------------------------------------------------------------- covers for books saved without one
+
+/** Just a cover for a known title: Apple Books first (the widest catalogue), then Open Library with and without the author. */
+export async function coverFor(title: string, author: string | null): Promise<string | null> {
+  try {
+    const term = `${title} ${author ?? ""}`.trim();
+    const res = await fetch(`https://itunes.apple.com/search?${new URLSearchParams({ term, media: "ebook", limit: "10" })}`, {
+      headers: UA, signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const all = ((await res.json()) as { results?: Apple[] }).results ?? [];
+      const a = all.find((r) => r.artworkUrl100 && sameTitle(r.trackName, title) && sameAuthor(r.artistName, author)
+        && !/^(summary|study guide|analysis|workbook)\b/i.test(r.trackName)
+        && !/\b(edici[oó]n en espa[nñ]ol|edition fran[cç]aise|deutsche ausgabe)\b/i.test(r.trackName));
+      if (a?.artworkUrl100) return a.artworkUrl100.replace(/\/\d+x\d+bb\.(jpg|png)$/, "/400x600bb.$1");
+    }
+  } catch { /* try Open Library */ }
+  const queries: Record<string, string>[] = author ? [{ title, author }, { title }] : [{ title }];
+  for (const q of queries) {
+    const hit = (await search(q)).find((d) => sameTitle(d.title, title) && d.cover_i);
+    if (hit) return coverUrl(hit.cover_i);
+  }
+  return null;
+}

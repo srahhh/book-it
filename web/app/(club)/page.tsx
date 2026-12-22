@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { fillMissingCovers } from "@/lib/covers";
 import { AppBar } from "@/components/AppBar";
 import { BookMeetingForm } from "@/components/home/BookMeetingForm";
 import { BringCard } from "@/components/home/BringCard";
@@ -19,6 +21,8 @@ import { getHomeDetails } from "@/lib/home";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  // Books saved without a cover get another lookup after the page is sent (lib/covers.ts).
+  after(() => fillMissingCovers().catch(() => {}));
   const home = await getClubHome();
   if (!home) redirect("/start");
   const { club, me, hosts, memberCount, meeting, founder, hadMeetings } = home;
