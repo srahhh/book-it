@@ -188,7 +188,11 @@ async function meeting(ymv, hostName, readingId) {
 for (const mo of [...months.values()].sort((a, b) => key(a.ym).localeCompare(key(b.ym)))) {
   const pickedId = mo.picked ? await book(mo.picked) : null;
   // The meeting this month's book was discussed at, and the shelf.
-  const discussedAt = await meeting(mo.ym, mo.host, pickedId);
+  // A month that hasn't happened yet gets no made-up "done" meeting and no shelf entry:
+  // its book goes on the booked meeting (if there is one), and the vote below still imports.
+  const future = !meetingIn.get(key(mo.ym)) && new Date(meetingTime(mo.ym)) > new Date();
+  if (future) say(`${key(mo.ym)} hasn't happened yet: no meeting or shelf entry for it`);
+  const discussedAt = future ? null : await meeting(mo.ym, mo.host, pickedId);
   const isDone = meetingIn.get(key(mo.ym))?.status === "done";
   if (pickedId && isDone) {
     say(`Shelf: ${mo.picked.title}, read ${key(mo.ym)}`);
