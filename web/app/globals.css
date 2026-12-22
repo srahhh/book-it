@@ -13,6 +13,7 @@
   --paper-2: #EFEDE7;
   --hair: #EEEEEE;
   --ph: rgba(223, 223, 223, .6);
+  --primary: #9DB6F5;          /* Figma color/bg/primary (periwinkle) */
   --pink: #F5A2CC;
   --yellow: #FFD92E;
   --butter: #FEECA5;
@@ -21,7 +22,7 @@
   --ring: #D9D7D2;             /* avatar hover ring */
 
   /* hover fills (Figma: Button, State=Hover) */
-  --color-bg-primary-hover: #D81071;
+  --color-bg-primary-hover: #2F5BD3;
   --color-bg-secondary-hover: #E6EAF3;
   --color-bg-highlight-hover: #FFDD00;
   --cream: #FCFBF8;
@@ -184,7 +185,7 @@ p b, p strong { font-family: var(--font-ui); }
   min-height: 46px; padding: 0 24px;
   font-family: var(--font-ui); font-weight: 600; font-size: 14px; line-height: 1.2; letter-spacing: 0;
   text-decoration: none; white-space: nowrap;
-  color: var(--ink); background: var(--pink);
+  color: var(--graphite); background: var(--primary);
   border: 2px solid var(--graphite); border-radius: 999px;
   --hov: var(--color-bg-primary-hover);
   transition: color .2s .06s;
@@ -259,7 +260,7 @@ p b, p strong { font-family: var(--font-ui); }
 }
 
 /* ===================================================================== Avatar
-   Round picture from the 87-picture set; a letter on yellow when there's no picture.
+   Round picture from the 130-picture set; a letter on yellow when there's no picture.
    As a button: a light grey ring on hover. */
 
 .av { display: block; flex: none; width: var(--av, 42px); height: var(--av, 42px); border-radius: 50%; object-fit: cover; background: var(--oat); }
@@ -357,7 +358,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .steps li { display: flex; gap: 12px; align-items: flex-start; }
 .steps .tick { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--hair); background: #fff; display: grid; place-items: center; font-family: var(--font-ui); font-size: 12px; color: var(--ink); }
-.steps .done .tick { background: var(--pink); border-color: var(--pink); }
+.steps .done .tick { background: var(--primary); border-color: var(--primary); }
 .steps h3 { font-family: var(--font-display); font-weight: 300; font-size: 14px; line-height: 26px; letter-spacing: -.02em; }
 .steps .done h3 { text-decoration: line-through; color: var(--graphite); }
 .steps .stepbody { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; }
@@ -522,8 +523,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .tally .line { display: flex; flex-direction: column; gap: 6px; }
 .tally h3 { font-family: var(--font-ui); font-weight: 600; font-size: 16px; margin: 0; }
 .track { height: 14px; border: 1px solid var(--hair); background: var(--card); border-radius: 999px; overflow: hidden; }
-.fill { height: 100%; background: var(--pink); border-radius: 999px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-.line.lead .fill { background: var(--pink); }
+.fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.line.lead .fill { background: var(--primary); }
 .line.out { opacity: .55; }
 .line.out h3 { text-decoration: line-through; }
 .tienote { color: var(--graphite); }
@@ -569,12 +570,12 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .savestate { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; margin: 0; font-family: var(--font-ui); font-size: 12px; font-weight: 500; color: var(--graphite); }
 .savestate:empty { min-height: 0; }
 .faves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-/* Figma "Favorite badge": books that aren't favorites sit back at 40%; a favorite is full strength with a pink heart badge. */
+/* Figma "Favorite badge": books that aren't favorites sit back at 40%; a favorite is full strength with a periwinkle heart badge. */
 .faves button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; border-radius: 4px; }
 .faves .cover { width: 100%; --w: 108px; border-radius: 3px; opacity: .4; transition: opacity .2s, transform .15s; }
 .faves button[aria-pressed="true"] .cover { opacity: 1; }
 .faves button::after { content: ""; position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff;
-  background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 15S3.75 11.63 3.75 7.5A3.13 3.13 0 0 1 9 5.55 3.13 3.13 0 0 1 14.25 7.5C14.25 11.63 9 15 9 15Z' fill='%23fff' stroke='%23fff' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
+  background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 15S3.75 11.63 3.75 7.5A3.13 3.13 0 0 1 9 5.55 3.13 3.13 0 0 1 14.25 7.5C14.25 11.63 9 15 9 15Z' fill='%23fff' stroke='%23fff' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
   opacity: 0; transform: scale(.4); transition: opacity .15s, transform .25s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
 .faves button[aria-pressed="true"]::after { opacity: 1; transform: none; }
 .faves button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }

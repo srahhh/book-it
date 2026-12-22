@@ -33,7 +33,7 @@ export function AvatarQuickRow({ value, onChange, onSeeAll, label = "Pick a pict
 
 const FILTERS: [AvatarFilter, string][] = [["all", "All"], ["people", "People"], ["animals", "Animals and treats"]];
 
-/** Pick your picture: all 87, filtered All / People / Animals and treats, with Save and Cancel. */
+/** Pick your picture: all 130, filtered All / People / Animals and treats, with Save and Cancel. */
 export function AvatarGrid({ name, value, onSave, onCancel }: {
   name: string; value: string | null; onSave: (k: string) => void; onCancel: () => void;
 }) {

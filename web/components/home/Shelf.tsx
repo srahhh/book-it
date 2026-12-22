@@ -83,7 +83,7 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
       <div className="stack" style={{ gap: 8 }}>
         <h2 id="read-h">{n ? `The ${n < 11 ? WORDS[n] : n} ${n === 1 ? "book" : "books"} we’ve read` : "What we’ve read"}</h2>
         <p className="small">
-          {n ? "Books land here on their own after each meeting."
+          {n ? "Books show up here after each meeting."
             : "Nothing yet. Each book lands here after its meeting. Been meeting a while? Add the books you’ve already read."}
         </p>
       </div>
