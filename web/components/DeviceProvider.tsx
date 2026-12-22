@@ -18,6 +18,9 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     getSupabase() ? { status: "loading" } : { status: "unconfigured" },
   );
 
+  // The service worker keeps book covers after their first load (see public/sw.js).
+  useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}); }, []);
+
   useEffect(() => {
     if (!getSupabase()) return;
     let cancelled = false;

@@ -51,6 +51,14 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
   const shown = list.slice(p * per, p * per + per);
   const n = books.length;
 
+  // Fetch every cover on the shelf once the page is idle, so paging shows them straight away.
+  useEffect(() => {
+    const urls = [...new Set(books.map((b) => b.cover_url).filter((u): u is string => !!u))];
+    const load = () => urls.forEach((u) => { const i = new Image(); i.decoding = "async"; i.src = u; });
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(load); else setTimeout(load, 1500);
+  }, [books]);
+
   async function remove(b: ShelfBook) {
     setBusy(true);
     const { error } = await getSupabase()!.from("past_reads").delete().eq("club_id", clubId).eq("book_id", b.id);
