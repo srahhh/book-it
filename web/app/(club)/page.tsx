@@ -5,7 +5,7 @@ import { BringCard } from "@/components/home/BringCard";
 import { HostingOrder } from "@/components/home/HostingOrder";
 import { LiveRefresh } from "@/components/home/LiveRefresh";
 import { MeetingCard } from "@/components/home/MeetingCard";
-import { OptionsCard } from "@/components/home/OptionsCard";
+import { OptionsCard, ReadingCard } from "@/components/home/OptionsCard";
 import { ReminderBanner } from "@/components/home/ReminderBanner";
 import { SetupChecklist } from "@/components/home/SetupChecklist";
 import { Shelf } from "@/components/home/Shelf";
@@ -13,7 +13,7 @@ import { getClubHome } from "@/lib/club";
 import { getMyClubs } from "@/lib/clubs";
 import { ClubTabs } from "@/components/ClubTabs";
 import { InstallHint } from "@/components/home/InstallHint";
-import { fmt, hasStarted, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
+import { fmt, hasStarted, longDay, meetingPill, monthAfter, monthOf, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +89,9 @@ export default async function Home() {
           <HostingOrder hosts={hosts} me={me} club={club} meeting={meeting} />
           {meeting ? <BringCard claims={d.claims} meId={me.id} /> : null}
         </div>
+        {meeting?.book ? <ReadingCard clubId={club.id} month={monthOf(meeting.starts_at, tz)} book={meeting.book} /> : null}
         <OptionsCard
+          clubId={club.id}
           booked={!!meeting}
           month={meeting ? monthAfter(meeting.starts_at, tz) : ""}
           day={meeting ? longDay(meeting.starts_at, tz) : ""}

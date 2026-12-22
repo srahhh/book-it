@@ -185,12 +185,12 @@ p b, p strong { font-family: var(--font-ui); }
   min-height: 46px; padding: 0 24px;
   font-family: var(--font-ui); font-weight: 600; font-size: 14px; line-height: 1.2; letter-spacing: 0;
   text-decoration: none; white-space: nowrap;
-  color: var(--graphite); background: var(--primary);
+  color: var(--ink); background: var(--primary);
   border: 2px solid var(--graphite); border-radius: 999px;
   --hov: var(--color-bg-primary-hover);
   transition: color .2s .06s;
 }
-.btn--secondary { background: var(--paper); color: var(--graphite); --hov: var(--color-bg-secondary-hover); }
+.btn--secondary { background: var(--paper); color: var(--ink); --hov: var(--color-bg-secondary-hover); }
 .btn--highlight { background: var(--yellow); --hov: var(--color-bg-highlight-hover); }
 .btn--sm { min-height: 38px; padding: 0 16px; font-size: 12px; }
 .btn--wide { width: 100%; }
@@ -331,10 +331,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 
 /* illustrations */
 .illo--square { aspect-ratio: 1; }
-@media (min-width: 600px) {
-  .illo { aspect-ratio: auto; height: 300px; }
-  .illo--square { background-image: url(/assets/illo/shelf-wide.webp) !important; }
-}
+/* Wide screens keep each picture's own shape, at most 730px wide, so nothing gets cropped oddly. */
+.illo { width: 100%; max-width: 730px; }
+
 
 /* picture pickers */
 .avrow { gap: 8px; flex-wrap: nowrap; padding: 6px; margin: -6px; }
@@ -659,3 +658,11 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .prose th { font-family: var(--font-ui); font-weight: 500; font-size: 13px; text-align: left; }
 .prose th, .prose td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
 .legal { margin-top: 24px; }
+
+/* "January's book": Add notes and the share note side by side */
+.vote .row.links { gap: 20px; }
+
+/* hero: the looping video sits under the RSVP chips and fills the art box */
+.hero .art { position: relative; overflow: hidden; isolation: isolate; }
+.hero .art-vid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center 80%; }
+@media (prefers-reduced-motion: reduce) { .hero .art-vid { display: none; } }

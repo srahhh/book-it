@@ -5,6 +5,7 @@ import { Card } from "../Card";
 import { Cover } from "../Cover";
 import { TextLink } from "../TextLink";
 import { Pen } from "../icons";
+import { ShareBook } from "./ShareBook";
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
@@ -12,7 +13,25 @@ const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eig
  * Book options on Home: the shortlist for the next meeting's book. With nothing booked there's no
  * shortlist; once the count is official it shows the winner.
  */
-export function OptionsCard({ booked, month, day, hostName, options, ranked, official }: {
+/** The book the club is reading for this meeting: "January's book", with notes and a note to share. */
+export function ReadingCard({ clubId, month, book }: { clubId: string; month: string; book: Book }) {
+  return (
+    <Card className="stack vote" aria-labelledby="read-h">
+      <h2 id="read-h">{month}&rsquo;s book</h2>
+      <Link className="book tobook" href={`/notes?book=${book.id}`} aria-label={`${book.title}: notes`}>
+        <Cover title={book.title} src={book.cover_url} width={72} />
+        <div className="stack"><h3>{book.title}</h3>{book.author ? <p className="small">{book.author}</p> : null}</div>
+      </Link>
+      <div className="row links">
+        <TextLink href={`/notes?book=${book.id}`} icon={<Pen />}>Add notes</TextLink>
+        <ShareBook clubId={clubId} month={month} title={book.title} author={book.author} />
+      </div>
+    </Card>
+  );
+}
+
+export function OptionsCard({ clubId, booked, month, day, hostName, options, ranked, official }: {
+  clubId: string;
   booked: boolean;
   /** The month the options are for (the meeting after this one). */
   month: string;
@@ -40,7 +59,10 @@ export function OptionsCard({ booked, month, day, hostName, options, ranked, off
           <Cover title={official.title} src={official.cover_url} width={72} />
           <div className="stack"><h3>{official.title}</h3>{official.author ? <p className="small">{official.author}</p> : null}</div>
         </Link>
-        <TextLink href={`/notes?book=${official.id}`} icon={<Pen />} className="self-start">Add notes</TextLink>
+        <div className="row links">
+          <TextLink href={`/notes?book=${official.id}`} icon={<Pen />}>Add notes</TextLink>
+          <ShareBook clubId={clubId} month={month} title={official.title} author={official.author} />
+        </div>
       </Card>
     );
   }

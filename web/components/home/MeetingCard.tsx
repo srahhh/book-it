@@ -73,7 +73,7 @@ export function MeetingCard(p: MeetingCardProps) {
       </div>
       <h2 className="date" id="hero-h"><span className="upn">{now ? "Happening now" : "Up next"}</span>{p.day}</h2>
       <p className="det small">{p.det}</p>
-      <div className="art">{now ? null : <RsvpChips answer={answer} pick={pick} />}</div>
+      <div className="art">{/* The looping snow scene (Figma: Seedance hero). The poster is the still, for reduced motion and before it loads. */}<video className="art-vid" autoPlay muted loop playsInline preload="metadata" poster="/assets/illo/hero.webp" aria-hidden="true" tabIndex={-1}><source src="/assets/illo/hero.mp4" type="video/mp4" /></video>{now ? null : <RsvpChips answer={answer} pick={pick} />}</div>
       {err ? <p className="small error" role="alert">{err}</p> : null}
       {now ? null : (
         <>

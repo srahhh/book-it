@@ -36,6 +36,9 @@ export function meetingPill(startsAt: string, createdAt: string, tz: string, now
 }
 
 /** The month after the meeting, in full ("February"): the book options are for that meeting. */
+/** "January": the month a meeting falls in. */
+export const monthOf = (iso: string, tz: string) => fmt(iso, tz, { month: 'long' });
+
 export const monthAfter = (iso: string, tz: string) => {
   const [y, m] = fmt(iso, tz, { year: 'numeric', month: 'numeric' }).split('/').map(Number).reverse();
   return new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long' });
