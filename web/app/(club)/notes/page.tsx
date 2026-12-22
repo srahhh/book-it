@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { preload } from "react-dom";
 import { AppBar } from "@/components/AppBar";
 import { Cover } from "@/components/Cover";
 import { Gate } from "@/components/Gate";
@@ -71,6 +72,8 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   }));
 
   const older = seq[idx + 1], newer = seq[idx - 1];
+  // Fetch the covers one step either way, so Older/Newer open with the right cover already there.
+  for (const s of [older, newer, seq[idx + 2], seq[idx - 2]]) if (s?.book.cover_url) preload(s.book.cover_url, { as: "image" });
   return (
     <main className="slim">
       <LiveNotes clubId={club.id} />

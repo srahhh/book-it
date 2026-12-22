@@ -416,7 +416,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .cover::before { content: ""; position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; left: 35%; top: -12%; background: var(--c2); mix-blend-mode: multiply; }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover span { position: relative; font-family: var(--font-ui); font-weight: 700; font-size: max(10px, calc(var(--w, 72px) / 7.5)); line-height: 1.1; color: var(--ink); overflow-wrap: anywhere; }
-.cover.real span { visibility: hidden; }
 .k1 { --c1: #FFD92E; --c2: #FF62B1; } .k2 { --c1: #FF62B1; --c2: #FFD92E; } .k3 { --c1: #9DB6F5; --c2: #FF62B1; }
 .k4 { --c1: #FFD92E; --c2: #6C8BE8; } .k5 { --c1: #FCFBF8; --c2: #2F5BD3; } .k6 { --c1: #FFA9D5; --c2: #6C8BE8; }
 .cover.k5 { box-shadow: inset 0 0 0 1px var(--hair); }
