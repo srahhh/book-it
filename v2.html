@@ -895,7 +895,7 @@ main { padding-top: calc(var(--topper) + 18px); }
 .hero .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;transition:transform .2s}
 .hero .rcover:hover{transform:translateY(-2px)} .hero .rcover:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (max-width:959px){ .tabs{grid-template-columns:repeat(3,1fr) !important} .tabs a{text-align:center;justify-content:center} }
-.recent .nudge{border:2px solid var(--ink)}
+.recent .nudge,.invcard{border-color:transparent !important;box-shadow:0 1px 2px rgba(47,47,47,.05),0 8px 18px rgba(47,47,47,.08),0 22px 44px rgba(47,47,47,.08)}
 .recent .nudge h3{font-family:var(--font-ui);font-weight:600;font-size:17px}
 .sortsel{display:flex;align-items:center;gap:12px}
 .dark .sortsel .lbl2{color:var(--paper)}
@@ -913,7 +913,7 @@ main { padding-top: calc(var(--topper) + 18px); }
 @keyframes sortin{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.sortmenu{animation:none}}
 /* invite card while the club is small */
-.invcard{gap:16px;border:2px solid var(--ink)}
+.invcard{gap:16px}
 .invcard h3{font-family:var(--font-ui);font-weight:600;font-size:17px}
 .invav{display:inline-flex;margin-right:-14px}
 .invav .av,.invav img{width:40px;height:40px;border:2px solid var(--paper,#fcfbf8);border-radius:50%}
@@ -936,7 +936,7 @@ main { padding-top: calc(var(--topper) + 18px); }
   <button type="button" id="demo-nonotes" aria-pressed="false">No notes yet: off</button>
   <button type="button" id="demo-small" aria-pressed="false">Small club: off</button>
   <span style="margin-left:8px">Screens</span>
-  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#meet">Meet (v2)</a><a href="#books">Books (v2)</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
+  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#meet">Meet (v2)</a><a href="#books">Books (v2)</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Shortlist history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
   <button type="button" id="tabstyle" aria-pressed="true">Tab bar: Glass</button>
   <button type="button" id="replay">Replay loading</button>
 </nav>
@@ -1300,7 +1300,7 @@ shortlist: () => `
     <button class="btn p addbtn" data-act="add">Add this book${PLUS}</button>
     <p class="sub">Prototype: any entry adds a sample book. A pasted link becomes its link.</p>
     ${shareOpts()}${S.list.length>1?'<div class="countq"><p class="lbl2">Are all votes in?</p><button class="btn y" data-go="reveal">Open the count</button></div>':''}</div>`}
-  <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`,
+  <button class="back" style="align-self:flex-start" data-go="history">Every book we've shortlisted</button>`,
 
 rank: () => S.ranked && !S.editing ? `
   ${head(['dashboard','home'])}
@@ -1383,7 +1383,7 @@ notes: () => {
     ${S.noteKind==='Quote' ? `<div class="stack" style="gap:8px"><label for="note-page">Page (optional)</label><input type="text" id="note-page" inputmode="numeric" maxlength="5" style="max-width:120px"></div>` : ''}
     <button class="btn wide" data-act="note">Add to the book${PENCIL}</button>
   </div>
-  <button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>`;
+  <button class="back" style="align-self:flex-start" data-go="history">Every book we've shortlisted</button>`;
 }
 };
 
@@ -1405,7 +1405,7 @@ V.history = () => {
     <button class="back lk" data-act="hyear" data-v="${years[yi-1] ?? ''}" ${yi===0?'disabled':''} aria-label="Newer year">Newer<span class="ib">${ICHR}</span></button></nav>`;
   return `
   ${head(['books','books'])}
-  <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Every book we've ranked</h1><p>Each month's options, who put them forward, and which one won.</p></div>
+  <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Every book we've shortlisted</h1><p>Every month's shortlist, who put each book forward, and which one won.</p></div>
   <div class="stack" style="gap:12px"><h2>In ${label(S.histYear)}</h2>
   ${voted.length ? `<div class="tally2"><div><b>${voted.length}</b><span class="sub">suggested</span></div><div><b>${picks.length}</b><span class="sub">picked</span></div><div><b>${people.size}</b><span class="sub">people</span></div></div>` : `<p class="sub">${picks.length} ${picks.length===1?'pick':'picks'} added by hand from What we've read. Votes counted in the app show every option and who suggested it.</p>`}</div>
   <div class="stack" style="gap:12px">
@@ -1487,7 +1487,6 @@ function shelfSection(){ return `
       <div class="row" style="gap:20px"><button class="btn" data-act="addpast">Add book${PLUS}</button><button class="back" data-act="adding">Cancel</button></div>
       <p class="sub">Prototype: titles only. Pasting a link comes with the real build.</p></div>`
     : PAST.length ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}
-    ${allHistory().length ? `<button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked</button>` : ''}
   </section>`; }
 // a screen's content without its own top bar, with its big title made a section heading
 const part = (html, keepTitle) => { const h = html.replace(/^\s*<div class="top">[\s\S]*?<\/div>/, ''); return keepTitle ? h : h.replace('<h1>', '<h2 class="sech">').replace('</h1>', '</h2>'); };
@@ -1496,14 +1495,14 @@ V.meet = () => `
   <div class="stack"><p class="mono">${esc(S.meeting.day)} at ${esc(S.meeting.place)}</p><h1>Meet</h1><p>The vote for ${upFor()}'s book, and who's bringing what.</p></div>
   ${toggle('meetTab', [['vote','The vote'],['bring',"Who's bringing what"]])}
   ${S.meetTab === 'bring' ? `<section class="stack part" id="meet-bring">${part(V.bring(), true)}</section>`
-    : `<section class="stack part" id="meet-vote">${part(V.shortlist().replace(/<button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked<\/button>/, ''))}</section>`}`;
+    : `<section class="stack part" id="meet-vote">${part(V.shortlist().replace(/<button class="back" style="align-self:flex-start" data-go="history">Every book we've shortlisted<\/button>/, ''))}</section>`}`;
 V.books = () => { const now = S.meeting && S.meeting.reading; return `
   ${head()}
-  <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Books</h1><p>What we're reading, what we've read and every option we've ranked. Tap a book to see its notes.</p></div>
+  <div class="stack"><p class="mono">${esc(S.club)}</p><h1>Books</h1><p>What we're reading, what we've read and every book we've shortlisted. Tap a book to see its notes.</p></div>
   ${now ? `<section class="card stack"><p class="mono">Reading now</p><button class="book nbook rnow" data-act="open" data-v="${esc(now.t)}"><div class="stack"><h2>${esc(now.t)}</h2>${now.a?`<p class="sub">${esc(now.a)}</p>`:''}<span class="back lk">Notes${IARR}</span></div>${cover(now,84)}</button></section>` : ''}
-  ${toggle('booksTab', [['read','All read'],['ranked','All ranked']])}
+  ${toggle('booksTab', [['read','All read'],['ranked','All shortlisted']])}
   ${S.booksTab === 'ranked' ? `<section class="stack part" id="books-ranked">${part(V.history())}</section>`
-    : shelfSection().replace(/<button class="back" style="align-self:flex-start" data-go="history">Every book we've ranked<\/button>/, '')}`; };
+    : shelfSection().replace(/<button class="back" style="align-self:flex-start" data-go="history">Every book we've shortlisted<\/button>/, '')}`; };
 // the toggle bar on Meet and Books: one part at a time
 function toggle(key, items){ if (!items.some(([k]) => k === S[key])) S[key] = items[0][0];
   return `<div class="toggle" role="tablist">${items.map(([k,l]) => `<button role="tab" class="tg" data-act="toggle" data-k="${key}" data-v="${k}" aria-selected="${S[key]===k}">${l}</button>`).join('')}</div>`; }
