@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "./Brand";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -111,7 +112,7 @@ export function ClubNav({ clubName }: { clubName?: string }) {
     <nav ref={nav} className="tabs" aria-label="Club">
       <span ref={sidePill} className="side-pill" aria-hidden="true" hidden />
       <Link className="side-only side-logo" href="/" aria-label="Book It home">
-        <img src="/assets/logo-book.png" alt="" width={110} height={79} />
+        <Logo className="logo" />
       </Link>
       {clubName ? <p className="side-only side-club mono">{clubName}</p> : null}
       <div

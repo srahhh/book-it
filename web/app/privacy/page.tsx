@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Brand";
 
 export const metadata = { title: "Privacy policy · Book It", description: "What Book It keeps about you, who can see it, and how to remove it." };
 
@@ -24,7 +25,7 @@ export default function PrivacyPage() {
       <main className="slim prose">
         <header className="appbar appbar--bare">
           <Link className="wordmark" href="/" aria-label="Book It">
-            <img src="/assets/logo-book.png" alt="" width={90} height={65} />
+            <Logo className="logo" />
           </Link>
         </header>
 

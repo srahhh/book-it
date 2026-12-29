@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Brand";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/Button";
 import { getClubHome } from "@/lib/club";
@@ -15,7 +16,7 @@ export default async function LeftPage({ searchParams }: { searchParams: Promise
       <main className="slim">
         <header className="appbar appbar--bare">
           <Link className="wordmark" href="/start" aria-label="Book It">
-            <img src="/assets/logo-book.png" alt="" width={90} height={65} />
+            <Logo className="logo" />
           </Link>
         </header>
         <div className="stack">

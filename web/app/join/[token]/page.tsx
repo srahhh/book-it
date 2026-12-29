@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Logo } from "@/components/Brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/Button";
@@ -23,7 +24,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className="slim">
         <header className="appbar appbar--bare">
           <Link className="wordmark" href="/" aria-label="Book It">
-            <img src="/assets/logo-book.png" alt="" width={90} height={65} />
+            <Logo className="logo" />
           </Link>
         </header>
         {children}

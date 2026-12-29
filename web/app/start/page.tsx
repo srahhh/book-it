@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Brand";
 import { redirect } from "next/navigation";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { StartClubForm } from "@/components/StartClubForm";
@@ -14,7 +15,7 @@ export default async function StartPage() {
       <main className="slim">
         <header className="appbar appbar--bare">
           <Link className="wordmark" href="/start" aria-label="Book It">
-            <img src="/assets/logo-book.png" alt="" width={90} height={65} />
+            <Logo className="logo" />
           </Link>
         </header>
         <StartClubForm />
