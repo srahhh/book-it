@@ -15,6 +15,7 @@ import { getClubHome } from "@/lib/club";
 import { getMyClubs } from "@/lib/clubs";
 import { ClubTabs } from "@/components/ClubTabs";
 import { InstallHint } from "@/components/home/InstallHint";
+import { RemindHint } from "@/components/home/RemindHint";
 import { fmt, hasStarted, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
@@ -88,6 +89,7 @@ export default async function Home() {
           {meeting && now ? <ReminderBanner clubId={club.id} hosts={hostList.slice(1).concat(hostList.slice(0, 1))} /> : null}
           {hero}
           <InstallHint />
+          <RemindHint />
         </div>
         <div className="col side">
           <HostingOrder hosts={hosts} me={me} club={club} meeting={meeting} />

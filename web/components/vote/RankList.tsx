@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { genreKey } from "@/lib/genre";
 import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import { Button } from "../Button";
@@ -13,6 +13,7 @@ type Item = { id: string; title: string; cover: string | null; genre: string | n
 /**
  * Rank them: 1 is the option you most want to read. Drag a row, or use its arrows (keyboard and
  * screen readers). Seal my ballot saves it; only you can ever see it.
+ * On a phone a row only picks up after a short press and hold, so swiping the list scrolls it.
  */
 export function RankList({ meetingId, items }: { meetingId: string; items: Item[] }) {
   const router = useRouter();
@@ -22,6 +23,17 @@ export function RankList({ meetingId, items }: { meetingId: string; items: Item[
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const list = useRef<HTMLOListElement>(null);
+  const dragRef = useRef<string | null>(null);
+  const hold = useRef<{ t: number; x: number; y: number; id: number } | null>(null);
+
+  // While a row is held, the page mustn't scroll under the finger.
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const stop = (e: TouchEvent) => { if (dragRef.current) e.preventDefault(); };
+    el.addEventListener("touchmove", stop, { passive: false });
+    return () => el.removeEventListener("touchmove", stop);
+  }, []);
 
   function move(id: string, to: number, announce = true) {
     setOrder((o) => {
@@ -47,23 +59,39 @@ export function RankList({ meetingId, items }: { meetingId: string; items: Item[
     });
   }
 
+  function pick(id: string, el: HTMLOListElement, pointerId: number) {
+    dragRef.current = id;
+    setDragging(id);
+    try { el.setPointerCapture(pointerId); } catch { /* the finger already left */ }
+    navigator.vibrate?.(8);
+  }
+  function cancelHold() { if (hold.current) { clearTimeout(hold.current.t); hold.current = null; } }
+
   function down(e: PointerEvent<HTMLOListElement>) {
     if ((e.target as HTMLElement).closest("button")) return;
     const li = (e.target as HTMLElement).closest<HTMLLIElement>("li[data-id]");
     if (!li) return;
-    setDragging(li.dataset.id!);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    const id = li.dataset.id!, el = e.currentTarget, pid = e.pointerId;
+    if (e.pointerType === "mouse") { pick(id, el, pid); return; }
+    // Touch: a press and hold picks the row up; moving first means a scroll.
+    cancelHold();
+    hold.current = { t: window.setTimeout(() => { hold.current = null; pick(id, el, pid); }, 220), x: e.clientX, y: e.clientY, id: pid };
   }
   function drag(e: PointerEvent<HTMLOListElement>) {
-    if (!dragging || !list.current) return;
+    if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 8) cancelHold();
+    const id = dragRef.current;
+    if (!id || !list.current) return;
     const rows = [...list.current.querySelectorAll<HTMLLIElement>("li[data-id]")];
     const to = rows.findIndex((r) => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
-    if (to >= 0 && rows[to].dataset.id !== dragging) move(dragging, to, false);
+    if (to >= 0 && rows[to].dataset.id !== id) move(id, to, false);
   }
   function up() {
-    if (!dragging) return;
-    const i = order.findIndex((x) => x.id === dragging);
-    setSaid(`${order[i].title}, now ${i + 1} of ${order.length}.`);
+    cancelHold();
+    const id = dragRef.current;
+    if (!id) return;
+    const i = order.findIndex((x) => x.id === id);
+    if (i >= 0) setSaid(`${order[i].title}, now ${i + 1} of ${order.length}.`);
+    dragRef.current = null;
     setDragging(null);
   }
 

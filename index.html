@@ -144,14 +144,14 @@ label{font-weight:600;font-size:14px}
 
 /* ranking */
 .rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:r}
-.rank li{counter-increment:r;display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:14px;touch-action:none;user-select:none;cursor:grab;transition:transform .12s,box-shadow .12s}
+.rank li{counter-increment:r;display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:transform .12s,box-shadow .12s}
 .rank li::before{content:counter(r);font-family:var(--font-display);font-size:28px;width:26px;text-align:center;font-weight:700}
 .rank li.drag{transform:rotate(-2deg) scale(1.03);box-shadow:6px 6px 0 var(--pink);cursor:grabbing;z-index:2}
 .rank .cover{--w:44px}
 .rank .t{flex:1;min-width:0}
 .rank .mv{display:flex;flex-direction:column;gap:4px}
 .rank.hosts li{cursor:default;touch-action:auto;user-select:auto;padding:10px 14px;align-items:flex-start}
-.rank.hosts.moving li+li{cursor:grab;touch-action:none;user-select:none}
+.rank.hosts.moving li+li{cursor:grab;touch-action:pan-y;user-select:none;-webkit-touch-callout:none}
 .rank.hosts li.drag{transform:rotate(-2deg) scale(1.03);box-shadow:6px 6px 0 var(--pink);cursor:grabbing;z-index:2;position:relative}
 .rank.hosts li::before{line-height:40px}
 .rank.hosts .av{align-self:flex-start;margin-top:4px}
@@ -1748,14 +1748,25 @@ document.addEventListener('change', e => { if (e.target.id === 'prof-name'){ S.n
   if (e.target.id === 'club-desc' && e.target.value.trim() !== S.desc){ S.desc = e.target.value.trim(); S.log.unshift(['You changed the club description','Just now']); render(); savedTick(document.querySelector('label[for=club-desc]')); }
   if (e.target.id === 'club-name' && e.target.value.trim() && e.target.value.trim() !== S.club){ S.club = e.target.value.trim(); S.log.unshift(['You renamed the club','Just now']); render(); savedTick(document.querySelector('label[for=club-name]')); } });
 
+// Phones: a row picks up after a short press and hold, so swiping the list still scrolls it.
+function holdToDrag(ol, pickable, onPick){
+  let t = null, sx = 0, sy = 0, held = false;
+  const cancel = () => { clearTimeout(t); t = null; };
+  ol.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const li = pickable(e.target.closest('li')); if (!li) return;
+    const go = () => { held = true; onPick(li); try { ol.setPointerCapture(e.pointerId); } catch(_){} if (navigator.vibrate) navigator.vibrate(8); };
+    if (e.pointerType === 'mouse') return go();
+    cancel(); sx = e.clientX; sy = e.clientY; t = setTimeout(() => { t = null; go(); }, 220);
+  });
+  ol.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
+  ol.addEventListener('pointerup', () => { cancel(); held = false; }); ol.addEventListener('pointercancel', () => { cancel(); held = false; });
+  ol.addEventListener('touchmove', e => { if (held) e.preventDefault(); }, {passive:false});
+}
 // drag to reorder: the dragged row follows the pointer by swapping places live
 function drag(){
   const ol = $('#rank'); if (!ol) return; let el = null;
-  ol.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    el = e.target.closest('li'); if (!el) return;
-    el.classList.add('drag'); ol.setPointerCapture(e.pointerId);
-  });
+  holdToDrag(ol, li => li, li => { el = li; el.classList.add('drag'); });
   ol.addEventListener('pointermove', e => {
     if (!el) return;
     for (const o of ol.children){ if (o === el) continue;
@@ -1771,11 +1782,7 @@ function drag(){
 // hosting order: in Change order mode, drag anyone after the current host to a new turn
 function dragHosts(){
   const ol = $('#hosts'); if (!ol) return; let el = null;
-  ol.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    const li = e.target.closest('li'); if (!li || li === ol.firstElementChild) return;
-    el = li; el.classList.add('drag'); ol.setPointerCapture(e.pointerId);
-  });
+  holdToDrag(ol, li => (li && li !== ol.firstElementChild ? li : null), li => { el = li; el.classList.add('drag'); });
   ol.addEventListener('pointermove', e => {
     if (!el) return;
     for (const o of [...ol.children].slice(1)){ if (o === el) continue;

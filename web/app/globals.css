@@ -505,7 +505,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #B3261
 .row.between { justify-content: space-between; align-items: center; }
 .rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: r; }
 .rank li { counter-increment: r; display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid #fff; border-radius: 8px; padding: 16px;
-  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .12s, box-shadow .12s; }
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; transition: transform .12s, box-shadow .12s; }
 .rank li::before { content: counter(r); font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1; width: 26px; text-align: center; }
 .rank li.drag { transform: rotate(-2deg) scale(1.03); box-shadow: 0 8px 24px rgba(47, 47, 47, .14); cursor: grabbing; position: relative; z-index: 2; }
 .rank .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
