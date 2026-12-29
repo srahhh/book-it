@@ -9,7 +9,7 @@ import { Button } from "./Button";
 import { TextLink } from "./TextLink";
 
 /** Start a book club: your name and picture, the club's name and description. */
-export function StartClubForm() {
+export function StartClubForm({ invite = false }: { invite?: boolean }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export function StartClubForm() {
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field?: "name" | "club"; text: string } | null>(null);
-  const [pasting, setPasting] = useState(false);
+  const [pasting, setPasting] = useState(invite);
   const [badLink, setBadLink] = useState(false);
 
   function openInvite(e: FormEvent<HTMLFormElement>) {
@@ -82,11 +82,34 @@ export function StartClubForm() {
     );
   }
 
+  const pasteForm = (
+    <form method="post" className="card stack" onSubmit={openInvite} noValidate>
+      <label htmlFor="inv-link" className="label">Paste your invite link</label>
+      <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it.club/join/…" autoComplete="off"
+        aria-invalid={badLink || undefined} aria-describedby="inv-help" />
+      <p className={badLink ? "small error" : "small"} id="inv-help" role={badLink ? "alert" : undefined}>
+        {badLink ? "That doesn\u2019t look like a Book It invite. Ask whoever invited you to send the link again."
+          : "Usually you can just tap the link in your text. This is for when you opened Book It on its own."}
+      </p>
+      <div className="row" style={{ gap: 20 }}>
+        <Button type="submit" variant="secondary">Open invite</Button>
+        {invite ? null : <TextLink onClick={() => { setPasting(false); setBadLink(false); }}>Cancel</TextLink>}
+      </div>
+    </form>
+  );
+
+  // From "Got an invite?" on the landing page: the invite box first, starting a club below it.
   return (
     <>
+      {invite ? (
+        <div className="stack">
+          <h1>Got an invite?</h1>
+          {pasteForm}
+        </div>
+      ) : null}
       <div className="illo illo--square" style={{ backgroundImage: "url(/assets/illo/invite.webp)" }} aria-hidden="true" />
       <div className="stack">
-        <h1>Start a book club</h1>
+        {invite ? <h2>Or start a book club</h2> : <h1>Start a book club</h1>}
         <p>Name it, share one link, and you&rsquo;re set. Everyone can help run it.</p>
       </div>
       <form method="post" className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
@@ -114,21 +137,7 @@ export function StartClubForm() {
         <Button type="submit" wide disabled={busy}>{busy ? "Starting…" : "Start the club!"}</Button>
         <p className="small">No account, email or password. This device will remember you.</p>
       </form>
-      {pasting ? (
-        <form method="post" className="card stack" onSubmit={openInvite} noValidate>
-          <label htmlFor="inv-link" className="label">Paste your invite link</label>
-          <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it.club/join/…" autoComplete="off"
-            aria-invalid={badLink || undefined} aria-describedby="inv-help" />
-          <p className={badLink ? "small error" : "small"} id="inv-help" role={badLink ? "alert" : undefined}>
-            {badLink ? "That doesn\u2019t look like a Book It invite. Ask whoever invited you to send the link again."
-              : "Usually you can just tap the link in your text. This is for when you opened Book It on its own."}
-          </p>
-          <div className="row" style={{ gap: 20 }}>
-            <Button type="submit" variant="secondary">Open invite</Button>
-            <TextLink onClick={() => { setPasting(false); setBadLink(false); }}>Cancel</TextLink>
-          </div>
-        </form>
-      ) : (
+      {invite ? null : pasting ? pasteForm : (
         <TextLink className="self-start" onClick={() => setPasting(true)}>Got an invite instead?</TextLink>
       )}
     </>

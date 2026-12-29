@@ -1,5 +1,4 @@
 import { after } from "next/server";
-import { redirect } from "next/navigation";
 import { fillMissingCovers } from "@/lib/covers";
 import { AppBar } from "@/components/AppBar";
 import { BookMeetingForm } from "@/components/home/BookMeetingForm";
@@ -10,6 +9,7 @@ import { MeetingCard } from "@/components/home/MeetingCard";
 import { OptionsCard } from "@/components/home/OptionsCard";
 import { ReminderBanner } from "@/components/home/ReminderBanner";
 import { SetupChecklist } from "@/components/home/SetupChecklist";
+import { Landing } from "@/components/landing/Landing";
 import { InviteCard } from "@/components/home/InviteCard";
 import { RecentActivity, type ActivityNote } from "@/components/home/RecentActivity";
 import { isSticker } from "@/components/notes/stickers";
@@ -28,7 +28,8 @@ export default async function Home() {
   // Books saved without a cover get another lookup after the page is sent (lib/covers.ts).
   after(() => fillMissingCovers().catch(() => {}));
   const home = await getClubHome();
-  if (!home) redirect("/start");
+  // Not in a club yet (a first visit to book-it.club): the landing page.
+  if (!home) return <Landing />;
   const { club, me, hosts, memberCount, meeting, founder, hadMeetings } = home;
   const sb = (await getServerSupabase())!;
   const [d, clubs, recent] = await Promise.all([
