@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
-import { AppBar } from "@/components/AppBar";
+import { MEET_PARTS, Toggle } from "@/components/Toggle";
 import { Avatar } from "@/components/Avatar";
 import { BringForm } from "@/components/BringForm";
 import { Card } from "@/components/Card";
 import { Gate } from "@/components/Gate";
 import { LiveRefresh } from "@/components/home/LiveRefresh";
 import { getClubHome } from "@/lib/club";
-import { shortDay } from "@/lib/dates";
+import { monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { dietNote, type DietRow } from "@/lib/diet";
 import { getServerSupabase } from "@/lib/supabase/server";
 
-export const metadata = { title: "Bring list · Book It" };
+export const metadata = { title: "Bring list · Meet · Book It" };
 export const dynamic = "force-dynamic";
 const WORDS = ["No one", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
@@ -29,17 +29,19 @@ export default async function BringPage() {
   ]);
   const by = new Map(((claims.data ?? []) as { member_id: string; text: string }[]).map((c) => [c.member_id, c.text]));
   const n = hosts.filter((h) => by.has(h.id)).length;
-  const where = `${shortDay(meeting.starts_at, club.timezone)}${meeting.place ? ` at ${meeting.place}` : ""}`;
+  const where = `${shortDay(meeting.starts_at, club.timezone)} at ${timeOfDay(meeting.starts_at, club.timezone)}${meeting.place ? `, ${meeting.place}` : ""}`;
 
   return (
-    <main className="slim">
+    <main className="wide tabpage meet-bring">
       <LiveRefresh meetingId={meeting.id} />
-      <AppBar back={{ href: "/", label: "home" }} />
-      <div className="illo" style={{ backgroundImage: "url(/assets/illo/bring.webp)" }} aria-hidden="true" />
       <div className="stack">
         <p className="mono">{where}</p>
-        <h1>{n ? `${WORDS[n] ?? n} ${n === 1 ? "is" : "are"} bringing treats` : "Who’s bringing what"}</h1>
+        <h1>Meet</h1>
+        <p>The vote for {monthAfter(meeting.starts_at, club.timezone)}’s book, and who’s bringing what.</p>
       </div>
+      <Toggle label="Meet" items={MEET_PARTS} current="bring" />
+      <div className="illo" style={{ backgroundImage: "url(/assets/illo/bring.webp)" }} aria-hidden="true" />
+      <h2 className="sech">{n ? `${WORDS[n] ?? n} ${n === 1 ? "is" : "are"} bringing treats` : "Who’s bringing what"}</h2>
       <Card className="claims" aria-label="Who’s bringing what">
         <ul>
           {hosts.map((h) => (

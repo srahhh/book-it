@@ -6,15 +6,15 @@ import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import { Avatar } from "../Avatar";
 import { TextLink } from "../TextLink";
 import { Plus, Trash } from "../icons";
-import { STICKERS, STICKER_NAME, StickerIcon, type StickerKey } from "./stickers";
+import { STICKERS, STICKER_LABEL, StickerIcon, type StickerKey } from "./stickers";
 
 export type Note = {
-  id: string; kind: "insight" | "quote"; page: number | null; text: string;
+  id: string; kind: "insight" | "quote"; page: number | null; text: string; tags: StickerKey[];
   author: string; avatar: string | null; mine: boolean;
   stickers: { key: StickerKey; count: number; mine: boolean }[];
 };
 
-/** One note: who wrote it, the note, stickers anyone can toggle, and delete for your own. */
+/** One note: who wrote it, the note and the reactions they tagged it with, reactions anyone can toggle, and delete for your own. */
 export function NoteCard({ note, meId }: { note: Note; meId: string }) {
   const router = useRouter();
   const [stickers, setStickers] = useState(note.stickers);
@@ -52,16 +52,21 @@ export function NoteCard({ note, meId }: { note: Note; meId: string }) {
         <Avatar avatarKey={note.avatar} name={note.author} size="sm" />
         <div><h3>{note.mine ? "You" : note.author}</h3><span className="mono">{kind}</span></div>
       </div>
-      <p className="q">{note.kind === "quote" ? `“${note.text}”` : note.text}</p>
+      {note.text ? <p className="q">{note.kind === "quote" ? `“${note.text}”` : note.text}</p> : null}
+      {note.tags.length ? (
+        <ul className="mytags" aria-label={note.mine ? "Your reactions" : `${note.author}’s reactions`}>
+          {note.tags.map((t) => <li key={t} className="mytag"><StickerIcon k={t} />{STICKER_LABEL[t]}</li>)}
+        </ul>
+      ) : null}
       <div className="row between" style={{ flexWrap: "nowrap", alignItems: "center" }}>
         <div className="stickers">
           {stickers.map((s) => (
             <button key={s.key} type="button" className="st" aria-pressed={s.mine} onClick={() => toggle(s.key)}
-              aria-label={`${STICKER_NAME[s.key]}, ${s.count}`}>
+              aria-label={`${STICKER_LABEL[s.key]}, ${s.count}`} title={STICKER_LABEL[s.key]}>
               <StickerIcon k={s.key} /><span>{s.count}</span>
             </button>
           ))}
-          <button type="button" className="st add" aria-expanded={picker} aria-controls={`pick-${note.id}`} aria-label="Add a sticker" onClick={() => setPicker((p) => !p)}>
+          <button type="button" className="st add" aria-expanded={picker} aria-controls={`pick-${note.id}`} aria-label="Add a reaction" onClick={() => setPicker((p) => !p)}>
             <Plus size={18} stroke={1.3} />
           </button>
         </div>
@@ -77,10 +82,10 @@ export function NoteCard({ note, meId }: { note: Note; meId: string }) {
         ) : null}
       </div>
       {picker ? (
-        <div className="stickers" id={`pick-${note.id}`} role="group" aria-label="Stickers">
+        <div className="stickers labeled" id={`pick-${note.id}`} role="group" aria-label="React with">
           {STICKERS.map((k) => (
-            <button key={k} type="button" className="st" aria-pressed={!!stickers.find((s) => s.key === k)?.mine} aria-label={STICKER_NAME[k]} onClick={() => toggle(k)}>
-              <StickerIcon k={k} />
+            <button key={k} type="button" className="st lab" aria-pressed={!!stickers.find((s) => s.key === k)?.mine} onClick={() => toggle(k)}>
+              <StickerIcon k={k} /><span>{STICKER_LABEL[k]}</span>
             </button>
           ))}
         </div>

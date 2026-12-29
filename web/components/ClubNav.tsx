@@ -1,38 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { WideLogo } from "./Brand";
+import { ClubTabs } from "./ClubTabs";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // Which tab lights up for each route (the prototype's data-tab lists).
 const TABS = [
   { href: "/", label: "Home", match: ["/"] },
-  { href: "/vote", label: "Vote", match: ["/vote", "/rank", "/count", "/history"] },
-  { href: "/bring", label: "Bring", match: ["/bring"] },
-  { href: "/notes", label: "Notes", match: ["/notes"] },
+  { href: "/meet", label: "Meet", match: ["/meet", "/vote", "/bring"] },
+  { href: "/books", label: "Books", match: ["/books", "/notes", "/vote/history"] },
 ];
 const FOOT = [
+  { href: "/profile", label: "Your profile", match: ["/profile", "/picture", "/another"] },
   { href: "/club", label: "Club", match: ["/club"] },
-  { href: "/profile", label: "Your profile", match: ["/profile"] },
 ];
 
-const isOn = (path: string, match: string[]) =>
-  match.some((m) => (m === "/" ? path === "/" : path === m || path.startsWith(m + "/")));
+// How closely a route matches: the longest prefix wins, so /vote/history is Books, not Meet.
+const score = (path: string, match: string[]) =>
+  Math.max(-1, ...match.map((m) => (m === "/" ? (path === "/" ? 1 : -1) : path === m || path.startsWith(m + "/") ? m.length : -1)));
+const best = (path: string) => {
+  let top = -1, href: string | null = null;
+  for (const t of [...TABS, ...FOOT]) { const s = score(path, t.match); if (s > top) { top = s; href = t.href; } }
+  return href;
+};
 
 /**
- * One nav, two layouts: a glass tab bar stuck to the bottom on phones and tablets,
- * a left sidebar (logo, club name, tabs, then Club and Your profile) from 960px.
+ * One nav, two layouts: a glass tab bar (Home, Meet, Books) stuck to the bottom on phones and tablets,
+ * a left sidebar from 960px: the tabs, then Your profile and Club, and the club switcher at the bottom
+ * when you're in more than one club.
  *
  * One yellow pill marks where you are. On the bar it slides to the tab you tap, and you can
  * press and drag along the bar: the pill follows your finger, and letting go opens that tab.
  * In the sidebar the same pill slides up and down, Club and Your profile included.
  */
-export function ClubNav({ clubName }: { clubName?: string }) {
+export function ClubNav({ clubs, currentClubId }: { clubs: { clubId: string; name: string; needsYou: boolean }[]; currentClubId?: string }) {
   const path = usePathname();
   const router = useRouter();
-  const current = TABS.findIndex((t) => isOn(path, t.match));
-  const currentHref = [...TABS, ...FOOT].find((t) => isOn(path, t.match))?.href ?? null;
+  const currentHref = best(path);
+  const current = TABS.findIndex((t) => t.href === currentHref);
 
   // pending: where we're on our way to (shown before the page arrives); drag: where the finger is.
   const [pending, setPending] = useState<string | null>(null);
@@ -111,10 +117,6 @@ export function ClubNav({ clubName }: { clubName?: string }) {
   return (
     <nav ref={nav} className="tabs" aria-label="Club">
       <span ref={sidePill} className="side-pill" aria-hidden="true" hidden />
-      <Link className="side-only side-logo" href="/" aria-label="Book It home">
-        <WideLogo />
-      </Link>
-      {clubName ? <p className="side-only side-club mono">{clubName}</p> : null}
       <div
         ref={track}
         className={drag !== null ? "tab-track dragging" : "tab-track"}
@@ -143,13 +145,19 @@ export function ClubNav({ clubName }: { clubName?: string }) {
           key={t.href}
           href={t.href}
           className={i === 0 ? "side-only side-gap" : "side-only"}
-          aria-current={isOn(path, t.match) ? "page" : undefined}
+          aria-current={t.href === currentHref ? "page" : undefined}
           data-lit={t.href === shownHref ? "" : undefined}
           onClick={() => { if (t.href !== currentHref) setPending(t.href); }}
         >
           {t.label}
         </Link>
       ))}
+      {currentClubId && clubs.length > 1 ? <div className="side-only side-clubs"><ClubTabs clubs={clubs} currentId={currentClubId} /></div> : null}
+      {/* the grey book's spine dips into the top of the menu, like the strip on phones */}
+      <svg className="side-only side-dip" viewBox="0 0 273 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <rect width="273" height="36" fill="currentColor" />
+        <path transform="translate(0 16)" fill="var(--side)" d="M0 0L122.49 0C129.65 0 136.3 3.48 140.01 9.18L143.14 13.98L146.27 9.18C149.99 3.48 156.63 0 163.8 0L273 0L273 20.33L0 20.33Z" />
+      </svg>
     </nav>
   );
 }

@@ -7,6 +7,7 @@ import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import type { OptionBook } from "@/lib/vote";
 import { Avatar } from "../Avatar";
 import { Cover } from "../Cover";
+import { OptionTalk, type Talk } from "./OptionTalk";
 import { TextLink } from "../TextLink";
 import { ExternalLink, Trash } from "../icons";
 
@@ -25,8 +26,9 @@ function linkOut(b: OptionBook["book"]) {
 }
 
 /** A book on the shortlist: cover, title, author and pages, genre, summary, the host's note, and a link out. */
-export function BookCard({ option, hostName, hostAvatar, canRemove }: {
+export function BookCard({ option, hostName, hostAvatar, canRemove, meId, isHost, talk, settled }: {
   option: OptionBook; hostName: string; hostAvatar: string | null; canRemove: boolean;
+  meId: string; isHost: boolean; talk: Talk; settled: boolean;
 }) {
   const router = useRouter();
   const b = option.book;
@@ -61,6 +63,7 @@ export function BookCard({ option, hostName, hostAvatar, canRemove }: {
       {option.note ? (
         <p className="note"><Avatar avatarKey={option.addedBy ? option.addedByAvatar : hostAvatar} name={option.addedBy ?? hostName} size="sm" /><span><b>{option.addedBy ?? hostName} says:</b> {option.note}</span></p>
       ) : null}
+      <OptionTalk optionId={option.id} title={b.title} meId={meId} isHost={isHost} hostName={hostName} talk={talk} settled={settled} />
       <div className="row between">
         <TextLink href={out.href} external icon={<ExternalLink />}>View on {out.site}<span className="sr-only"> (opens in a new tab)</span></TextLink>
         {canRemove ? (

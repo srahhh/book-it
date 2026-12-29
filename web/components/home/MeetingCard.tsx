@@ -30,7 +30,7 @@ export type MeetingCardProps = {
   edit: { date: string; time: string; place: string; placeHint: string };
 };
 
-/** The next meeting on Home: pill and RSVP count, date, time and place, the art with RSVP, then the links. */
+/** The next meeting on Home: pill and cover, date, time and place with the RSVP count, the art with RSVP, then the links. */
 export function MeetingCard(p: MeetingCardProps) {
   const { answer, err, pick, line } = useRsvp(p.meetingId, p.memberId, p.rsvp.mine, p.rsvp.inCount);
   const [msg, setMsg] = useState("");
@@ -63,16 +63,14 @@ export function MeetingCard(p: MeetingCardProps) {
   return (
     <section className="hero" aria-labelledby="hero-h">
       <div className="top-row">
-        <div className="row" style={{ gap: 12 }}>
-          <span className="pill">{p.pill}</span>
-          {now ? null : <span className="rsvpn" aria-live="polite">{line}</span>}
-        </div>
+        <span className="pill">{p.pill}</span>
         {p.cover ? (p.notesHref
           ? <Link href={p.notesHref} className="tobook" aria-label={`${p.cover.title}: notes`}><Cover title={p.cover.title} src={p.cover.src} width={48} /></Link>
           : <Cover title={p.cover.title} src={p.cover.src} width={48} />) : null}
       </div>
       <h2 className="date" id="hero-h"><span className="upn">{now ? "Happening now" : "Up next"}</span>{p.day}</h2>
-      <p className="det small">{p.det}</p>
+      <p className="det small">{p.det}{now ? null : <> <span aria-live="polite">{line}.</span></>}</p>
+      {now ? null : <div className="rsvp-side"><RsvpChips answer={answer} pick={pick} /></div>}
       <div className="art">{/* The looping snow scene (Figma: Seedance hero). The poster is the still, for reduced motion and before it loads. */}<video className="art-vid" autoPlay muted loop playsInline preload="metadata" poster="/assets/illo/hero-poster.webp" aria-hidden="true" tabIndex={-1}><source src="/assets/illo/hero.mp4" type="video/mp4" /></video>{now ? null : <RsvpChips answer={answer} pick={pick} />}</div>
       {err ? <p className="small error" role="alert">{err}</p> : null}
       {now ? null : (

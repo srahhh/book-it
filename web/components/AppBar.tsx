@@ -8,6 +8,7 @@ type Props = {
   back?: { href: string; label: string };
   avatarKey?: string | null;
   name?: string;
+  className?: string;
 };
 
 /**
@@ -15,9 +16,9 @@ type Props = {
  * or your picture (to Profile) on the right. The logo here only shows on wide screens for pages without the sidebar.
  * On desktop the sidebar carries the logo and profile, so the bar only shows when there's a back link.
  */
-export function AppBar({ back, avatarKey, name = "You" }: Props) {
+export function AppBar({ back, avatarKey, name = "You", className }: Props) {
   return (
-    <header className="appbar">
+    <header className={className ? `appbar ${className}` : "appbar"}>
       <Link className="wordmark" href="/" aria-label="Book It home">
         <Logo className="logo" />
       </Link>

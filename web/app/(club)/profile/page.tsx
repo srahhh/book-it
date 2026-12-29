@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 type Book = { id: string; title: string; author: string | null; cover_url: string | null };
 
-/** Your profile: name and picture (this club), favorites (this club), dietary and reminders (all your clubs), your clubs' order. */
+/** Your profile: name and picture (this club), your star ratings (this club), dietary and reminders (all your clubs), your clubs' order. */
 export default async function ProfilePage() {
   const home = await getClubHome();
   if (!home) redirect("/start");
@@ -31,7 +31,7 @@ export default async function ProfilePage() {
     sb.from("members").select("joined_at").eq("id", me.id).single(),
     sb.from("past_reads").select("book:books(id, title, author, cover_url)").eq("club_id", club.id)
       .order("read_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
-    sb.from("favorites").select("book_id").eq("member_id", me.id),
+    sb.from("ratings").select("book_id, stars").eq("member_id", me.id),
   ]);
   const clubs = ((mine ?? []) as unknown as { person_id: string; member: { id: string; club: { id: string; name: string } } }[]);
   const personId = clubs[0]?.person_id;
@@ -55,7 +55,7 @@ export default async function ProfilePage() {
       <ProfileEditor clubId={club.id} personId={personId ?? ""} memberId={me.id} name={me.name}
         dietary={settings?.dietary ?? []} remind={settings?.remind ?? []}
         shelf={((shelf ?? []) as unknown as { book: Book }[]).map((r) => r.book)}
-        favorites={(favs ?? []).map((f) => f.book_id as string)} />
+        stars={Object.fromEntries((favs ?? []).map((f) => [f.book_id as string, f.stars as number]))} />
       <MyClubs currentClubId={club.id} clubs={clubs.map((c) => ({ memberId: c.member.id, clubId: c.member.club.id, name: c.member.club.name }))} />
       <PrivacyLink />
     </main>

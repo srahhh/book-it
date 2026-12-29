@@ -1,13 +1,32 @@
-// The 12 note stickers, drawn as line icons like the Figma file (paths from the prototype's STICON).
-export const STICKERS = ["heart", "sparkle", "hundred", "fire", "point", "cry", "laugh", "meh", "quote", "wine", "book", "star"] as const;
+// The note reactions, drawn as line icons like the Figma file (paths from the prototype's STICON).
+// Each has a label ("Cried so hard"); reactions show with their labels where there's room.
+export const STICKERS = ["heart", "sparkle", "hundred", "fire", "point", "cry", "laugh", "wild", "ohmy", "dizzy", "hawt", "mind", "meh", "quote", "wine", "book", "star"] as const;
 export type StickerKey = (typeof STICKERS)[number];
 
 export const STICKER_NAME: Record<StickerKey, string> = {
   heart: "Heart", sparkle: "Sparkles", hundred: "100", fire: "Fire", point: "Pointing up", cry: "Crying",
   laugh: "Laughing", meh: "Meh", quote: "Quote", wine: "Wine", book: "Book", star: "Star",
+  wild: "Wide eyes", ohmy: "Sweat smile", dizzy: "Dizzy", hawt: "Hot face", mind: "Mind blown",
 };
 
+/** What each reaction says, shown beside its icon. */
+export const STICKER_LABEL: Record<StickerKey, string> = {
+  heart: "Loved this", sparkle: "Beautiful writing", hundred: "So true", fire: "Hot take", point: "This part",
+  cry: "Cried so hard", laugh: "Laughed out loud", meh: "Not for me", wild: "Wild", ohmy: "Oh my",
+  dizzy: "What is happening", hawt: "Hawt", mind: "Mind blown", quote: "Quote of the book",
+  wine: "Discuss over wine", book: "Couldn’t put it down", star: "Favorite moment",
+};
+
+/** Reactions you can tag your own note with ("So true" is for agreeing with someone else). */
+export const TAGS = STICKERS.filter((k) => k !== "hundred");
+export const isSticker = (k: string): k is StickerKey => (STICKERS as readonly string[]).includes(k);
+
 const PATH: Record<StickerKey, string> = {
+  wild: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM10.6 10.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM16.6 10.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM10.8 15.6h2.4",
+  ohmy: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM8.5 13.5a4 4 0 0 0 7 0M7.8 10.2l1.4-1.2 1.4 1.2M13.4 10.2l1.4-1.2 1.4 1.2M20.5 2.5c-.9 1.3-1.4 2.1-1.4 2.8a1.4 1.4 0 0 0 2.8 0c0-.7-.5-1.5-1.4-2.8z",
+  dizzy: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM8 8.8l2.4 2.4M10.4 8.8L8 11.2M13.6 8.8l2.4 2.4M16 8.8l-2.4 2.4M8.5 15.5c1-.8 2-.8 3 0s2 .8 3 0",
+  hawt: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM8.3 10h2.2M13.5 10h2.2M8.5 13.5h7M10.5 13.5v2a1.5 1.5 0 0 0 3 0v-2",
+  mind: "M19 14.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM12 2v3M7.3 3.4l1.4 2.4M16.7 3.4l-1.4 2.4M9.5 13.5h.01M14.5 13.5h.01M10.8 17.5h2.4",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
   quote: "M9 7c-2 1-3 3-3 6v3h4v-4H8c0-2 .6-3 2-4M17 7c-2 1-3 3-3 6v3h4v-4h-2c0-2 .6-3 2-4",
   wine: "M12 11.5a3.5 3.5 0 0 0 3.5-3.5L16 3H8l.5 5a3.5 3.5 0 0 0 3.5 3.5zm0 0V20M8 21h8",
