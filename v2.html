@@ -932,6 +932,11 @@ main { padding-top: calc(var(--topper) + 18px); }
 .rcover:focus-visible,.tlink:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 /* desktop: every page starts at the same left edge beside the sidebar, whatever its width */
 @media (min-width:960px){ .app.side main{padding-left:64px;padding-right:max(64px, calc(100% - var(--w) - 64px))} }
+/* Books on desktop: use the whole width out to the page margin */
+@media (min-width:960px){
+  .app.side main.full{padding-right:64px}
+  main.full .shelf[style*="--cols"]{grid-template-columns:repeat(var(--cols),minmax(0,1fr)) !important}
+}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1210,7 +1215,8 @@ const PLUS = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
 function shelf(){
   const key = b => b.t.replace(/^(the|a|an) /i, '');
   const list = S.sort === 'az' ? [...PAST].sort((a,b) => key(a).localeCompare(key(b))) : S.sort === 'liked' ? [...PAST].sort((a,b) => rating(b.t).avg - rating(a.t).avg) : S.sort === 'hated' ? [...PAST].sort((a,b) => rating(a.t).avg - rating(b.t).avg) : PAST;
-  const per = matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
+  const fullCols = route === 'books' && innerWidth >= 960 ? (innerWidth >= 1700 ? 8 : innerWidth >= 1380 ? 6 : innerWidth >= 1180 ? 5 : 4) : 0;   // Books on desktop runs edge to edge: two full rows a page
+  const per = fullCols ? fullCols * 2 : matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between shelfbar">
       <div class="row" style="gap:10px 20px"><div class="sortsel"><span class="lbl2" id="sort-lbl">Sort</span><div class="sortwrap"><button class="sortbtn" data-act="sortopen" aria-haspopup="listbox" aria-expanded="${!!S.sortOpen}" aria-labelledby="sort-lbl sort-val"><span id="sort-val">${SORTS.find(x => x[0] === S.sort)[1]}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
@@ -1218,7 +1224,7 @@ function shelf(){
       <button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button></div>
       ${S.adding ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}
     </div>
-    <div class="shelf">${list.slice(S.shelfPage*per, S.shelfPage*per+per).map(b => S.editShelf
+    <div class="shelf" ${fullCols ? `style="--cols:${fullCols}"` : ''}>${list.slice(S.shelfPage*per, S.shelfPage*per+per).map(b => S.editShelf
       ? `<div class="tile">${cover(b,108)}<span>${esc(b.t)}</span>${S.confirm === 'past:'+b.t
           ? `<span class="sub">Its notes go too.</span><button class="back" data-act="rmpast" data-v="${esc(b.t)}">Yes, remove</button><button class="back" data-act="cancel">Keep</button>`
           : `<button class="back" data-act="ask" data-v="past:${esc(b.t)}" aria-label="Remove ${esc(b.t)}">Remove</button>`}</div>`
@@ -1756,6 +1762,7 @@ function render(){
   if (r === 'rank') drag();
   if (r === 'club' && S.reorder) dragHosts();
   if (r === 'bring' || r === 'meet') rollIn();
+  $('#screen').classList.toggle('full', r === 'books');
   if (S.refocus){ const f = document.querySelector(S.refocus); S.refocus = null; if (f) f.focus({preventScroll:true}); }
   rollButtons($('#screen'));
 }
@@ -1773,6 +1780,7 @@ function placePill(still){
   if (pill.classList.contains('still')) requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.remove('still')));
 }
 addEventListener('resize', () => placePill(true));
+let rsz; addEventListener('resize', () => { if (route !== 'books') return; clearTimeout(rsz); rsz = setTimeout(render, 150); });
 document.fonts && document.fonts.ready.then(() => placePill(true));
 function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; S.flash = ''; S.confirm = null; S.editShelf = false; S.pasting = false; S.badLink = false; S.reorder = false; S.orderMoved = false; S.flashFor = ''; try { history.replaceState(null,'','#'+r); } catch(e){} render(); window.scrollTo(0,0); }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
