@@ -32,7 +32,7 @@ const MARK = "M0 0 L256.32 0 C305.2 0 350.54 25.52 375.91 67.31 L397.27 102.5 L4
 
 /**
  * The logo stretched to a given width (the desktop sidebar): the book's flat ends grow, its curve stays
- * the same, "book" sits on the left and "it" on the right edge. Fill the parent's width.
+ * the same, and "book it" sits under its left end (Figma: "Responsive Idea"). Fills the parent's width.
  */
 export function WideLogo({ className }: { className?: string }) {
   return (
