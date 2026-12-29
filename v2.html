@@ -937,6 +937,22 @@ main { padding-top: calc(var(--topper) + 18px); }
   .app.side main.full{padding-right:64px}
   main.full .shelf[style*="--cols"]{grid-template-columns:repeat(var(--cols),minmax(0,1fr)) !important}
 }
+/* reactions with words */
+.stickers.labeled{flex-wrap:wrap;gap:8px}
+.st.lab{gap:8px;padding:8px 14px 8px 12px;width:auto}
+.st.lab span{font-family:var(--font-ui);font-size:14px;font-weight:500}
+/* bring list: several things each */
+.mine{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--yellow,#f8d94c);font-family:var(--font-ui);font-size:15px;font-weight:500}
+.iconbtn.sm{width:28px;height:28px;font-size:18px;line-height:1}
+.addrow input{flex:1;min-width:0}
+/* shortlist talk */
+.talk{gap:12px;border-top:1px solid rgba(47,47,47,.12);padding-top:14px}
+.readby{display:flex;gap:8px;align-items:center;font-family:var(--font-ui);font-size:14px;font-weight:500}
+.talk .tc{align-items:flex-start;gap:10px} .talk .tc .av,.talk .tc img{width:28px;height:28px}
+.talk .tc p{font-size:15px}
+/* directions */
+.dirp{gap:12px;margin-top:4px}
+.dirp a.btn{text-decoration:none}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1017,6 +1033,8 @@ const linkOut = b => { if (!b.u) return {href: gr(b), site: 'Goodreads'};
   try { const h = new URL(b.u).hostname.replace(/^www\./,''); return {href: b.u, site: SITES[h] || h}; } catch (e) { return {href: gr(b), site: 'Goodreads'}; } };
 const MAX = 10;
 const me = () => S.bring.find(b => b.w === 'You');
+const myItems = () => { const m = me(); if (!m) return []; if (!m.items) m.items = m.v ? m.v.split(/, | and /) : []; return m.items; };
+const saveItems = () => { const m = me(); m.v = m.items.join(', '); };
 const ROTA = [['Priya','a2','Dec'],['Jo','a3','Jan'],['You','','Feb'],['Anastacia','a4','Mar'],['Sam','a2','Apr'],['Lena','a3','May'],['Maya','','Jun']];
 const PAST = [
   {t:'Tomorrow, and Tomorrow, and Tomorrow',a:'Gabrielle Zevin',k:'k6',h:'Maya'},{t:'James',a:'Percival Everett',k:'k1',h:'Anastacia'},{t:'Circe',a:'Madeline Miller',k:'k1',h:'Sam'},
@@ -1052,9 +1070,10 @@ const OTHERS = [ // six sealed ballots from the rest of the club
   ['woods','time','james','martyr','orbital'],['martyr','james','orbital','time','woods'],['orbital','james','martyr','woods','time']
 ];
 const EMOJI = ['😭','😂','🥲','😍','🤯','🔥','💛','👏','🍷','📚','✨','🙃'];
+const STLABEL = {heart:'Loved this', sparkle:'Beautiful writing', hundred:'So true', fire:'Hot take', point:'This part', cry:'Cried so hard', laugh:'Laughed out loud', meh:'Not for me', quote:'Quote of the book', wine:'Discuss over wine', book:"Couldn't put it down", star:'Favorite moment'};
 const STICKERS = ['heart','sparkle','hundred','fire','point','cry','laugh','meh','quote','wine','book','star'];   // ❤️ ✨ 💯 🔥 ☝️ 😭 🤣 😕 ❝ 🍷 📖 ⭐
 
-S.myStars = Object.fromEntries([...S.favs].map(t => [t, 5])); S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
+S.optc = {[S.list[0]]: [{w:'Jo', x:'Read it last spring. Slow start, but I would happily talk about it again.', read:true}]}; S.myStars = Object.fromEntries([...S.favs].map(t => [t, 5])); S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
@@ -1072,6 +1091,16 @@ const WORDS = ['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nin
 const ICAL = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M5 6h14v13H5zM5 10h14M9 4v4M15 4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICOPY = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const IPEN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M14 7l3 3M4 20l4-1L19 8l-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const touch = () => matchMedia('(pointer: coarse)').matches || innerWidth < 960;   // directions are a phone thing
+const IPIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.6"/></svg>';
+const addrKey = () => 'bk-addr-' + host();
+const savedAddr = () => { try { return localStorage.getItem(addrKey()) || ''; } catch(e){ return ''; } };
+const mapsUrl = q => (/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(q);
+function dirPanel(){ if (!S.dirOpen) return ''; const h = host(), a = savedAddr();
+  return `<div class="card flat stack dirp">${a ? `<p class="lbl2">${esc(h)}'s place</p><p>${esc(a)}</p><div class="row" style="gap:16px;align-items:center"><a class="btn p" href="${mapsUrl(a)}" target="_blank" rel="noopener">Open in Maps</a><button class="back" data-act="dirclear">Change</button></div><p class="sub">Saved on this phone only. Book It never sees it.</p>`
+  : `<p class="lbl2">Find ${esc(h)}'s place</p><p class="sub">Book It doesn't keep anyone's address. Use what's already in your phone.</p>
+    <div class="row" style="gap:10px"><button class="btn" data-act="dirpick">Pick ${esc(h)} from contacts</button><a class="btn" href="${mapsUrl(h)}" target="_blank" rel="noopener">Search Maps for ${esc(h)}</a></div>
+    <div class="stack" style="gap:8px"><label for="dir-in" class="lbl2">Or type it in</label><div class="row addrow" style="flex-wrap:nowrap"><input type="text" id="dir-in" autocomplete="street-address" placeholder="Street address"><button class="btn" data-act="dirsave">Save</button></div><p class="sub">Saved on this phone only, for next time.</p></div>`}</div>`; }
 const lk = (act, label, icon, v='') => `<button class="back lk" data-act="${act}"${v?` data-v="${v}"`:''}>${label}<span class="ib">${icon}</span></button>`;
 const sv = (d, w=14, sw=1.4) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ITRASH = sv('M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v6M14 11v6', 18);
@@ -1153,7 +1182,8 @@ function hero(mode){
     <div class="art"><video class="art-vid" autoplay muted loop playsinline preload="metadata" poster="assets/illo/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="assets/illo/hero.mp4" type="video/mp4"></video>${mode === 'reminder' ? '' : `<div class="row rsvp" role="group" aria-label="Are you coming?">
       ${[['in','I\'m in'],['maybe','Maybe'],['out','Can\'t make it']].map(([k,l]) => `<button class="chip" data-act="rsvp" data-v="${k}" aria-pressed="${S.rsvp===k}">${l}</button>`).join('')}
     </div>`}</div>
-    ${mode === 'reminder' ? '' : `<div class="links">${lk('cal','Add to calendar',ICAL)}${lk('tell','Copy details',ICOPY)}${m.reading ? lk('open','Add notes',IPEN,esc(m.reading.t)) : ''}</div>
+    ${mode === 'reminder' ? '' : `<div class="links">${lk('cal','Add to calendar',ICAL)}${lk('tell','Copy details',ICOPY)}${touch() ? lk('dir','Directions',IPIN) : ''}${m.reading ? lk('open','Add notes',IPEN,esc(m.reading.t)) : ''}</div>
+    ${dirPanel()}
     ${S.flash ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}`}
   </section>`;
 }
@@ -1195,12 +1225,22 @@ const BOOK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-h
 const WINE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M12 11.5a3.5 3.5 0 0 0 3.5-3.5L16 3H8l.5 5a3.5 3.5 0 0 0 3.5 3.5zm0 0V20M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14 7l3 3M4 20l4-1L19 8l-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function optTalk(id){ const cs = (S.optc || {})[id] || [], read = cs.filter(c => c.read).map(c => c.w), mine = read.includes('You'), h = host();
+  return `<div class="talk stack">
+    ${read.length ? `<p class="readby"><span class="ib">${BOOK}</span>${read.map(w => w === 'You' ? 'You' : esc(w)).join(' and ')} ${read.length === 1 && read[0] !== 'You' ? 'has' : 'have'} already read this${h === 'You' && read.some(w => w !== 'You') ? '. Swap it for another option?' : ''}</p>` : ''}
+    ${cs.filter(c => c.x).map(c => `<div class="author tc">${avatar(c.w)}<p><b>${c.w === 'You' ? 'You' : esc(c.w)}</b> ${esc(c.x)}</p></div>`).join('')}
+    <div class="row" style="gap:10px">${h === 'You' ? '' : `<button class="chip" data-act="readit" data-v="${id}" aria-pressed="${mine}">${mine ? "You've read it" : "I've read this"}</button>`}
+      <button class="chip" data-act="optc" data-v="${id}" aria-expanded="${S.optOpen === id}">Comment</button></div>
+    ${S.optOpen === id ? `<div class="stack" style="gap:8px"><label class="sr" for="oc-${id}">Your comment on ${esc(BOOKS[id].t)}</label><textarea id="oc-${id}" rows="2" placeholder="Heard it's slow, but the ending is worth it"></textarea><button class="btn p" style="align-self:flex-start" data-act="optpost" data-v="${id}">Post</button></div>` : ''}
+    ${S.readFlash === id ? `<p class="sub" role="status">Got it. We let ${esc(h)} know, in case they'd rather swap it before the vote.</p>` : ''}
+  </div>`; }
 function bookCard(id, rm){ const b = BOOKS[id]; return `
     <article class="card ${b.k==='k3'||b.k==='k5'?'b':b.k==='k1'||b.k==='k4'?'y':''} stack" id="book-${id}" tabindex="-1">
       <div class="book">${cover(b,84)}<div class="stack"><h3>${esc(b.t)}</h3><p class="sub">${esc(b.a)} · ${b.p} pages</p><span><span class="genre tilt ${gcls(b.g)}">${b.g}</span></span></div></div>
       ${b.b ? `<div class="stack" style="gap:6px"><p class="blurb ${S.more[id]?'open':''} ${b.sh?'has-sh':''}" id="bl-${id}">${esc(S.more[id] || !b.sh ? b.b : b.sh)}</p>
         ${b.b.length > 200 || b.sh ? `<button class="back" style="align-self:flex-start;padding:0" data-act="more" data-v="${id}" aria-expanded="${!!S.more[id]}" aria-controls="bl-${id}">${S.more[id]?'Less':'More'}</button>` : ''}</div>` : ''}
       ${b.n?`<p class="note">${avatar(host())}<span><b>${host()} says:</b> ${esc(b.n)}</span></p>`:''}
+      ${optTalk(id)}
       <div class="row between">${(l => `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener"><span class="u">View on ${esc(l.site)}</span><span class="ib">${IEXT}</span><span class="sr"> (opens in a new tab)</span></a>`)(linkOut(b))}
       ${rm?`<button class="iconbtn" data-act="rm" data-v="${id}" aria-label="Remove ${esc(b.t)} from the shortlist">${ITRASH}</button>`:''}</div>
     </article>`; }
@@ -1326,6 +1366,7 @@ rank: () => S.ranked && !S.editing ? `
   <ol class="rank" id="rank">${S.order.map(id => { const b = BOOKS[id]; return `
     <li data-id="${id}">${cover(b,44)}<div class="t"><h3>${esc(b.t)}</h3><span class="genre ${gcls(b.g)}">${b.g}</span></div>
     <div class="mv"><button data-mv="-1" aria-label="Move ${esc(b.t)} up">${IUP}</button><button data-mv="1" aria-label="Move ${esc(b.t)} down">${IDOWN}</button></div></li>`}).join('')}</ol>
+  <p class="sub">Already read one, or have a thought on it? <button class="back" data-go="shortlist">Comment on the shortlist</button></p>
   <button class="btn wide" data-act="seal">Seal my ballot</button>`,
 
 reveal: () => {
@@ -1359,10 +1400,11 @@ bring: () => `
     ${S.bring.map((b,i) => `<div class="claim ${i===0?'host':''}">${avatar(b.w)}<div class="what"><h3>${b.w}</h3><p class="sub ${b.v?'':'empty'}">${b.v?esc(b.v):'Nothing yet'}</p></div></div>`).join('')}
   </div>
   <div class="stack">
-    <label for="bring-in" class="lbl2" id="bring-l">What are you bringing?</label>
-    <div class="row">${['Red','White','Bubbly','Something without alcohol','Cheese','Something sweet','Bread','Ice'].map(c => `<button class="chip" data-act="pick" data-v="${c}">${c}</button>`).join('')}</div>
-    <div class="stack" style="gap:8px"><label for="bring-in" class="lbl2">Or type it</label><input type="text" id="bring-in" placeholder="Two bottles of white" value="${esc(me().v)}"></div>
-    <button class="btn wide" data-act="claim">${me().v?'Update':'Claim it'}${WINE}</button>
+    <h2 class="lbl2" id="bring-l">What are you bringing?</h2>
+    <p class="sub">Pick as many as you like. They save as you go.</p>
+    <div class="row" role="group" aria-labelledby="bring-l">${['Red','White','Bubbly','Something without alcohol','Cheese','Something sweet','Bread','Ice'].map(c => `<button class="chip" data-act="bringtog" data-v="${c}" aria-pressed="${myItems().includes(c)}">${c}</button>`).join('')}</div>
+    <div class="stack" style="gap:8px"><label for="bring-in" class="lbl2">Something else?</label><div class="row addrow" style="flex-wrap:nowrap"><input type="text" id="bring-in" placeholder="Homemade hummus"><button class="btn" data-act="bringadd">Add${PLUS}</button></div></div>
+    ${myItems().length ? `<div class="stack" style="gap:8px"><p class="lbl2">You're bringing</p><div class="row">${myItems().map((x,k) => `<span class="mine">${esc(x)}<button class="iconbtn sm" data-act="bringdel" data-i="${k}" aria-label="Remove ${esc(x)}">×</button></span>`).join('')}</div></div>` : ''}
   </div>
   <div class="card flat stack"><p class="mono">For the host</p><p>Two vegetarians and one gluten-free eater are coming. One person isn't drinking.</p></div>`,
 
@@ -1381,10 +1423,10 @@ notes: () => {
   ${S.notes.map((n,i) => `<article class="card ${i%2?'y':''} stack">
     <div class="author">${avatar(n.w)}<div><h3>${n.w}</h3><span class="mono">${n.kind}</span></div></div>
     <p class="q">${esc(n.x)}</p>
-    <div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="stickers">${n.s.map((s,j) => `<button class="st" data-act="stick" data-i="${i}" data-j="${j}" aria-pressed="${s[2]}" aria-label="${s[0]} ${s[1]}">${stIcon(s[0])}<span>${s[1]}</span></button>`).join('')}
+    <div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="stickers">${n.s.map((s,j) => `<button class="st" data-act="stick" data-i="${i}" data-j="${j}" aria-pressed="${s[2]}" aria-label="${STLABEL[s[0]] || s[0]}, ${s[1]}" title="${STLABEL[s[0]] || s[0]}">${stIcon(s[0])}<span>${s[1]}</span></button>`).join('')}
       <button class="st add" data-act="picker" data-i="${i}" aria-label="Add a sticker">${sv('M12 5v14M5 12h14',18,1.3)}</button></div>
       ${n.w==='You' ? (S.confirm==='note:'+i ? `<span class="row" style="gap:12px"><button class="back" data-act="delnote" data-i="${i}">Delete</button><button class="back" data-act="cancel">Keep</button></span>` : `<button class="iconbtn" data-act="ask" data-v="note:${i}" aria-label="Delete your note">${ITRASH}</button>`) : ''}</div>
-    ${S.picker===i?`<div class="stickers">${STICKERS.map(e => `<button class="st" data-act="addst" data-i="${i}" data-e="${e}" aria-label="${e}">${stIcon(e)}</button>`).join('')}</div>`:''}
+    ${S.picker===i?`<div class="stickers labeled" role="group" aria-label="React with">${STICKERS.map(e => `<button class="st lab" data-act="addst" data-i="${i}" data-e="${e}">${stIcon(e)}<span>${STLABEL[e]}</span></button>`).join('')}</div>`:''}
   </article>`).join('')}
   <div class="card flat stack composer">
     <div class="stack" style="gap:12px"><p class="lbl2" id="kind-l">Add a quote or a thought</p>
@@ -1835,6 +1877,13 @@ document.addEventListener('click', e => {
     case 'quickav': S.avatar = d.v; break;
     case 'saveav': if (S.pickAv) S.avatar = S.pickAv; S.pickAv = null; return go('profile');
     case 'cancelav': S.pickAv = null; return go('profile');
+    case 'dir': S.dirOpen = !S.dirOpen; S.flash = ''; break;
+    case 'dirsave': { const v = val('dir-in').trim(); if (v) try { localStorage.setItem(addrKey(), v); } catch(e){} break; }
+    case 'dirclear': try { localStorage.removeItem(addrKey()); } catch(e){} break;
+    case 'dirpick': {   // Contact Picker API where the browser has it (Chrome on Android); the address stays on the phone
+      const keep = v => { if (v) try { localStorage.setItem(addrKey(), v); } catch(e){} render(); };
+      if (navigator.contacts && navigator.contacts.select){ navigator.contacts.select(['name','address'], {multiple:false}).then(r => { const a = r[0] && r[0].address && r[0].address[0]; keep(a ? [a.addressLine && a.addressLine.join(' '), a.city, a.region].filter(Boolean).join(', ') : ''); }).catch(() => {}); return; }
+      keep('12 Maple Lane, Auburn'); S.flash = 'Prototype: this browser has no contact picker, so this pretends you picked ' + host() + "'s contact."; return; }
     case 'cal': S.flash = 'Prototype: this opens your calendar with the meeting filled in.'; break;
     case 'tell': { const m = S.meeting, msg = 'Next book club: ' + m.day + ', ' + m.time + ' at ' + m.place + '. Details: https://' + S.link;
       const done = t => { S.flash = t; render(); };
@@ -1914,6 +1963,13 @@ document.addEventListener('click', e => {
       return; }
     case 'pick': document.getElementById('bring-in').value = d.v; return;
     case 'claim': me().v = val('bring-in'); break;
+    case 'readit': { S.optc = S.optc || {}; const cs = S.optc[d.v] = S.optc[d.v] || [], f = cs.find(c => c.w === 'You' && c.read);
+      if (f){ f.read = false; S.readFlash = null; } else { const m = cs.find(c => c.w === 'You' && !c.x); m ? m.read = true : cs.push({w:'You', x:'', read:true}); S.readFlash = d.v; } break; }   // the host gets a push: "Jo has already read James"
+    case 'optc': S.optOpen = S.optOpen === d.v ? null : d.v; S.refocus = '#oc-' + d.v; break;
+    case 'optpost': { const v = val('oc-' + d.v).trim(); if (v){ S.optc = S.optc || {}; (S.optc[d.v] = S.optc[d.v] || []).push({w:'You', x:v}); } S.optOpen = null; break; }
+    case 'bringtog': { const it = myItems(), k = it.indexOf(d.v); k < 0 ? it.push(d.v) : it.splice(k, 1); saveItems(); break; }
+    case 'bringadd': { const v = val('bring-in').trim(); if (v && !myItems().includes(v)) { myItems().push(v); saveItems(); } S.refocus = '#bring-in'; break; }
+    case 'bringdel': myItems().splice(+d.i, 1); saveItems(); break;
     case 'stick': { const s = S.notes[d.i].s[d.j]; s[2] = !s[2]; s[1] += s[2] ? 1 : -1; if (s[1] < 1) S.notes[d.i].s.splice(d.j,1); break; }
     case 'picker': S.picker = S.picker === +d.i ? null : +d.i; break;
     case 'addst': { const list = S.notes[d.i].s, f = list.find(s => s[0] === d.e);
