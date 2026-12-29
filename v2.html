@@ -953,6 +953,12 @@ main { padding-top: calc(var(--topper) + 18px); }
 /* directions */
 .dirp{gap:12px;margin-top:4px}
 .dirp a.btn{text-decoration:none}
+/* reactions you add to your own note */
+.st.lab.on{background:var(--yellow,#f8d94c)}
+.st.add.lab{gap:8px;padding:8px 14px 8px 12px;width:auto}
+.st.add.lab span{font-family:var(--font-ui);font-size:14px;font-weight:500}
+.mytags{display:flex;flex-wrap:wrap;gap:8px}
+.mytag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;border:1.5px solid var(--ink);font-family:var(--font-ui);font-size:14px;font-weight:500}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1073,7 +1079,7 @@ const EMOJI = ['😭','😂','🥲','😍','🤯','🔥','💛','👏','🍷','�
 const STLABEL = {heart:'Loved this', sparkle:'Beautiful writing', hundred:'So true', fire:'Hot take', point:'This part', cry:'Cried so hard', laugh:'Laughed out loud', meh:'Not for me', quote:'Quote of the book', wine:'Discuss over wine', book:"Couldn't put it down", star:'Favorite moment'};
 const STICKERS = ['heart','sparkle','hundred','fire','point','cry','laugh','meh','quote','wine','book','star'];   // ❤️ ✨ 💯 🔥 ☝️ 😭 🤣 😕 ❝ 🍷 📖 ⭐
 
-S.optc = {[S.list[0]]: [{w:'Jo', x:'Read it last spring. Slow start, but I would happily talk about it again.', read:true}]}; S.myStars = Object.fromEntries([...S.favs].map(t => [t, 5])); S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
+S.notes.push({w:'Maya',c:'',kind:'Reaction',x:'',tags:['cry','book'],s:[['heart',1,false]]}); S.optc = {[S.list[0]]: [{w:'Jo', x:'Read it last spring. Slow start, but I would happily talk about it again.', read:true}]}; S.myStars = Object.fromEntries([...S.favs].map(t => [t, 5])); S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
@@ -1182,7 +1188,7 @@ function hero(mode){
     <div class="art"><video class="art-vid" autoplay muted loop playsinline preload="metadata" poster="assets/illo/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="assets/illo/hero.mp4" type="video/mp4"></video>${mode === 'reminder' ? '' : `<div class="row rsvp" role="group" aria-label="Are you coming?">
       ${[['in','I\'m in'],['maybe','Maybe'],['out','Can\'t make it']].map(([k,l]) => `<button class="chip" data-act="rsvp" data-v="${k}" aria-pressed="${S.rsvp===k}">${l}</button>`).join('')}
     </div>`}</div>
-    ${mode === 'reminder' ? '' : `<div class="links">${lk('cal','Add to calendar',ICAL)}${lk('tell','Copy details',ICOPY)}${touch() ? lk('dir','Directions',IPIN) : ''}${m.reading ? lk('open','Add notes',IPEN,esc(m.reading.t)) : ''}</div>
+    ${mode === 'reminder' ? '' : `<div class="links">${lk('cal','Add to calendar',ICAL)}${lk('tell','Copy details',ICOPY)}${m.reading ? lk('open','Add notes',IPEN,esc(m.reading.t)) : ''}</div>
     ${dirPanel()}
     ${S.flash ? `<p class="sub" role="status">${esc(S.flash)}</p>` : ''}`}
   </section>`;
@@ -1422,7 +1428,8 @@ notes: () => {
   ${S.notes.length ? '' : illo('notes-empty', 124) + '<p>No notes yet. Add the first line that stuck with you, or a thought you want to bring up.</p>'}
   ${S.notes.map((n,i) => `<article class="card ${i%2?'y':''} stack">
     <div class="author">${avatar(n.w)}<div><h3>${n.w}</h3><span class="mono">${n.kind}</span></div></div>
-    <p class="q">${esc(n.x)}</p>
+    ${n.x ? `<p class="q">${esc(n.x)}</p>` : ''}
+    ${(n.tags||[]).length ? `<div class="mytags">${n.tags.map(e => `<span class="mytag">${stIcon(e)}${STLABEL[e]}</span>`).join('')}</div>` : ''}
     <div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="stickers">${n.s.map((s,j) => `<button class="st" data-act="stick" data-i="${i}" data-j="${j}" aria-pressed="${s[2]}" aria-label="${STLABEL[s[0]] || s[0]}, ${s[1]}" title="${STLABEL[s[0]] || s[0]}">${stIcon(s[0])}<span>${s[1]}</span></button>`).join('')}
       <button class="st add" data-act="picker" data-i="${i}" aria-label="Add a sticker">${sv('M12 5v14M5 12h14',18,1.3)}</button></div>
       ${n.w==='You' ? (S.confirm==='note:'+i ? `<span class="row" style="gap:12px"><button class="back" data-act="delnote" data-i="${i}">Delete</button><button class="back" data-act="cancel">Keep</button></span>` : `<button class="iconbtn" data-act="ask" data-v="note:${i}" aria-label="Delete your note">${ITRASH}</button>`) : ''}</div>
@@ -1433,12 +1440,16 @@ notes: () => {
     <div class="row" role="group" aria-labelledby="kind-l">${['Insight','Quote'].map(k => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${S.noteKind===k}">${k}</button>`).join('')}</div></div>
     <div class="stack" style="gap:8px"><label for="note-in">Your note</label>
     <textarea id="note-in" rows="3" placeholder="${S.noteKind==='Quote' ? 'The line you underlined' : 'What you can\'t stop thinking about'}">${esc(S.draft)}</textarea>
-    <div class="row emo"><button class="back lk" data-act="emoji" aria-expanded="false" aria-controls="emo-row">Add an emoji<span class="ib">${sv('M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM8.5 14a4 4 0 0 0 7 0M9 10h.01M15 10h.01',14)}</span></button></div>
-    <div class="stickers" id="emo-row" role="group" aria-label="Emoji" hidden>${EMOJI.map(e => `<button class="st" data-act="putemoji" data-e="${e}" aria-label="Add ${e}">${e}</button>`).join('')}</div></div>
+    </div>
+    <div class="stack" style="gap:10px">
+      <div class="stickers" role="group" aria-label="Your reactions">${(S.tags||[]).map(e => `<button class="st lab on" data-act="tag" data-e="${e}" aria-pressed="true" aria-label="Remove ${STLABEL[e]}">${stIcon(e)}<span>${STLABEL[e]}</span></button>`).join('')}
+        <button class="st add ${(S.tags||[]).length ? '' : 'lab'}" data-act="tagpick" aria-expanded="${!!S.tagOpen}" aria-controls="tag-row" aria-label="Add a reaction">${sv('M12 5v14M5 12h14',18,1.3)}${(S.tags||[]).length ? '' : '<span>Add a reaction</span>'}</button></div>
+      ${S.tagOpen ? `<div class="stickers labeled" id="tag-row" role="group" aria-label="Reactions">${STICKERS.filter(e => !(S.tags||[]).includes(e)).map(e => `<button class="st lab" data-act="tag" data-e="${e}" aria-pressed="false">${stIcon(e)}<span>${STLABEL[e]}</span></button>`).join('')}</div>` : ''}
+      ${(S.tags||[]).length ? `<p class="sub taghint" ${S.draft.trim() ? 'hidden' : ''}>No words needed. Your reaction can go up on its own.</p>` : ''}
+    </div>
     ${S.noteKind==='Quote' ? `<div class="stack" style="gap:8px"><label for="note-page">Page (optional)</label><input type="text" id="note-page" inputmode="numeric" maxlength="5" style="max-width:120px"></div>` : ''}
-    <button class="btn wide" data-act="note">Add to the book${PENCIL}</button>
-  </div>
-  <button class="back" style="align-self:flex-start" data-go="history">Every book we've shortlisted</button>`;
+    <button class="btn wide" data-act="note">${(S.tags||[]).length && !S.draft.trim() ? 'Post my reaction' : 'Add to the book'}${PENCIL}</button>
+  </div>`;
 }
 };
 
@@ -1524,7 +1535,7 @@ function recentActivity(){
     ${rateCard}${noteCard}
     ${groups.map(({b, ns, all}) => `<div class="card stack ract">
       <div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cover(b, 44)}<div class="stack" style="gap:2px"><span class="mono">${now && b.t === now.t ? 'Reading now' : 'We read'}</span><h3>${esc(b.t)}</h3></div></div>
-      ${ns.map(n => `<div class="author ranote">${avatar(n.w)}<div class="stack" style="gap:4px"><p><b>${n.w === 'You' ? 'You' : esc(n.w)}</b> <span class="mono">${esc(n.kind)}</span></p><p class="q">${esc(n.x)}</p></div></div>`).join('')}
+      ${ns.map(n => `<div class="author ranote">${avatar(n.w)}<div class="stack" style="gap:4px"><p><b>${n.w === 'You' ? 'You' : esc(n.w)}</b> <span class="mono">${esc(n.kind)}</span></p>${n.x ? `<p class="q">${esc(n.x)}</p>` : ''}${(n.tags||[]).length ? `<div class="mytags">${n.tags.map(e => `<span class="mytag">${stIcon(e)}${STLABEL[e]}</span>`).join('')}</div>` : ''}</div></div>`).join('')}
       <button class="back lk" style="align-self:flex-start" data-act="open" data-v="${esc(b.t)}">${all === 1 ? 'See the note' : `See all ${all} notes`}${IARR}</button>
     </div>`).join('')}
     ${!groups.length && !noteCard ? `<p class="sub">No notes yet.</p>` : ''}
@@ -1980,13 +1991,19 @@ document.addEventListener('click', e => {
     case 'delnote': S.notes.splice(+d.i, 1); S.confirm = null; S.picker = null; break;
     case 'kind': S.draft = val('note-in'); S.noteKind = d.v; break;
     case 'note': { const x = val('note-in'), pg = val('note-page').replace(/\D/g,'');
-      if (x){ S.notes.push({w:'You',c:'',kind: S.noteKind==='Quote' ? (pg ? 'Quote, p. '+pg : 'Quote') : 'Insight', x, s:[]}); S.draft = ''; } break; }
+      const tags = S.tags || [];
+      if (x || tags.length){ S.notes.push({w:'You',c:'',kind: !x ? 'Reaction' : S.noteKind==='Quote' ? (pg ? 'Quote, p. '+pg : 'Quote') : 'Insight', x, tags: tags.slice(), s:[]}); S.draft = ''; S.tags = []; S.tagOpen = false; } break; }
+    case 'tagpick': S.draft = val('note-in'); S.tagOpen = !S.tagOpen; break;
+    case 'tag': { S.draft = val('note-in'); const t = S.tags = S.tags || [], k = t.indexOf(d.e); k < 0 ? t.push(d.e) : t.splice(k, 1); break; }
   }
   render();
   if (S.jump){ const el = document.getElementById(S.jump); S.jump = '';
     if (el){ el.closest('.card').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'}); el.focus({preventScroll:true}); } }
 });
 
+document.addEventListener('input', e => { if (e.target.id !== 'note-in') return; S.draft = e.target.value;   // the button says what will happen: a note, or just your reaction
+  const b = document.querySelector('.composer [data-act=note]'), hint = document.querySelector('.composer .taghint'), only = (S.tags||[]).length && !S.draft.trim();
+  if (b) b.querySelectorAll('.roll > span').forEach(x => x.textContent = only ? 'Post my reaction' : 'Add to the book'); if (hint) hint.hidden = !only; });
 document.addEventListener('change', e => { if (e.target.id === 'shelf-sort'){ S.sort = e.target.value; S.shelfPage = 0; render(); return; } if (e.target.id === 'prof-name'){ S.name = e.target.value.trim(); savedTick(document.querySelector('label[for=prof-name]')); }
   if (e.target.dataset.rank !== undefined){ moveClub(+e.target.dataset.rank, +e.target.value); render(); const sel = document.querySelector(`[data-rank="${e.target.value}"]`); if (sel) sel.focus(); savedTick(document.querySelector('.myclubs').closest('.stack').querySelector('h2')); }
   if (e.target.id === 'club-desc' && e.target.value.trim() !== S.desc){ S.desc = e.target.value.trim(); S.log.unshift(['You changed the club description','Just now']); render(); savedTick(document.querySelector('label[for=club-desc]')); }
