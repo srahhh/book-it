@@ -1017,13 +1017,17 @@ h2{letter-spacing:-.02em}
   /* happening now: the set-the-next-one banner puts its button beside the words */
   main.full .banner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;row-gap:12px;align-items:center;padding:28px 32px}
   main.full .banner>*{grid-column:1;margin:0}
-  main.full .banner>.btn{grid-column:2;grid-row:1 / span 3;min-width:240px}
+  main.full .banner>.btn{grid-column:2;grid-row:2;align-self:center;min-width:240px}
   /* nothing booked: the same two columns as the hero, art on the right */
   main.full #first-meeting{display:grid;grid-template-columns:minmax(0,457fr) minmax(0,615fr);column-gap:48px;row-gap:16px;align-items:start}
   main.full #first-meeting>*{grid-column:1;margin:0}
   main.full #first-meeting>.illo{grid-column:2;grid-row:1 / span 3;align-self:stretch;width:100%;max-width:none;height:auto;min-height:420px;aspect-ratio:615/489}
   main.full #first-meeting>h1{margin-top:8px}
 }
+/* notes: the book title sits a step above the section headings (L between XL and 28px) */
+:root{--fs-l:32px}
+@media (min-width:960px){ :root{--fs-l:38px} }
+.nbook h2{font-size:var(--fs-l) !important;line-height:1.1;letter-spacing:-.02em}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
