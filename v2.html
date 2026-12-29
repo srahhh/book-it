@@ -925,6 +925,13 @@ main { padding-top: calc(var(--topper) + 18px); }
 .rate-pick.sm .star{font-size:20px;padding:0 1px}
 .proto,.proto>span,.proto button{color:#FCFBF8 !important}
 .proto button[aria-pressed=true]:not(#tabstyle){background:var(--yellow,#f8d94c);color:#2F2F2F !important;border-color:var(--yellow,#f8d94c)}
+/* the chosen book opens its notes */
+.vote .book .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;transition:transform .2s;flex:none}
+.vote .book .rcover:hover{transform:translateY(-2px)}
+.tlink{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.rcover:focus-visible,.tlink:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+/* desktop: every page starts at the same left edge beside the sidebar, whatever its width */
+@media (min-width:960px){ .app.side main{padding-left:64px;padding-right:max(64px, calc(100% - var(--w) - 64px))} }
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1170,7 +1177,7 @@ function cards(mode, which){
   return `
   <section class="card stack vote">
     <h2>${S.official ? upFor()+"'s book" : n ? (WORDS[n]||n)+' book option'+(n===1?'':'s')+' for '+upFor() : 'Book options for '+upFor()}</h2>
-    ${S.official ? `<div class="book">${cover(BOOKS[S.official],72)}<div class="stack"><h3>${esc(BOOKS[S.official].t)}</h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre ${gcls(BOOKS[S.official].g)}">${BOOKS[S.official].g}</span></div></div>`
+    ${S.official ? `<div class="book"><button class="rcover" data-act="opennext" aria-label="Notes on ${esc(BOOKS[S.official].t)}">${cover(BOOKS[S.official],72)}</button><div class="stack"><h3><button class="tlink" data-act="opennext">${esc(BOOKS[S.official].t)}</button></h3><p class="sub">${esc(BOOKS[S.official].a)}</p><span class="mono genre ${gcls(BOOKS[S.official].g)}">${BOOKS[S.official].g}</span></div></div>`
     : n ? `<p class="sub">${host()==='You'?'You':host()} picked these. ${n>1 ? 'Rank before '+m.day+'.' : 'A vote needs at least two.'}</p>
        <div class="strip" style="--n:${Math.min(n,5)}">${S.list.map(id => `<a class="tobook" href="#shortlist" data-act="tobook" data-v="${id}" aria-label="${esc(BOOKS[id].t)} on the shortlist">${cover(BOOKS[id],72)}</a>`).join('')}</div>
        <div class="row"><button class="btn" data-go="shortlist">Explore options</button>${n<2?'':S.ranked?'<span class="mono">Your ranking is in</span>':'<button class="btn p" data-go="rank">Rank now</button>'}</div>`
@@ -1354,15 +1361,15 @@ bring: () => `
   <div class="card flat stack"><p class="mono">For the host</p><p>Two vegetarians and one gluten-free eater are coming. One person isn't drinking.</p></div>`,
 
 notes: () => {
-  const hb = S.histBook && S.histBook.t === S.noteBook && !noteSeq().some(x => x.t === S.noteBook) ? S.histBook : null;   // a pick opened from the ranked history
+  const hb = S.histBook && S.histBook.t === S.noteBook && (S.histBook.next || !noteSeq().some(x => x.t === S.noteBook)) ? S.histBook : null;   // a pick opened from the ranked history
   const seq = hb ? [hb] : noteSeq(); if (!seq.length) return gate('No books yet','Notes appear once the club has a book.','dashboard','Go to home');
   const idx = Math.max(0, seq.findIndex(b => b.t === S.noteBook)), b = seq[idx], now = S.meeting && S.meeting.reading && b.t === S.meeting.reading.t;
   S.noteBook = b.t; S.notes = S.notesBy[b.t] || (S.notesBy[b.t] = []);
   return `
-  ${head(S.notesFrom === 'books' || hb ? ['books','Books'] : ['dashboard','home'])}
+  ${head(S.notesFrom === 'books' || (hb && !hb.next) ? ['books','Books'] : S.notesFrom === 'meet' ? ['meet','Meet'] : ['dashboard','home'])}
   ${hb ? '' : `<div class="row between pager"><button class="back lk lead" data-act="nb" data-v="1" ${idx>=seq.length-1?'disabled':''} aria-label="Older book"><span class="ib">${ICHL}</span>Older</button><span class="sub">${seq.length-idx} of ${seq.length}</span><button class="back lk" data-act="nb" data-v="-1" ${idx===0?'disabled':''} aria-label="Newer book">Newer<span class="ib">${ICHR}</span></button></div>`}
-  <div class="book nbook"><div class="stack"><span class="tag">${now ? 'Reading now' : b.h ? esc(b.h)+' hosted' : 'Added by hand'}</span><h2>${esc(b.t)}</h2>${b.a?`<p class="sub">${esc(b.a)}</p>`:''}</div>${cover(b,84)}</div>
-  ${now && !S.eve ? '' : rateBlock(b)}
+  <div class="book nbook"><div class="stack"><span class="tag">${b.next ? 'Up next' : now ? 'Reading now' : b.h ? esc(b.h)+' hosted' : 'Added by hand'}</span><h2>${esc(b.t)}</h2>${b.a?`<p class="sub">${esc(b.a)}</p>`:''}</div>${cover(b,84)}</div>
+  ${(now && !S.eve) || b.next ? '' : rateBlock(b)}
   <div class="row between"><h2>What stuck with us</h2><span class="mono">${S.notes.length} ${S.notes.length===1?'note':'notes'}</span></div>
   ${S.notes.length ? '' : illo('notes-empty', 124) + '<p>No notes yet. Add the first line that stuck with you, or a thought you want to bring up.</p>'}
   ${S.notes.map((n,i) => `<article class="card ${i%2?'y':''} stack">
@@ -1801,7 +1808,8 @@ document.addEventListener('click', e => {
     case 'page': S.favPage += +d.v; break;
     case 'toggle': S[d.k] = d.v; break;
     case 'rate': { const t = d.b || S.noteBook; S.myStars = S.myStars || {}; S.myStars[t] = S.myStars[t] === +d.v ? 0 : +d.v; if (d.b && !d.quiet) S.flash2 = 'Thanks. Your stars are in.'; break; }
-    case 'open': S.noteBook = d.v; S.notesFrom = ['books','dashboard','reminder','unset'].includes(route) ? route : 'dashboard'; return go('notes', true);
+    case 'open': S.histBook = null; S.noteBook = d.v; S.notesFrom = ['books','dashboard','reminder','unset'].includes(route) ? route : 'dashboard'; return go('notes', true);
+    case 'opennext': { const b = BOOKS[S.official]; S.histBook = Object.assign({}, b, {next: true}); S.noteBook = b.t; S.notesFrom = ['books','dashboard','reminder','unset','meet'].includes(route) ? route : 'dashboard'; return go('notes', true); }
     case 'histnotes': { S.notesFrom = 'books'; S.booksTab = 'ranked'; const t = d.v; if (!noteSeq().some(x => x.t === t)) S.histBook = {t, a: d.a, h: d.h, k: 'k' + (1 + t.length % 6)}; S.noteBook = t; return go('notes', true); }
     case 'nb': { const seq = noteSeq(), i = seq.findIndex(b => b.t === S.noteBook) + +d.v; if (seq[i]) S.noteBook = seq[i].t; S.picker = null; break; }
     case 'sort': S.sort = d.v; S.shelfPage = 0; S.sortOpen = false; S.refocus = '.sortbtn'; break;
