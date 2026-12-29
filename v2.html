@@ -894,8 +894,7 @@ main { padding-top: calc(var(--topper) + 18px); }
 /* Dec 29: hero cover opens the notes; three tabs centred; sort menu */
 .hero .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;transition:transform .2s}
 .hero .rcover:hover{transform:translateY(-2px)} .hero .rcover:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.tabs{grid-template-columns:repeat(3,1fr) !important}
-.tabs a{text-align:center;justify-content:center}
+@media (max-width:959px){ .tabs{grid-template-columns:repeat(3,1fr) !important} .tabs a{text-align:center;justify-content:center} }
 .recent .nudge{border:2px solid var(--ink)}
 .recent .nudge h3{font-family:var(--font-ui);font-weight:600;font-size:17px}
 .sortsel{display:flex;align-items:center;gap:12px}
@@ -905,7 +904,7 @@ main { padding-top: calc(var(--topper) + 18px); }
 .sortbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .sortbtn svg{transition:transform .2s}
 .sortbtn:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
-.sortmenu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;list-style:none;margin:0;padding:6px;background:var(--paper,#fcfbf8);border:2px solid var(--ink);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.18);animation:sortin .16s ease-out}
+.sortmenu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;list-style:none;margin:0;padding:6px;background:var(--paper,#fcfbf8);border:2px solid #fff;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.18);animation:sortin .16s ease-out}
 .sortmenu li{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 12px;border-radius:10px;font-family:var(--font-ui);font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
 .sortmenu li svg{visibility:hidden}
 .sortmenu li[aria-selected=true]{background:var(--yellow,#f8d94c)} .sortmenu li[aria-selected=true] svg{visibility:visible}
@@ -913,17 +912,32 @@ main { padding-top: calc(var(--topper) + 18px); }
 .sortmenu li:focus-visible{box-shadow:inset 0 0 0 2px var(--ink);outline:0}
 @keyframes sortin{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.sortmenu{animation:none}}
+/* invite card while the club is small */
+.invcard{gap:16px;border:2px solid var(--ink)}
+.invcard h3{font-family:var(--font-ui);font-weight:600;font-size:17px}
+.invav{display:inline-flex;margin-right:-14px}
+.invav .av,.invav img{width:40px;height:40px;border:2px solid var(--paper,#fcfbf8);border-radius:50%}
+.invav.more{width:40px;height:40px;border-radius:50%;border:2px dashed var(--line);align-items:center;justify-content:center;background:var(--paper,#fcfbf8);margin-left:4px}
+/* your ratings on the profile */
+.myrate .tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.myrate .tcov{position:relative;background:none;border:0;padding:0;cursor:pointer;width:100%}
+.myrate .fav5{position:absolute;top:6px;left:6px;font-family:var(--font-ui);font-size:11px;font-weight:600;background:var(--yellow,#f8d94c);color:var(--ink);border-radius:999px;padding:2px 8px}
+.rate-pick.sm .star{font-size:20px;padding:0 1px}
+.proto,.proto>span,.proto button{color:#FCFBF8 !important}
+.proto button[aria-pressed=true]:not(#tabstyle){background:var(--yellow,#f8d94c);color:#2F2F2F !important;border-color:var(--yellow,#f8d94c)}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
 <body>
 <div class="status-strip" aria-hidden="true"></div>
 <nav class="proto mono" aria-label="Prototype screens">
-  <span>Screens</span>
-  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#meet">Meet (v2)</a><a href="#books">Books (v2)</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
-  <button type="button" id="tabstyle" aria-pressed="true">Tab bar: Glass</button>
+  <span>Try</span>
   <button type="button" id="demo-eve" aria-pressed="false">Day before book club: off</button>
   <button type="button" id="demo-nonotes" aria-pressed="false">No notes yet: off</button>
+  <button type="button" id="demo-small" aria-pressed="false">Small club: off</button>
+  <span style="margin-left:8px">Screens</span>
+  <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#meet">Meet (v2)</a><a href="#books">Books (v2)</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
+  <button type="button" id="tabstyle" aria-pressed="true">Tab bar: Glass</button>
   <button type="button" id="replay">Replay loading</button>
 </nav>
 <div class="app">
@@ -1028,7 +1042,7 @@ const OTHERS = [ // six sealed ballots from the rest of the club
 const EMOJI = ['😭','😂','🥲','😍','🤯','🔥','💛','👏','🍷','📚','✨','🙃'];
 const STICKERS = ['heart','sparkle','hundred','fire','point','cry','laugh','meh','quote','wine','book','star'];   // ❤️ ✨ 💯 🔥 ☝️ 😭 🤣 😕 ❝ 🍷 📖 ⭐
 
-S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
+S.myStars = Object.fromEntries([...S.favs].map(t => [t, 5])); S.notesBy = {[PAST[0].t]: S.notes, 'The God of the Woods': [{w:'Jo',c:'',kind:'Insight',x:'Halfway through and I already suspect everyone at that camp. Do not tell me anything.',s:[['heart',2,false]]}]}; S.noteBook = null;
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
@@ -1253,6 +1267,7 @@ dashboard: (mode) => `
   <div class="cols"><div class="col lead">
   ${setup()}
   ${hero(mode)}
+  ${inviteCard()}
   </div>
   ${cards(mode)}
   <div class="col side">
@@ -1422,6 +1437,16 @@ function rateBlock(b){ const mine = (S.myStars || {})[b.t] || 0, r = rating(b.t)
     <p class="sub">${starRow(r.avg)} <b>${r.avg.toFixed(1)}</b> from the club · ${r.n} ${r.n === 1 ? 'rating' : 'ratings'}</p></div>`; }
 // Home: the newest notes from the group, newest book first. Up to three; if the newest book has fewer, the
 // book before fills in under it. Each book links to all its notes.
+function inviteCard(){
+  const who = S.demoSmall ? ROTA.slice(0, 3) : ROTA;
+  if (who.length > 4 || who.length < 2 || setup()) return '';   // a brand-new club already gets the invite step in setup
+  return `<section class="card stack invcard">
+    <div class="row" style="gap:6px">${who.map(([w]) => `<span class="invav">${avatar(w)}</span>`).join('')}<span class="invav more" aria-hidden="true">${PLUS}</span></div>
+    <div class="stack" style="gap:6px"><h3>${who.length === 1 ? "It's just you so far" : `You're ${['','','two','three','four'][who.length]} so far`}</h3>
+    <p class="sub">Clubs tend to stick when there are five or more of you. Send the link to a few friends; they join in one tap.</p></div>
+    <div class="row" style="gap:16px;align-items:center"><button class="btn p" data-act="invite">Copy invite link<span class="ib">${ICOPY}</span></button>${S.flash && S.flashFor === 'invite' ? `<span class="sub" role="status">${esc(S.flash)}</span>` : ''}</div>
+  </section>`;
+}
 function recentActivity(){
   const now = S.meeting && S.meeting.reading, notesOf = t => S.demoNoNotes ? [] : (S.notesBy[t] || []);
   const groups = []; let left = 3;
@@ -1546,8 +1571,12 @@ V.profile = () => {
   ${clubTabs()}
   <div class="row" style="gap:16px;align-items:center"><button class="avbig" data-go="avatar" aria-label="Change your picture">${avImg(S.avatar||'you','xl')}</button><div class="stack" style="flex:1;gap:4px"><h1>${esc(S.name||'You')}</h1><p class="sub">${S.fresh ? 'Started the club' : 'Member since March 2025'}</p><button class="back lk" style="align-self:flex-start" data-go="avatar">Change picture<span class="ib">${IPEN}</span></button></div></div>
   <div class="stack"><label for="prof-name">Name</label><input type="text" id="prof-name" placeholder="First name is plenty" value="${esc(S.name)}"></div>
-  <div class="stack"><h2>Your Faves</h2><p class="sub">${PAST.length ? 'Only seen by you. Tap a book to add or remove a favorite.' : 'Books the club has read show up here. Pick your favorites; only you see them.'}</p>
-    <div class="shelf faves">${PAST.slice(S.favPage*6, S.favPage*6+6).map((b,k) => { const i = S.favPage*6+k; return `<button data-act="fav" data-i="${i}" aria-pressed="${S.favs.has(b.t)}">${cover(b,108)}<span>${esc(b.t)}</span>${S.favs.has(b.t)?'<span class="sr">, favorite</span>':''}</button>`; }).join('')}</div>
+  <div class="stack"><h2>Your ratings</h2><p class="sub">${PAST.length ? 'Your stars are only seen by you. The club sees the average.' : 'Books the club has read show up here, ready for your stars.'}</p>
+    ${(() => { const my = S.myStars || {}, list = [...PAST].sort((a,b) => (my[b.t]||0) - (my[a.t]||0)), page = list.slice(S.favPage*6, S.favPage*6+6);
+      return `<div class="shelf faves myrate">${page.map(b => { const v = my[b.t] || 0; return `<div class="tile">
+        <button class="tcov" data-act="open" data-v="${esc(b.t)}" aria-label="${esc(b.t)}, notes">${cover(b,108)}${v === 5 ? '<span class="fav5" aria-hidden="true">Fave</span>' : ''}</button>
+        <span class="rate-pick sm" role="radiogroup" aria-label="Your rating for ${esc(b.t)}">${[1,2,3,4,5].map(n => `<button class="star ${n <= v ? 'on' : ''}" role="radio" aria-checked="${n === v}" aria-label="${n} ${n === 1 ? 'star' : 'stars'}" data-act="rate" data-b="${esc(b.t)}" data-v="${n}" data-quiet="1">★</button>`).join('')}</span>
+        ${v ? '' : '<span class="mono">Not rated</span>'}</div>`; }).join('')}</div>`; })()}
     ${PAST.length > 6 ? `<div class="row between pager"><button class="back lk lead" data-act="page" data-v="-1" ${S.favPage===0?'disabled':''} aria-label="Previous page"><span class="ib">${ICHL}</span>Previous</button><span class="sub">Page ${S.favPage+1} of ${Math.ceil(PAST.length/6)}</span><button class="back lk" data-act="page" data-v="1" ${(S.favPage+1)*6>=PAST.length?'disabled':''} aria-label="Next page">Next<span class="ib">${ICHR}</span></button></div>` : ''}</div>
   <div class="stack"><h2>Dietary</h2>${chips('diet',['Vegetarian','Vegan','Gluten-free','No dairy','No nuts','No alcohol'])}
     <p class="sub">Only the host sees these, as a count with no names.</p></div>
@@ -1697,7 +1726,7 @@ function rollButtons(root){ root.querySelectorAll('.btn').forEach(b => { if (b.q
     w.className = 'roll'; w.innerHTML = `<span class="a">${esc(t)}</span><span class="b" aria-hidden="true">${esc(t)}</span>`; n.replaceWith(w); }); }); }
 // prototype: compare the two tab bars (remembered on this device where storage is available)
 (() => { const sw = (id, key, label) => { const b = document.getElementById(id); b.addEventListener('click', () => { S[key] = !S[key]; S.flash2 = ''; b.setAttribute('aria-pressed', String(S[key])); b.textContent = label + (S[key] ? ': on' : ': off'); if (!['dashboard','reminder','unset'].includes(route)) go('dashboard'); else render(); }); };
-  sw('demo-eve', 'eve', 'Day before book club'); sw('demo-nonotes', 'demoNoNotes', 'No notes yet'); })();
+  sw('demo-eve', 'eve', 'Day before book club'); sw('demo-nonotes', 'demoNoNotes', 'No notes yet'); sw('demo-small', 'demoSmall', 'Small club'); })();
 (() => { let v = 'glass'; try { v = localStorage.getItem('bookit-tabs') || 'glass'; } catch(e){}
   const set = g => { document.body.classList.toggle('glass', g); const b = document.getElementById('tabstyle'); if (b){ b.textContent = 'Tab bar: ' + (g ? 'Glass' : 'Classic'); b.setAttribute('aria-pressed', String(g)); } };
   set(v === 'glass');
@@ -1772,7 +1801,7 @@ document.addEventListener('click', e => {
     case 'join': S.name = val('join-name'); return go('dashboard');
     case 'page': S.favPage += +d.v; break;
     case 'toggle': S[d.k] = d.v; break;
-    case 'rate': { const t = d.b || S.noteBook; S.myStars = S.myStars || {}; S.myStars[t] = S.myStars[t] === +d.v ? 0 : +d.v; if (d.b) S.flash2 = 'Thanks. Your stars are in.'; break; }
+    case 'rate': { const t = d.b || S.noteBook; S.myStars = S.myStars || {}; S.myStars[t] = S.myStars[t] === +d.v ? 0 : +d.v; if (d.b && !d.quiet) S.flash2 = 'Thanks. Your stars are in.'; break; }
     case 'open': S.noteBook = d.v; S.notesFrom = ['books','dashboard','reminder','unset'].includes(route) ? route : 'dashboard'; return go('notes', true);
     case 'histnotes': { S.notesFrom = 'books'; S.booksTab = 'ranked'; const t = d.v; if (!noteSeq().some(x => x.t === t)) S.histBook = {t, a: d.a, h: d.h, k: 'k' + (1 + t.length % 6)}; S.noteBook = t; return go('notes', true); }
     case 'nb': { const seq = noteSeq(), i = seq.findIndex(b => b.t === S.noteBook) + +d.v; if (seq[i]) S.noteBook = seq[i].t; S.picker = null; break; }
