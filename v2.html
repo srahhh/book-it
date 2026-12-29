@@ -891,6 +891,28 @@ main { padding-top: calc(var(--topper) + 18px); }
 .hero .rsvpn{font-weight:400 !important}
 /* your picture top left on Home */
 .top .av.me{margin-left:0 !important;margin-right:auto;order:-1}
+/* Dec 29: hero cover opens the notes; three tabs centred; sort menu */
+.hero .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;transition:transform .2s}
+.hero .rcover:hover{transform:translateY(-2px)} .hero .rcover:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tabs{grid-template-columns:repeat(3,1fr) !important}
+.tabs a{text-align:center;justify-content:center}
+.recent .nudge{border:2px solid var(--ink)}
+.recent .nudge h3{font-family:var(--font-ui);font-weight:600;font-size:17px}
+.sortsel{display:flex;align-items:center;gap:12px}
+.dark .sortsel .lbl2{color:var(--paper)}
+.sortwrap{position:relative}
+.sortbtn{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-ui);font-size:15px;font-weight:500;color:var(--ink);background:var(--paper,#fcfbf8);border:2px solid var(--line);border-radius:999px;padding:10px 16px 10px 18px;cursor:pointer}
+.sortbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.sortbtn svg{transition:transform .2s}
+.sortbtn:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.sortmenu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;list-style:none;margin:0;padding:6px;background:var(--paper,#fcfbf8);border:2px solid var(--ink);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.18);animation:sortin .16s ease-out}
+.sortmenu li{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 12px;border-radius:10px;font-family:var(--font-ui);font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
+.sortmenu li svg{visibility:hidden}
+.sortmenu li[aria-selected=true]{background:var(--yellow,#f8d94c)} .sortmenu li[aria-selected=true] svg{visibility:visible}
+.sortmenu li:hover:not([aria-selected=true]),.sortmenu li:focus-visible:not([aria-selected=true]){background:#EFEDE7;outline:0}
+.sortmenu li:focus-visible{box-shadow:inset 0 0 0 2px var(--ink);outline:0}
+@keyframes sortin{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.sortmenu{animation:none}}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -900,6 +922,8 @@ main { padding-top: calc(var(--topper) + 18px); }
   <span>Screens</span>
   <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#meet">Meet (v2)</a><a href="#books">Books (v2)</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
   <button type="button" id="tabstyle" aria-pressed="true">Tab bar: Glass</button>
+  <button type="button" id="demo-eve" aria-pressed="false">Day before book club: off</button>
+  <button type="button" id="demo-nonotes" aria-pressed="false">No notes yet: off</button>
   <button type="button" id="replay">Replay loading</button>
 </nav>
 <div class="app">
@@ -1097,9 +1121,9 @@ function hero(mode){
   ${mode === 'reminder' ? `<section class="banner stack"><p class="mono">Three hours in</p><h2>Set the next one before everyone leaves</h2>
     <p>You have everyone in one room. Pick a date and host now.</p><button class="btn p" data-go="unset">Pick a date and host</button></section>` : ''}
   <section class="hero">
-    <div class="top-row"><div class="row" style="gap:12px"><span class="pill">${mode === 'reminder' ? 'Tonight' : m.pill}</span>${mode === 'reminder' ? '' : `<span class="rsvpn">${S.rsvp==='in'?(m.pill==='Just booked'?'You\'re the first one in':'You and 4 others are in'):S.rsvp==='out'?'Noted. We\'ll save you the gossip':m.pill==='Just booked'?'No replies yet':'4 are in so far'}</span>`}</div>${m.reading ? cover(m.reading, 48) : ''}</div>
+    <div class="top-row"><span class="pill">${mode === 'reminder' ? 'Tonight' : S.eve ? 'Tomorrow' : m.pill}</span>${m.reading ? `<button class="rcover" data-act="open" data-v="${esc(m.reading.t)}" aria-label="Notes on ${esc(m.reading.t)}">${cover(m.reading, 48)}</button>` : ''}</div>
     <h2 class="date"><span class="upn">${mode === 'reminder' ? 'Happening now' : 'Up next'}</span>${m.date ? m.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) : m.day}</h2>
-    <p class="det">${m.time} at ${esc(m.place)}. ${esc(m.book)}</p>
+    <p class="det">${m.time} at ${esc(m.place)}. ${esc(m.book)}${mode === 'reminder' ? '' : ' ' + (S.rsvp==='in'?(m.pill==='Just booked'?'You\'re the first one in.':'You and 4 others are in.'):S.rsvp==='out'?'Noted. We\'ll save you the gossip.':m.pill==='Just booked'?'No replies yet.':'4 are in so far.')}</p>
     <div class="art"><video class="art-vid" autoplay muted loop playsinline preload="metadata" poster="assets/illo/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="assets/illo/hero.mp4" type="video/mp4"></video>${mode === 'reminder' ? '' : `<div class="row rsvp" role="group" aria-label="Are you coming?">
       ${[['in','I\'m in'],['maybe','Maybe'],['out','Can\'t make it']].map(([k,l]) => `<button class="chip" data-act="rsvp" data-v="${k}" aria-pressed="${S.rsvp===k}">${l}</button>`).join('')}
     </div>`}</div>
@@ -1168,7 +1192,8 @@ function shelf(){
   const per = matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between shelfbar">
-      <div class="row" style="gap:10px 20px"><label class="sortsel"><span class="sr-only">Sort</span><select id="shelf-sort">${[['recent','Most recent'],['liked','Most liked'],['hated','Most hated'],['az','A to Z']].map(([k,l]) => `<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select></label>
+      <div class="row" style="gap:10px 20px"><div class="sortsel"><span class="lbl2" id="sort-lbl">Sort</span><div class="sortwrap"><button class="sortbtn" data-act="sortopen" aria-haspopup="listbox" aria-expanded="${!!S.sortOpen}" aria-labelledby="sort-lbl sort-val"><span id="sort-val">${SORTS.find(x => x[0] === S.sort)[1]}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        ${S.sortOpen ? `<ul class="sortmenu" role="listbox" aria-labelledby="sort-lbl">${SORTS.map(([k,l]) => `<li role="option" aria-selected="${S.sort===k}" tabindex="-1" data-act="sort" data-v="${k}">${l}<svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 5.5l4 4 8-8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></li>`).join('')}</ul>` : ''}</div></div>
       <button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button></div>
       ${S.adding ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}
     </div>
@@ -1322,7 +1347,7 @@ notes: () => {
   ${head(S.notesFrom === 'books' || hb ? ['books','Books'] : ['dashboard','home'])}
   ${hb ? '' : `<div class="row between pager"><button class="back lk lead" data-act="nb" data-v="1" ${idx>=seq.length-1?'disabled':''} aria-label="Older book"><span class="ib">${ICHL}</span>Older</button><span class="sub">${seq.length-idx} of ${seq.length}</span><button class="back lk" data-act="nb" data-v="-1" ${idx===0?'disabled':''} aria-label="Newer book">Newer<span class="ib">${ICHR}</span></button></div>`}
   <div class="book nbook"><div class="stack"><span class="tag">${now ? 'Reading now' : b.h ? esc(b.h)+' hosted' : 'Added by hand'}</span><h2>${esc(b.t)}</h2>${b.a?`<p class="sub">${esc(b.a)}</p>`:''}</div>${cover(b,84)}</div>
-  ${now ? '' : rateBlock(b)}
+  ${now && !S.eve ? '' : rateBlock(b)}
   <div class="row between"><h2>What stuck with us</h2><span class="mono">${S.notes.length} ${S.notes.length===1?'note':'notes'}</span></div>
   ${S.notes.length ? '' : illo('notes-empty', 124) + '<p>No notes yet. Add the first line that stuck with you, or a thought you want to bring up.</p>'}
   ${S.notes.map((n,i) => `<article class="card ${i%2?'y':''} stack">
@@ -1384,6 +1409,7 @@ V.history = () => {
 
 
 // ---------- v2: star ratings, recent activity ----------
+const SORTS = [['recent','Most recent'],['liked','Most liked'],['hated','Most hated'],['az','A to Z']];
 // everyone else's stars for each book (sample data, steady per title); yours live in S.myStars
 const STARS = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; const base = 2 + h % 4;   // 2..5
   return Array.from({length: 3 + h % 4}, (_, i) => Math.max(1, Math.min(5, base + ((h >> (i * 3)) % 3) - 1))); };
@@ -1397,19 +1423,31 @@ function rateBlock(b){ const mine = (S.myStars || {})[b.t] || 0, r = rating(b.t)
 // Home: the newest notes from the group, newest book first. Up to three; if the newest book has fewer, the
 // book before fills in under it. Each book links to all its notes.
 function recentActivity(){
+  const now = S.meeting && S.meeting.reading, notesOf = t => S.demoNoNotes ? [] : (S.notesBy[t] || []);
   const groups = []; let left = 3;
   for (const b of noteSeq()){ if (!left) break;
-    const ns = (S.notesBy[b.t] || []).slice().reverse().slice(0, left);   // notes are kept oldest first
-    if (ns.length){ groups.push({b, ns, all: (S.notesBy[b.t] || []).length}); left -= ns.length; } }
-  const now = S.meeting && S.meeting.reading;
+    const ns = notesOf(b.t).slice().reverse().slice(0, left);   // notes are kept oldest first
+    if (ns.length){ groups.push({b, ns, all: notesOf(b.t).length}); left -= ns.length; } }
+  // the day before book club: ask for stars first, then for a note, then show what people wrote
+  const rateCard = S.eve && now && !(S.myStars || {})[now.t] ? `<div class="card stack ract nudge">
+      <div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cover(now, 44)}<div class="stack" style="gap:2px"><span class="mono">Book club is tomorrow</span><h3>How many stars for ${esc(now.t)}?</h3></div></div>
+      <span class="rate-pick" role="radiogroup" aria-label="Your rating for ${esc(now.t)}">${[1,2,3,4,5].map(i => `<button class="star" role="radio" aria-checked="false" aria-label="${i} ${i === 1 ? 'star' : 'stars'}" data-act="rate" data-b="${esc(now.t)}" data-v="${i}">★</button>`).join('')}</span>
+      <p class="sub">Only the club's average shows. You can change it after you meet.</p></div>` : '';
+  const mineIn = now && notesOf(now.t).some(n => n.w === 'You');
+  const noteCard = now && !mineIn && (S.eve || !groups.length) ? `<div class="card stack ract nudge">
+      <div class="stack" style="gap:6px"><span class="mono">${S.eve ? 'Before tomorrow' : 'No notes yet'}</span><h3>${groups.length ? `Anything stick with you in ${esc(now.t)}?` : `Be the first to say something about ${esc(now.t)}`}</h3>
+      <p class="sub">A line, a quote, a question for the group. It'll be here when you meet.</p></div>
+      <button class="btn p" style="align-self:flex-start" data-act="open" data-v="${esc(now.t)}">Add a note</button></div>` : '';
   return `<section class="stack late recent">
     <div class="stack dhead" style="gap:8px"><h2>Recent activity</h2><p class="sub">The latest thoughts from the group.</p></div>
-    ${groups.length ? groups.map(({b, ns, all}) => `<div class="card stack ract">
+    ${S.flash2 ? `<p class="sub" role="status">${esc(S.flash2)}</p>` : ''}
+    ${rateCard}${noteCard}
+    ${groups.map(({b, ns, all}) => `<div class="card stack ract">
       <div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cover(b, 44)}<div class="stack" style="gap:2px"><span class="mono">${now && b.t === now.t ? 'Reading now' : 'We read'}</span><h3>${esc(b.t)}</h3></div></div>
       ${ns.map(n => `<div class="author ranote">${avatar(n.w)}<div class="stack" style="gap:4px"><p><b>${n.w === 'You' ? 'You' : esc(n.w)}</b> <span class="mono">${esc(n.kind)}</span></p><p class="q">${esc(n.x)}</p></div></div>`).join('')}
-      <button class="back lk" style="align-self:flex-start" data-act="open" data-v="${esc(b.t)}">${all > ns.length ? `See all ${all} notes` : all === 1 ? 'See the note' : `See all ${all} notes`}${IARR}</button>
-    </div>`).join('')
-    : `<p>No notes yet.${now ? ` Be the first to say something about <b>${esc(now.t)}</b>.` : ''}</p>${now ? `<button class="btn p" style="align-self:flex-start" data-act="open" data-v="${esc(now.t)}">Add a note</button>` : ''}`}
+      <button class="back lk" style="align-self:flex-start" data-act="open" data-v="${esc(b.t)}">${all === 1 ? 'See the note' : `See all ${all} notes`}${IARR}</button>
+    </div>`).join('')}
+    ${!groups.length && !noteCard ? `<p class="sub">No notes yet.</p>` : ''}
   </section>`;
 }
 // ---------- v2: Home · Meet · Books · your picture (Jenna's idea) ----------
@@ -1658,6 +1696,8 @@ function rollButtons(root){ root.querySelectorAll('.btn').forEach(b => { if (b.q
   [...b.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(n => { const t = n.textContent.trim(), w = document.createElement('span');
     w.className = 'roll'; w.innerHTML = `<span class="a">${esc(t)}</span><span class="b" aria-hidden="true">${esc(t)}</span>`; n.replaceWith(w); }); }); }
 // prototype: compare the two tab bars (remembered on this device where storage is available)
+(() => { const sw = (id, key, label) => { const b = document.getElementById(id); b.addEventListener('click', () => { S[key] = !S[key]; S.flash2 = ''; b.setAttribute('aria-pressed', String(S[key])); b.textContent = label + (S[key] ? ': on' : ': off'); if (!['dashboard','reminder','unset'].includes(route)) go('dashboard'); else render(); }); };
+  sw('demo-eve', 'eve', 'Day before book club'); sw('demo-nonotes', 'demoNoNotes', 'No notes yet'); })();
 (() => { let v = 'glass'; try { v = localStorage.getItem('bookit-tabs') || 'glass'; } catch(e){}
   const set = g => { document.body.classList.toggle('glass', g); const b = document.getElementById('tabstyle'); if (b){ b.textContent = 'Tab bar: ' + (g ? 'Glass' : 'Classic'); b.setAttribute('aria-pressed', String(g)); } };
   set(v === 'glass');
@@ -1681,6 +1721,7 @@ function render(){
   if (r === 'rank') drag();
   if (r === 'club' && S.reorder) dragHosts();
   if (r === 'bring' || r === 'meet') rollIn();
+  if (S.refocus){ const f = document.querySelector(S.refocus); S.refocus = null; if (f) f.focus({preventScroll:true}); }
   rollButtons($('#screen'));
 }
 // Move the one yellow pill under the current nav item. It slides from wherever it was; the first placement,
@@ -1701,6 +1742,11 @@ document.fonts && document.fonts.ready.then(() => placePill(true));
 function go(r, keep){ if (r === 'notes' && !keep) S.noteBook = null; route = r; S.flash = ''; S.confirm = null; S.editShelf = false; S.pasting = false; S.badLink = false; S.reorder = false; S.orderMoved = false; S.flashFor = ''; try { history.replaceState(null,'','#'+r); } catch(e){} render(); window.scrollTo(0,0); }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && h !== route){ route = h; render(); } });
 
+document.addEventListener('click', e => { if (S.sortOpen && !e.target.closest('.sortsel')){ S.sortOpen = false; render(); } }, true);
+document.addEventListener('keydown', e => { const m = e.target.closest && e.target.closest('.sortmenu'); if (!S.sortOpen) return;
+  if (e.key === 'Escape'){ S.sortOpen = false; S.refocus = '.sortbtn'; render(); return; }
+  if (m && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); const it = [...m.querySelectorAll('li')], i = it.indexOf(e.target); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); }
+  if (m && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   const jp = e.target.closest('[data-act=jump]'); if (jp){ e.preventDefault(); const el = document.querySelector(jp.getAttribute('href')); if (el) easeTo(el); return; }
   const tb = e.target.closest('[data-act=tobook]'); if (tb){ e.preventDefault(); go('shortlist'); const el = document.getElementById('book-' + tb.dataset.v);
@@ -1726,11 +1772,12 @@ document.addEventListener('click', e => {
     case 'join': S.name = val('join-name'); return go('dashboard');
     case 'page': S.favPage += +d.v; break;
     case 'toggle': S[d.k] = d.v; break;
-    case 'rate': S.myStars = S.myStars || {}; S.myStars[S.noteBook] = S.myStars[S.noteBook] === +d.v ? 0 : +d.v; break;
+    case 'rate': { const t = d.b || S.noteBook; S.myStars = S.myStars || {}; S.myStars[t] = S.myStars[t] === +d.v ? 0 : +d.v; if (d.b) S.flash2 = 'Thanks. Your stars are in.'; break; }
     case 'open': S.noteBook = d.v; S.notesFrom = ['books','dashboard','reminder','unset'].includes(route) ? route : 'dashboard'; return go('notes', true);
     case 'histnotes': { S.notesFrom = 'books'; S.booksTab = 'ranked'; const t = d.v; if (!noteSeq().some(x => x.t === t)) S.histBook = {t, a: d.a, h: d.h, k: 'k' + (1 + t.length % 6)}; S.noteBook = t; return go('notes', true); }
     case 'nb': { const seq = noteSeq(), i = seq.findIndex(b => b.t === S.noteBook) + +d.v; if (seq[i]) S.noteBook = seq[i].t; S.picker = null; break; }
-    case 'sort': S.sort = d.v; S.shelfPage = 0; break;
+    case 'sort': S.sort = d.v; S.shelfPage = 0; S.sortOpen = false; S.refocus = '.sortbtn'; break;
+    case 'sortopen': S.sortOpen = !S.sortOpen; if (S.sortOpen) S.refocus = '.sortmenu [aria-selected=true]'; break;
     case 'spage': S.shelfPage += +d.v; break;
     case 'editshelf': S.editShelf = !S.editShelf; S.confirm = null; break;
     case 'rmpast': { const i = PAST.findIndex(b => b.t === d.v); if (i >= 0){ PAST.splice(i,1); S.favs.delete(d.v); delete S.notesBy[d.v]; } S.confirm = null; break; }
