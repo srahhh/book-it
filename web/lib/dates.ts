@@ -35,6 +35,12 @@ export function meetingPill(startsAt: string, createdAt: string, tz: string, now
   return days <= 0 ? 'Tonight' : days === 1 ? 'Tomorrow' : `${days} days to go`;
 }
 
+/** Whole days from today to the meeting's day, both read in the club's timezone (1 = tomorrow). */
+export function daysAway(startsAt: string, tz: string, now = new Date()): number {
+  const day = (d: Date) => new Date(fmt(d.toISOString(), tz, { year: 'numeric', month: '2-digit', day: '2-digit' }));
+  return Math.round((day(new Date(startsAt)).getTime() - day(now).getTime()) / 86400000);
+}
+
 /** The month after the meeting, in full ("February"): the book options are for that meeting. */
 /** "January": the month a meeting falls in. */
 export const monthOf = (iso: string, tz: string) => fmt(iso, tz, { month: 'long' });

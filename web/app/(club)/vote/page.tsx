@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
-import { TextLink } from "@/components/TextLink";
-import { ArrowRight } from "@/components/icons";
-import { AppBar } from "@/components/AppBar";
+import { MEET_PARTS, Toggle } from "@/components/Toggle";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Gate } from "@/components/Gate";
@@ -10,10 +8,12 @@ import { BookCard } from "@/components/vote/BookCard";
 import { JumpTo } from "@/components/vote/JumpTo";
 import { ShareShortlist } from "@/components/vote/ShareShortlist";
 import { getClubHome } from "@/lib/club";
-import { monthAfter, shortDay } from "@/lib/dates";
+import { getServerSupabase } from "@/lib/supabase/server";
+import type { Talk } from "@/components/vote/OptionTalk";
+import { monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { ballotCurrent, getCount, getShortlist } from "@/lib/vote";
 
-export const metadata = { title: "The shortlist · Book It" };
+export const metadata = { title: "Meet · Book It" };
 export const dynamic = "force-dynamic";
 const MAX = 10;
 
@@ -26,10 +26,24 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
   if (!meeting) {
     return <Gate title="Book the next meeting first" text="Book options and the bring list belong to a meeting." href="/" label="Go to home" art="calendar" />;
   }
+  const where = `${shortDay(meeting.starts_at, club.timezone)} at ${timeOfDay(meeting.starts_at, club.timezone)}${meeting.place ? `, ${meeting.place}` : ""}`;
   const host = hosts.find((h) => h.id === meeting.host_member_id) ?? null;
   const isHost = host?.id === me.id;
   const [{ options, myRanking }, count] = await Promise.all([getShortlist(meeting.id, me.id), getCount(meeting.id)]);
   const month = monthAfter(meeting.starts_at, club.timezone);
+  // Who's read each option, and the comments on it.
+  const ids = options.map((o) => o.id);
+  const sb = (await getServerSupabase())!;
+  const [reads, comments] = ids.length ? await Promise.all([
+    sb.from("option_reads").select("option_id, member_id, member:members(name)").in("option_id", ids).order("created_at"),
+    sb.from("option_comments").select("id, option_id, member_id, text, member:members(name, avatar_key)").in("option_id", ids).order("created_at"),
+  ]) : [{ data: [] }, { data: [] }];
+  const talkFor = (id: string): Talk => ({
+    readers: ((reads.data ?? []) as unknown as { option_id: string; member_id: string; member: { name: string } | null }[])
+      .filter((r) => r.option_id === id).map((r) => ({ memberId: r.member_id, name: r.member?.name ?? "Someone" })),
+    comments: ((comments.data ?? []) as unknown as { id: string; option_id: string; member_id: string; text: string; member: { name: string; avatar_key: string | null } | null }[])
+      .filter((c) => c.option_id === id).map((c) => ({ id: c.id, memberId: c.member_id, name: c.member?.name ?? "Someone", avatar: c.member?.avatar_key ?? null, text: c.text })),
+  });
   // Once the count is official the shortlist is settled: no adding, removing or ranking.
   const settled = count.confirmed;
   const winner = settled ? options.find((o) => o.id === count.rounds.at(-1)?.win) : undefined;
@@ -44,11 +58,16 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
   ) : null;
 
   return (
-    <main className="wide">
-      <AppBar back={{ href: "/", label: "home" }} />
+    <main className="wide tabpage">
+      <div className="stack">
+        <p className="mono">{where}</p>
+        <h1>Meet</h1>
+        <p>The vote for {month}’s book, and who’s bringing what.</p>
+      </div>
+      <Toggle label="Meet" items={MEET_PARTS} current="vote" />
       <div className="stack">
         <p className="mono">{isHost ? "Your" : host ? `${host.name}’s` : "The"} picks for {month}</p>
-        <h1>The shortlist</h1>
+        <h2 className="sech">The shortlist</h2>
         <p>{n ? "Explore these options, then rank the ones you’d most want to read."
           : isHost ? "Nothing here yet. Add a few options for the club to rank."
           : `Nothing here yet. ${host ? `${host.name} is hosting and` : "The host"} usually adds a few before the meeting.`}</p>
@@ -71,7 +90,7 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
         <div className="grid2">
           {options.map((o) => (
             <BookCard key={o.id} option={o} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null}
-              canRemove={isHost && !settled} />
+              canRemove={isHost && !settled} meId={me.id} isHost={isHost} talk={talkFor(o.id)} settled={settled} />
           ))}
           <JumpTo bookId={jumpTo ?? null} />
         </div>
@@ -88,7 +107,6 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
           {countQ}
         </Card>
       ) : null}
-      <TextLink href="/vote/history" icon={<ArrowRight />} className="self-start">Every book we&rsquo;ve ranked</TextLink>
     </main>
   );
 }

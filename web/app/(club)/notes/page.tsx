@@ -8,9 +8,11 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Composer } from "@/components/notes/Composer";
 import { LiveNotes } from "@/components/notes/LiveNotes";
 import { NoteCard, type Note } from "@/components/notes/NoteCard";
-import { STICKERS, type StickerKey } from "@/components/notes/stickers";
+import { RatePick, StarRow } from "@/components/Stars";
+import { STICKERS, isSticker, type StickerKey } from "@/components/notes/stickers";
 import { getClubHome, type Book } from "@/lib/club";
 import { monthAfter } from "@/lib/dates";
+import { getRatings } from "@/lib/ratings";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 export const metadata = { title: "Notes · Book It" };
@@ -57,13 +59,13 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   const { book, tag } = seq[idx];
 
   const { data } = await sb.from("notes")
-    .select("id, kind, page, text, created_at, member_id, member:members!notes_member_id_fkey(name, avatar_key), reactions:note_reactions(sticker_key, member_id)")
+    .select("id, kind, page, text, tags, created_at, member_id, member:members!notes_member_id_fkey(name, avatar_key), reactions:note_reactions(sticker_key, member_id)")
     .eq("club_id", club.id).eq("book_id", book.id).order("created_at");
   const notes: Note[] = ((data ?? []) as unknown as {
-    id: string; kind: "insight" | "quote"; page: number | null; text: string; member_id: string;
+    id: string; kind: "insight" | "quote"; page: number | null; text: string; tags: string[] | null; member_id: string;
     member: { name: string; avatar_key: string | null } | null; reactions: { sticker_key: StickerKey; member_id: string }[];
   }[]).map((n) => ({
-    id: n.id, kind: n.kind, page: n.page, text: n.text,
+    id: n.id, kind: n.kind, page: n.page, text: n.text, tags: (n.tags ?? []).filter(isSticker),
     author: n.member?.name ?? "Someone", avatar: n.member?.avatar_key ?? null, mine: n.member_id === me.id,
     stickers: STICKERS.map((k) => {
       const rs = n.reactions.filter((r) => r.sticker_key === k);
@@ -71,13 +73,15 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
     }).filter((s) => s.count > 0),
   }));
 
+  const r = await getRatings(club.id, me.id);
+  const clubStars = r.byBook.get(book.id);
   const older = seq[idx + 1], newer = seq[idx - 1];
   // Fetch the covers one step either way, so Older/Newer open with the right cover already there.
   for (const s of [older, newer, seq[idx + 2], seq[idx - 2]]) if (s?.book.cover_url) preload(s.book.cover_url, { as: "image" });
   return (
     <main className="slim">
       <LiveNotes clubId={club.id} />
-      <AppBar back={solo ? { href: "/vote/history", label: "ranked history" } : { href: "/", label: "home" }} />
+      <AppBar back={solo ? { href: "/vote/history", label: "all shortlisted" } : { href: from === "home" ? "/" : "/books", label: from === "home" ? "home" : "books" }} />
       {seq.length > 1 && !solo ? (
         <nav className="pager" aria-label="Books">
           {older ? <TextLink href={`/notes?book=${older.book.id}`} icon={<ChevronLeft />} iconPosition="before">Older</TextLink>
@@ -94,6 +98,14 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
           {book.author ? <p className="small">{book.author}</p> : null}
         </div>
         <Cover title={book.title} src={book.cover_url} width={84} />
+      </div>
+      <div className="rate stack" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 12, alignItems: "center" }}>
+          <span className="lbl2">Your rating</span>
+          <RatePick key={book.id} clubId={club.id} memberId={me.id} bookId={book.id} title={book.title} mine={r.myStars.get(book.id) ?? 0} />
+        </div>
+        <p className="small">{clubStars ? <><StarRow avg={clubStars.average} /> <b>{clubStars.average.toFixed(1)}</b> from the club · {clubStars.n} {clubStars.n === 1 ? "rating" : "ratings"}</>
+          : "No ratings yet. Only the club’s average shows, never who gave what."}</p>
       </div>
       <div className="row between">
         <h2>What stuck with us</h2>

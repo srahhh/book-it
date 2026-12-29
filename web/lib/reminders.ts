@@ -178,3 +178,47 @@ async function pushTo(sb: SupabaseClient, meetingId: string, clubId: string, kin
   }
   return t;
 }
+
+/**
+ * "Jo has already read James": when someone marks a book on the shortlist as read, the host hears about it
+ * (only the host), in case they'd rather swap it before the vote. Sent once, right after the mark is saved:
+ * the mark has to be under two minutes old. Goes to the host whether or not they chose meeting reminders,
+ * as long as notifications are on for one of their devices.
+ */
+export async function sendReadHeadsUp(optionId: string, memberId: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
+  if (!url || !key || !pub || !priv) return { sent: 0, skipped: "not set up" };
+  webpush.setVapidDetails("https://book-it-neon.vercel.app", pub, priv);
+  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  const { data: mark } = await sb.from("option_reads").select("created_at").eq("option_id", optionId).eq("member_id", memberId).maybeSingle();
+  if (!mark || Date.now() - new Date(mark.created_at as string).getTime() > 2 * 60000) return { sent: 0, skipped: "no fresh mark" };
+  const { data: opt } = await sb.from("options")
+    .select("book:books(title), meeting:meetings(club_id, host_member_id, status)").eq("id", optionId).maybeSingle();
+  const o = opt as unknown as { book: { title: string } | null; meeting: { club_id: string; host_member_id: string | null; status: string } | null } | null;
+  const hostId = o?.meeting?.host_member_id;
+  if (!o?.meeting || !hostId || hostId === memberId || o.meeting.status !== "upcoming") return { sent: 0, skipped: "no host to tell" };
+  const [{ data: reader }, { data: ship }] = await Promise.all([
+    sb.from("members").select("name").eq("id", memberId).maybeSingle(),
+    sb.from("memberships").select("person_id").eq("member_id", hostId).maybeSingle(),
+  ]);
+  if (!ship) return { sent: 0, skipped: "host has no person" };
+  const { data: subs } = await sb.from("push_subscriptions").select("endpoint, p256dh, auth").eq("person_id", ship.person_id);
+  const title = o.book?.title ?? "a book on your shortlist";
+  const msg = JSON.stringify({
+    title: `${reader?.name ?? "Someone"} has already read ${title}`,
+    body: "In case you’d rather swap it for another option before the vote.",
+    url: `/switch?club=${o.meeting.club_id}&to=/vote`,
+    tag: `read-${optionId}-${memberId}`,
+  });
+  let sent = 0;
+  for (const s of (subs ?? []) as { endpoint: string; p256dh: string; auth: string }[]) {
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, msg, { TTL: 24 * 3600, urgency: "normal" }); sent++; }
+    catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code === 404 || code === 410) await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+    }
+  }
+  return { sent };
+}

@@ -10,13 +10,16 @@ import { MeetingCard } from "@/components/home/MeetingCard";
 import { OptionsCard } from "@/components/home/OptionsCard";
 import { ReminderBanner } from "@/components/home/ReminderBanner";
 import { SetupChecklist } from "@/components/home/SetupChecklist";
-import { Shelf } from "@/components/home/Shelf";
+import { InviteCard } from "@/components/home/InviteCard";
+import { RecentActivity, type ActivityNote } from "@/components/home/RecentActivity";
+import { isSticker } from "@/components/notes/stickers";
+import { getServerSupabase } from "@/lib/supabase/server";
 import { getClubHome } from "@/lib/club";
 import { getMyClubs } from "@/lib/clubs";
 import { ClubTabs } from "@/components/ClubTabs";
 import { InstallHint } from "@/components/home/InstallHint";
 import { RemindHint } from "@/components/home/RemindHint";
-import { fmt, hasStarted, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
+import { daysAway, fmt, hasStarted, longDay, meetingPill, monthAfter, shortDay, timeOfDay } from "@/lib/dates";
 import { getHomeDetails } from "@/lib/home";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +30,13 @@ export default async function Home() {
   const home = await getClubHome();
   if (!home) redirect("/start");
   const { club, me, hosts, memberCount, meeting, founder, hadMeetings } = home;
-  const [d, clubs] = await Promise.all([getHomeDetails(club.id, meeting?.id ?? null, me.id), getMyClubs()]);
+  const sb = (await getServerSupabase())!;
+  const [d, clubs, recent] = await Promise.all([
+    getHomeDetails(club.id, meeting?.id ?? null, me.id),
+    getMyClubs(),
+    sb.from("notes").select("id, book_id, kind, page, text, tags, member_id, member:members!notes_member_id_fkey(name, avatar_key)")
+      .eq("club_id", club.id).order("created_at", { ascending: false }).limit(200),
+  ]);
   const host = meeting ? hosts.find((h) => h.id === meeting.host_member_id) : undefined;
   const tz = club.timezone;
   const hostList = hosts.map((h) => ({ id: h.id, name: h.name, isMe: h.id === me.id }));
@@ -35,6 +44,25 @@ export default async function Home() {
   // Once it starts, the meeting is "happening now" and Home asks for the next date.
   // (Once its day is over, getClubHome has marked it done, and Home shows "Nothing on the calendar".)
   const now = meeting ? hasStarted(meeting.starts_at) : false;
+
+  // Recent activity: the book being read (or the official pick), then the shelf.
+  const nowBook = meeting ? (meeting.book ?? d.official) : null;
+  const notes: ActivityNote[] = ((recent.data ?? []) as unknown as {
+    id: string; book_id: string; kind: "insight" | "quote"; page: number | null; text: string; tags: string[] | null; member_id: string;
+    member: { name: string; avatar_key: string | null } | null;
+  }[]).map((n) => ({
+    id: n.id, bookId: n.book_id, kind: n.kind, page: n.page, text: n.text, tags: (n.tags ?? []).filter(isSticker),
+    author: n.member?.name ?? "Someone", avatar: n.member?.avatar_key ?? null, mine: n.member_id === me.id,
+  }));
+  const activityBooks = [
+    ...(nowBook ? [{ book: nowBook, tag: "Reading now" }] : []),
+    ...d.shelf.filter((b) => b.id !== nowBook?.id).map((b) => ({ book: b, tag: "We read" })),
+  ];
+  const eve = !!meeting && !now && daysAway(meeting.starts_at, tz) === 1;
+  const { data: myRating } = nowBook && eve
+    ? await sb.from("ratings").select("stars").eq("member_id", me.id).eq("book_id", nowBook.id).maybeSingle()
+    : { data: null };
+  const setup = founder && !hadMeetings;
 
   let hero: React.ReactNode;
   if (meeting) {
@@ -52,14 +80,14 @@ export default async function Home() {
         meetingId={meeting.id}
         memberId={me.id}
         mode={now ? "now" : "upcoming"}
-        pill={now ? "Tonight" : meetingPill(meeting.starts_at, meeting.created_at, tz)}
+        pill={now ? "Tonight" : eve ? "Tomorrow" : meetingPill(meeting.starts_at, meeting.created_at, tz)}
         day={shortDay(meeting.starts_at, tz)}
         det={`${timeOfDay(meeting.starts_at, tz)} at ${place}. ${book}`}
         cover={(meeting.book ?? d.official) ? { title: (meeting.book ?? d.official)!.title, src: (meeting.book ?? d.official)!.cover_url } : null}
         rsvp={d.rsvp}
         details={`Next book club: ${longDay(meeting.starts_at, tz)}, ${timeOfDay(meeting.starts_at, tz)}${placeForOthers ? ` at ${placeForOthers}` : ""}.${reading ? ` ${reading}` : ""}`}
         linkPath={`/join/${club.link_token}?from=${me.id}`}
-        notesHref={(meeting.book ?? d.official) ? `/notes?book=${(meeting.book ?? d.official)!.id}` : null}
+        notesHref={(meeting.book ?? d.official) ? `/notes?book=${(meeting.book ?? d.official)!.id}&from=home` : null}
         edit={{
           date: fmt(meeting.starts_at, tz, { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$1-$2"),
           time: fmt(meeting.starts_at, tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
@@ -73,13 +101,13 @@ export default async function Home() {
   }
 
   return (
-    <main className="wide home">
-      <AppBar avatarKey={me.avatar_key} name={me.name} />
+    <main className="wide full home">
+      <AppBar avatarKey={me.avatar_key} name={me.name} className="appbar--me" />
       <ClubTabs clubs={clubs} currentId={club.id} />
       {meeting ? <LiveRefresh meetingId={meeting.id} /> : null}
       <div className="cols">
         <div className="col lead">
-          {founder && !hadMeetings ? <SetupChecklist
+          {setup ? <SetupChecklist
             club={club}
             memberCount={memberCount}
             meId={me.id}
@@ -88,6 +116,10 @@ export default async function Home() {
           {/* The next host is whoever follows tonight's host. */}
           {meeting && now ? <ReminderBanner clubId={club.id} hosts={hostList.slice(1).concat(hostList.slice(0, 1))} /> : null}
           {hero}
+          {!setup && memberCount >= 2 && memberCount <= 4 ? (
+            <InviteCard clubName={club.name} linkPath={`/join/${club.link_token}?from=${me.id}`}
+              members={hosts.map((h) => ({ name: h.name, avatar: h.avatar_key }))} />
+          ) : null}
           <InstallHint />
           <RemindHint />
         </div>
@@ -105,7 +137,8 @@ export default async function Home() {
           official={d.official}
         />
       </div>
-      <Shelf clubId={club.id} books={d.shelf} members={hosts.map((m) => ({ id: m.id, name: m.id === me.id ? "You" : m.name }))} />
+      <RecentActivity books={activityBooks} notes={notes} now={nowBook} eve={eve}
+        rate={nowBook ? { clubId: club.id, memberId: me.id, mine: (myRating as { stars: number } | null)?.stars ?? 0 } : null} />
     </main>
   );
 }

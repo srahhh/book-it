@@ -33,7 +33,8 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
     return (
       <main className="slim">
         <AppBar back={{ href: "/", label: "home" }} />
-        <BookCard option={top} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null} canRemove={false} />
+        <BookCard option={top} hostName={host?.name ?? "The host"} hostAvatar={host?.avatar_key ?? null} canRemove={false}
+          meId={me.id} isHost={host?.id === me.id} talk={{ readers: [], comments: [] }} settled />
         <div className="stack">
           <h1>Ballot sealed</h1>
           <p>Your top pick is <b>{top.book.title}</b>. Nobody sees anyone&rsquo;s ranking, just the results when we count together on {longDay(meeting.starts_at, club.timezone)}.</p>

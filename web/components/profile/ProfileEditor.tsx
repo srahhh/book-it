@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import { Chip } from "../Chip";
+import Link from "next/link";
 import { Cover } from "../Cover";
+import { RatePick } from "../Stars";
 import { SaveStatus, track, type Save } from "../SaveStatus";
 import { TextLink } from "../TextLink";
 import { PushToggle } from "./PushToggle";
@@ -16,10 +18,10 @@ const PER = 6;
 
 type Book = { id: string; title: string; author: string | null; cover_url: string | null };
 
-/** Your name, favorites, dietary needs and reminders. Everything saves as you go. */
-export function ProfileEditor({ clubId, personId, memberId, name, dietary, remind, shelf, favorites }: {
+/** Your name, your star ratings, dietary needs and reminders. Everything saves as you go. */
+export function ProfileEditor({ clubId, personId, memberId, name, dietary, remind, shelf, stars }: {
   clubId: string; personId: string; memberId: string; name: string;
-  dietary: string[]; remind: string[]; shelf: Book[]; favorites: string[];
+  dietary: string[]; remind: string[]; shelf: Book[]; stars: Record<string, number>;
 }) {
   const router = useRouter();
   const [nm, setNm] = useState(name);
@@ -28,8 +30,9 @@ export function ProfileEditor({ clubId, personId, memberId, name, dietary, remin
   const [dietSave, setDietSave] = useState<Save>("idle");
   const [rem, setRem] = useState(remind);
   const [remSave, setRemSave] = useState<Save>("idle");
-  const [favs, setFavs] = useState(new Set(favorites));
-  const [favSave, setFavSave] = useState<Save>("idle");
+  const [mine, setMine] = useState(stars);
+  // Rated books first, highest first; the order is set when the page opens so books don't jump as you rate.
+  const [order] = useState(() => [...shelf].sort((a, b) => (stars[b.id] ?? 0) - (stars[a.id] ?? 0)));
   const [page, setPage] = useState(0);
   const saved = useRef(name);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -55,15 +58,6 @@ export function ProfileEditor({ clubId, personId, memberId, name, dietary, remin
     const next = toggle(rem, v); setRem(next);
     if (!(await track(setRemSave, () => sb().from("person_settings").upsert({ person_id: personId, remind: next }), friendlyError))) setRem(rem);
   }
-  async function fav(b: Book) {
-    const on = !favs.has(b.id);
-    const next = new Set(favs); if (on) next.add(b.id); else next.delete(b.id);
-    setFavs(next);
-    const ok = await track(setFavSave, () => on
-      ? sb().from("favorites").insert({ member_id: memberId, book_id: b.id })
-      : sb().from("favorites").delete().eq("member_id", memberId).eq("book_id", b.id), friendlyError);
-    if (!ok) setFavs(favs);
-  }
 
   const pages = Math.max(1, Math.ceil(shelf.length / PER));
   const p = Math.min(page, pages - 1);
@@ -79,27 +73,30 @@ export function ProfileEditor({ clubId, personId, memberId, name, dietary, remin
       </div>
 
       <section className="stack" aria-labelledby="faves-h">
-        <h2 id="faves-h">Your Faves</h2>
-        <p className="small">{shelf.length ? "Only seen by you. Tap a book to add or remove a favorite." : "Books the club has read show up here. Pick your favorites; only you see them."}</p>
+        <h2 id="faves-h">Your ratings</h2>
+        <p className="small">{shelf.length ? "Your stars are only seen by you. The club sees the average." : "Books the club has read show up here, ready for your stars."}</p>
         {shelf.length ? (
-          <ul className="faves">
-            {shelf.slice(p * PER, p * PER + PER).map((b) => (
-              <li key={b.id}>
-                <button type="button" aria-pressed={favs.has(b.id)} aria-label={b.title} onClick={() => fav(b)}>
+          <ul className="myrate">
+            {order.slice(p * PER, p * PER + PER).map((b) => (
+              <li key={b.id} className="tile">
+                <Link className="tcov" href={`/notes?book=${b.id}`} aria-label={`${b.title}: notes`}>
                   <Cover title={b.title} src={b.cover_url} width={108} />
-                </button>
+                  {mine[b.id] === 5 ? <span className="fav5" aria-hidden="true">Fave</span> : null}
+                </Link>
+                <RatePick small clubId={clubId} memberId={memberId} bookId={b.id} title={b.title} mine={mine[b.id] ?? 0}
+                  onSaved={(n) => setMine((m) => ({ ...m, [b.id]: n }))} />
+                {mine[b.id] ? null : <span className="mono">Not rated</span>}
               </li>
             ))}
           </ul>
         ) : null}
         {pages > 1 ? (
-          <nav className="pager" aria-label="Favorites pages">
+          <nav className="pager" aria-label="Ratings pages">
             <TextLink icon={<ChevronLeft />} iconPosition="before" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label="Previous page">Previous</TextLink>
             <span className="small">Page {p + 1} of {pages}</span>
             <TextLink icon={<ChevronRight />} disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label="Next page">Next</TextLink>
           </nav>
         ) : null}
-        <SaveStatus state={favSave} />
       </section>
 
       <section className="stack" aria-labelledby="diet-h">

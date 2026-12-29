@@ -9,20 +9,30 @@ import { friendlyError, getSupabase } from "@/lib/supabase/client";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
 import { Cover } from "../Cover";
+import { SortMenu } from "../SortMenu";
+import { StarRow } from "../Stars";
 import { TextLink } from "../TextLink";
-import { ArrowRight, ChevronLeft, ChevronRight, Plus } from "../icons";
+import { ChevronLeft, ChevronRight, Plus } from "../icons";
 
 const WORDS = ["No", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const sortKey = (t: string) => t.replace(/^(the|a|an)\s+/i, "");
 
-/** Nine to a page on phones (three rows of three); eight from 600px, where the shelf is four (or eight) across. */
+type Sort = "recent" | "liked" | "hated" | "az";
+const SORTS: [Sort, string][] = [["recent", "Most recent"], ["liked", "Most liked"], ["hated", "Most hated"], ["az", "A to Z"]];
+
+/**
+ * Nine to a page on phones (three rows of three); eight from 600px (four across). On desktop the shelf
+ * runs the width of the page: two full rows of 4, 5, 6 or 8 across, depending on the window.
+ */
 function usePerPage() {
   const [per, setPer] = useState(9);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 600px)");
-    const set = () => setPer(mq.matches ? 8 : 9);
-    set(); mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
+    const set = () => {
+      const w = window.innerWidth;
+      setPer(w >= 1700 ? 16 : w >= 1380 ? 12 : w >= 1180 ? 10 : w >= 960 ? 8 : w >= 600 ? 8 : 9);
+    };
+    set(); window.addEventListener("resize", set);
+    return () => window.removeEventListener("resize", set);
   }, []);
   return per;
 }
@@ -32,10 +42,12 @@ function usePerPage() {
  * Edit lets anyone take a book off (its notes go too, so it asks first); Add a book is for books read
  * before Book It.
  */
-export function Shelf({ clubId, books, members }: { clubId: string; books: ShelfBook[]; members: { id: string; name: string }[] }) {
+export function Shelf({ clubId, books, members, ratings }: {
+  clubId: string; books: ShelfBook[]; members: { id: string; name: string }[]; ratings: Record<string, { average: number; n: number }>;
+}) {
   const router = useRouter();
   const per = usePerPage();
-  const [sort, setSort] = useState<"recent" | "az">("recent");
+  const [sort, setSort] = useState<Sort>("recent");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -45,7 +57,12 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
 
-  const list = sort === "az" ? [...books].sort((a, b) => sortKey(a.title).localeCompare(sortKey(b.title))) : books;
+  // Books nobody has rated sit after the rated ones, whichever way round.
+  const avg = (b: ShelfBook) => ratings[b.id]?.average;
+  const list = sort === "az" ? [...books].sort((a, b) => sortKey(a.title).localeCompare(sortKey(b.title)))
+    : sort === "liked" ? [...books].sort((a, b) => (avg(b) ?? -1) - (avg(a) ?? -1))
+    : sort === "hated" ? [...books].sort((a, b) => (avg(a) ?? 9) - (avg(b) ?? 9))
+    : books;
   const pages = Math.max(1, Math.ceil(list.length / per));
   const p = Math.min(page, pages - 1);
   const shown = list.slice(p * per, p * per + per);
@@ -98,19 +115,16 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
 
       {n ? (
         <div className="row shelfbar">
-          <div className="row">
-            <div className="row" role="group" aria-label="Sort">
-              <Chip pressed={sort === "recent"} onClick={() => { setSort("recent"); setPage(0); }}>Most recent</Chip>
-              <Chip pressed={sort === "az"} onClick={() => { setSort("az"); setPage(0); }}>A to Z</Chip>
-            </div>
+          <SortMenu label="Sort books" options={SORTS} value={sort} onChange={(k) => { setSort(k); setPage(0); }} />
+          <div className="row shelfacts">
             <TextLink onClick={() => { setEditing((v) => !v); setConfirm(null); }} aria-pressed={editing}>{editing ? "Done" : "Edit"}</TextLink>
+            {addLink}
           </div>
-          {addLink}
         </div>
       ) : null}
 
       {n ? (
-        <ul className="shelf" aria-label={`Page ${p + 1} of ${pages}`}>
+        <ul className="shelf" style={{ "--cols": Math.ceil(per / 2) } as React.CSSProperties} aria-label={`Page ${p + 1} of ${pages}`}>
           {shown.map((b) => (
             <li key={b.id}>
               {editing ? (
@@ -128,9 +142,11 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
                   )}
                 </div>
               ) : (
-                <Link className="tile" href={`/notes?book=${b.id}`} aria-label={`${b.title}: notes`}>
+                <Link className="tile" href={`/notes?book=${b.id}&from=books`}>
                   <Cover title={b.title} src={b.cover_url} />
                   <span>{b.title}</span>
+                  {ratings[b.id] ? <><StarRow avg={ratings[b.id].average} size={12} /><span className="sr-only">, {ratings[b.id].average.toFixed(1)} stars from the club. Notes</span></>
+                    : <span className="sr-only">: notes</span>}
                 </Link>
               )}
             </li>
@@ -175,7 +191,6 @@ export function Shelf({ clubId, books, members }: { clubId: string; books: Shelf
 
       {err && !adding ? <p className="small" role="alert">{err}</p> : null}
       <p className="small sr-only" role="status">{msg}</p>
-      {n ? <TextLink href="/vote/history" icon={<ArrowRight size={14} />} className="self-start">Every book we&rsquo;ve ranked</TextLink> : null}
     </section>
   );
 }
