@@ -667,7 +667,7 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 /* ---------------------------------------------------------------- brand: the open book at the top (phones and tablets) */
 :root { --dusk-grey: #DDD9D8; --topper: calc(env(safe-area-inset-top) + 10px); --dip-w: 168px; }
 .topper { position: absolute; top: 0; left: 0; right: 0; height: var(--topper); background: var(--dusk-grey); pointer-events: none; z-index: 1; }
-.topper-dip { position: absolute; top: calc(100% - 1px); left: 50%; width: var(--dip-w); height: calc(var(--dip-w) * 72 / 236); transform: translateX(-50%); fill: var(--dusk-grey); display: block; }
+.topper-dip { position: absolute; top: calc(100% - 1px); left: 50%; width: var(--dip-w); height: var(--dip-h, calc(var(--dip-w) * 72 / 236)); transform: translateX(-50%); fill: var(--dusk-grey); display: block; }
 @media (max-width: 359px) { :root { --dip-w: 136px; } }
 .app main { padding-top: calc(var(--topper) + 18px); }
 /* no logo on phones: back link on the left, your picture on the right */
@@ -721,7 +721,7 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 
 /* Desktop: no logo either; the grey book spans the top of the window, a little bigger */
 @media (min-width: 960px) {
-  :root { --dip-w: 220px; }
+  :root { --dip-w: 220px; --dip-h: calc(220px * 36 / 236); }  /* wider and half as deep */
   .tabs .side-logo, .wordmark, .appbar--bare .wordmark { display: none; }
   .tabs { padding-top: calc(var(--topper) + 40px); }
   .appbar--bare:not(:has(.link)) { display: none; }
