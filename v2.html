@@ -1028,6 +1028,8 @@ h2{letter-spacing:-.02em}
 :root{--fs-l:32px}
 @media (min-width:960px){ :root{--fs-l:38px} }
 .nbook h2{font-size:var(--fs-l) !important;line-height:1.1;letter-spacing:-.02em}
+.recent .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;flex:none;transition:transform .2s}
+.recent .rcover:hover{transform:translateY(-2px)} .recent .rcover:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1608,7 +1610,7 @@ function recentActivity(){
     ${S.flash2 ? `<p class="sub" role="status">${esc(S.flash2)}</p>` : ''}
     ${rateCard}${noteCard}
     ${groups.map(({b, ns, all}) => `<div class="card stack ract">
-      <div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${cover(b, 44)}<div class="stack" style="gap:2px"><span class="mono">${now && b.t === now.t ? 'Reading now' : 'We read'}</span><h3>${esc(b.t)}</h3></div></div>
+      <div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap"><button class="rcover" data-act="open" data-v="${esc(b.t)}" aria-label="Notes on ${esc(b.t)}">${cover(b, 44)}</button><div class="stack" style="gap:2px"><span class="mono">${now && b.t === now.t ? 'Reading now' : 'We read'}</span><h3>${esc(b.t)}</h3></div></div>
       ${ns.map(n => `<div class="author ranote">${avatar(n.w)}<div class="stack" style="gap:4px"><p><b>${n.w === 'You' ? 'You' : esc(n.w)}</b> <span class="mono">${esc(n.kind)}</span></p>${n.x ? `<p class="q">${esc(n.x)}</p>` : ''}${(n.tags||[]).length ? `<div class="mytags">${n.tags.map(e => `<span class="mytag">${stIcon(e)}${STLABEL[e]}</span>`).join('')}</div>` : ''}</div></div>`).join('')}
       <button class="back lk" style="align-self:flex-start" data-act="open" data-v="${esc(b.t)}">${all === 1 ? 'See the note' : `See all ${all} notes`}${IARR}</button>
     </div>`).join('')}
