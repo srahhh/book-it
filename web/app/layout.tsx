@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Pick the next book together, see who's bringing what, and keep notes on what you read.",
   robots: { index: false, follow: false },
   // Added to the home screen, it opens full screen with no browser bars.
-  appleWebApp: { capable: true, title: "Book It", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Book It", statusBarStyle: "black-translucent" },
   icons: { apple: "/apple-touch-icon.png", icon: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
 };
 

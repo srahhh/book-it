@@ -28,6 +28,28 @@ export function Logotype({ className }: { className?: string }) {
   );
 }
 
+const MARK = "M0 0 L256.32 0 C305.2 0 350.54 25.52 375.91 67.31 L397.27 102.5 L418.63 67.31 C443.98 25.52 489.31 0 538.2 0 L794.52 0 L794.52 149.08 L0 149.08 L0 0 Z";
+
+/**
+ * The logo stretched to a given width (the desktop sidebar): the book's flat ends grow, its curve stays
+ * the same, "book" sits on the left and "it" on the right edge. Fill the parent's width.
+ */
+export function WideLogo({ className }: { className?: string }) {
+  return (
+    <span className={`wlogo ${className ?? ""}`} role="img" aria-label="Book It">
+      <span className="wlogo-mark" aria-hidden="true">
+        <i />
+        <svg viewBox="236 0 322 149.08" preserveAspectRatio="none"><path d={MARK} fill="currentColor" /></svg>
+        <i />
+      </span>
+      <span className="wlogo-type" aria-hidden="true">
+        <svg viewBox="0 0 397.26 132.24">{TYPE.slice(0, 4).map(([x, y, d], i) => <path key={i} transform={`translate(${x} ${y})`} d={d} fill="currentColor" />)}</svg>
+        <svg viewBox="716.45 0 78.06 132.24">{TYPE.slice(4).map(([x, y, d], i) => <path key={i} transform={`translate(${x} ${y})`} d={d} fill="currentColor" />)}</svg>
+      </span>
+    </span>
+  );
+}
+
 /** Phones and tablets: no logo, just the open book at the top of the screen. */
 export function Topper() {
   return (
