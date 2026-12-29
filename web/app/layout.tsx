@@ -34,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
       </head>
       <body>
+        <div className="status-strip" aria-hidden="true" />
         <Topper />
         <DeviceProvider>{children}</DeviceProvider>
         <Splash />

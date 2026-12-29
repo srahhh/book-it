@@ -704,3 +704,9 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 @keyframes sp-band { 0%, 68% { height: 84dvh; } 92%, 100% { height: var(--topper); } }
 @keyframes sp-page { 0%, 70% { opacity: 1; } 90%, 100% { opacity: 0; } }
 @keyframes sp-done { 0%, 96% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+
+/* Desktop sidebar: the logo lines up with the club name and the tab labels, with room under it */
+@media (min-width: 960px) { .tabs .side-logo { margin: 0 0 18px 16px; padding: 0; } }
+/* The status bar sits on the grey too: a grey strip stays under it as you scroll */
+.status-strip { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--dusk-grey); z-index: 50; pointer-events: none; }
+@media (min-width: 960px) { .status-strip { display: none; } }

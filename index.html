@@ -795,7 +795,7 @@ nav.row.between .back,.pager .back,.row.between>.back.lk{align-items:center}
 @media (min-width:600px){ .illo[class*="art-"]{aspect-ratio:342/181;height:auto;width:100%;max-width:730px} .illo.art-invite{aspect-ratio:1;background-image:url(assets/illo/invite.webp)!important} }
 /* ---------------------------------------------------------------- brand: the open book at the top (phones and tablets) */
 :root { --dusk-grey: #DDD9D8; --topper: calc(env(safe-area-inset-top) + 10px); --dip-w: 168px; }
-.topper { position: absolute; top: 0; left: 0; right: 0; height: var(--topper); background: var(--dusk-grey); pointer-events: none; z-index: 1; }
+.topper { position: absolute; top: 0; left: 50%; width: 100vw; transform: translateX(-50%); height: var(--topper); background: var(--dusk-grey); pointer-events: none; z-index: 1; }
 .topper-dip { position: absolute; top: calc(100% - 1px); left: 50%; width: var(--dip-w); height: calc(var(--dip-w) * 72 / 236); transform: translateX(-50%); fill: var(--dusk-grey); display: block; }
 @media (max-width: 359px) { :root { --dip-w: 136px; } }
 main { padding-top: calc(var(--topper) + 18px); }
@@ -836,10 +836,14 @@ main { padding-top: calc(var(--topper) + 18px); }
 
 .wordmark{margin:0}
 .proto #replay{margin-left:8px}
+@media (min-width: 960px) { .tabs .side-logo { margin: 0 0 18px 16px; padding: 0; } }
+.status-strip { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--dusk-grey); z-index: 50; pointer-events: none; }
+@media (min-width: 960px) { .status-strip { display: none; } }
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
 <body>
+<div class="status-strip" aria-hidden="true"></div>
 <nav class="proto mono" aria-label="Prototype screens">
   <span>Screens</span>
   <a href="#invite">1 Invite</a><a href="#dashboard">2 Dashboard</a><a href="#shortlist">3 Shortlist</a><a href="#rank">4 Rank</a><a href="#reveal">5 Reveal</a><a href="#bring">6 Bring list</a><a href="#notes">7 Notes</a><a href="#profile">8 Profile</a><a href="#reminder">9 Reminder</a><a href="#unset">10 No date set</a><a href="#club">11 Club</a><a href="#history">12 Ranked history</a><a href="#start">13 Start a club</a><a href="#multi">14 Three clubs</a>
