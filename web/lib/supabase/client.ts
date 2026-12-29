@@ -4,14 +4,44 @@ import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "./env";
 
 let client: SupabaseClient | null = null;
 
+/*
+ * Staying signed in. This device's identity is an anonymous Supabase session kept in cookies. Phones lose
+ * those now and then (iPhones cap cookies written by a page at 7 days; a refresh that races another can
+ * end the session). Losing it used to mean a brand-new, empty device. So we keep two spares in this
+ * device's own storage, which home-screen apps keep:
+ *  1. a copy of the session, restored when the cookies are gone;
+ *  2. the clubs this device is in (invite token + which member it is), rejoined quietly if the session
+ *     itself can't come back. That's what "I'm already a member" does, without the hunt for the link.
+ */
+const SESSION_KEY = "bk-session";
+const CLUBS_KEY = "bk-clubs";
+type Spare = { access_token: string; refresh_token: string };
+type ClubSpare = { clubId: string; token: string; memberId: string };
+
+const read = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? "null") as T | null; } catch { return null; } };
+const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+
 /** The browser's Supabase client (one per tab). Returns null until the env keys are set. */
 export function getSupabase(): SupabaseClient | null {
   if (!supabaseConfigured) return null;
-  client ??= createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!client) {
+    client = createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
+    client.auth.onAuthStateChange((_e, session) => {
+      if (session) write(SESSION_KEY, { access_token: session.access_token, refresh_token: session.refresh_token });
+    });
+  }
   return client;
 }
 
+/** Club pages call this, so the device can find its way back into its clubs. */
+export function rememberClub(spare: ClubSpare) {
+  const all = (read<ClubSpare[]>(CLUBS_KEY) ?? []).filter((c) => c.clubId !== spare.clubId);
+  write(CLUBS_KEY, [spare, ...all].slice(0, 3));
+}
+
 let pending: Promise<SupabaseClient> | null = null;
+/** True when this page load brought a lost sign-in back (the page should reload to show it). */
+export let recovered = false;
 
 /**
  * The client, with this device signed in (anonymously on its first visit).
@@ -22,9 +52,19 @@ export function ensureDevice(): Promise<SupabaseClient> {
   if (!sb) return Promise.reject(new Error("Supabase isn't connected yet."));
   pending ??= (async () => {
     const { data } = await sb.auth.getSession();
-    if (!data.session) {
-      const { error } = await sb.auth.signInAnonymously();
-      if (error) throw error;
+    if (data.session) return sb;
+    // 1. The cookies are gone: put the saved session back.
+    const spare = read<Spare>(SESSION_KEY);
+    if (spare?.refresh_token) {
+      const { data: back } = await sb.auth.setSession(spare);
+      if (back.session) { recovered = true; return sb; }
+    }
+    // 2. A new device identity, then quietly rejoin the clubs this device was in.
+    const { error } = await sb.auth.signInAnonymously();
+    if (error) throw error;
+    for (const c of read<ClubSpare[]>(CLUBS_KEY) ?? []) {
+      const { error: e } = await sb.rpc("claim_member", { token: c.token, member: c.memberId });
+      if (!e) recovered = true;
     }
     return sb;
   })().catch((e) => { pending = null; throw e; });

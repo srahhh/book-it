@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { ensureDevice, getSupabase } from "@/lib/supabase/client";
+import { ensureDevice, getSupabase, recovered } from "@/lib/supabase/client";
 
 /** "This device": one Supabase anonymous user per browser, created on first visit (brief, section 3). */
 export type DeviceState =
@@ -25,7 +25,11 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     if (!getSupabase()) return;
     let cancelled = false;
     ensureDevice()
-      .then((sb) => sb.auth.getSession())
+      .then((sb) => {
+        // A lost sign-in came back: reload once so the server shows the clubs again.
+        if (recovered && !sessionStorage.getItem("bk-recovered")) { sessionStorage.setItem("bk-recovered", "1"); location.reload(); }
+        return sb.auth.getSession();
+      })
       .then(({ data }) => {
         if (!cancelled && data.session) setState({ status: "ready", userId: data.session.user.id });
       })

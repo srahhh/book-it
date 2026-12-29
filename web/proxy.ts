@@ -21,6 +21,16 @@ export async function proxy(request: NextRequest) {
     },
   });
   await supabase.auth.getClaims();
+
+  // Re-send the sign-in cookies from the server on every visit. iPhones cap cookies a page writes for
+  // itself at 7 days; cookies sent by the server keep their full life, so an app opened now and then
+  // stays signed in.
+  const already = new Set(response.cookies.getAll().map((c) => c.name));
+  for (const c of request.cookies.getAll()) {
+    if (c.name.startsWith("sb-") && c.name.includes("-auth-token") && !already.has(c.name)) {
+      response.cookies.set(c.name, c.value, { path: "/", sameSite: "lax", secure: true, maxAge: 400 * 24 * 60 * 60 });
+    }
+  }
   return response;
 }
 
