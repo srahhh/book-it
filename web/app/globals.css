@@ -922,8 +922,7 @@ h2, .h2 { letter-spacing: -.02em; }
 .landing main { display: block; padding: 0; }
 .ld-nav, .ld-hero, .ld-features, .ld-cta, .ld-foot { padding-inline: var(--lx); max-width: 1440px; margin-inline: auto; }
 .ld-nav { display: flex; align-items: center; justify-content: space-between; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 20px; }
-.ld-logo { display: block; width: 90px; border-radius: 4px; }
-.ld-logo .logo { display: block; width: 90px; height: auto; color: var(--ink); }
+.ld-logo { display: block; border-radius: 4px; }
 .ld-actions { display: flex; align-items: center; gap: 28px; }
 .ld-actions .ld-ink, .ld-actions .ld-ink .ib { color: var(--ink); }
 .ld-desk { display: none !important; }
@@ -986,6 +985,7 @@ h2, .h2 { letter-spacing: -.02em; }
   .ld-foot::before { display: none; }
 }
 @media (max-width: 1099px) { .ld-nav { padding-top: calc(var(--topper) + 14px); } }
-.ld-logo img { display: block; width: 90px; height: auto; }
+.ld-logo img { display: block; width: 91.22px; height: 34.84px; }
 .ld-card .ld-art img { max-width: none; }
 @media (min-width: 1100px) { .ld-card .ld-art { aspect-ratio: 362 / 200; height: auto; } }
+@media (max-width: 1099px) { .ld-logo img { width: 66px; height: 25.21px; } }

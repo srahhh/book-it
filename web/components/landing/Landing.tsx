@@ -28,7 +28,7 @@ export function Landing() {
   return (
     <div className="landing">
       <header className="ld-nav">
-        <Link href="/" className="ld-logo"><img src={A + "logo.webp"} alt="Book It" width={90} height={65} /></Link>
+        <Link href="/" className="ld-logo"><img src={A + "logo.svg"} alt="Book It" width={91} height={35} /></Link>
         <div className="ld-actions">
           <TextLink href="/start?invite=1" className="ld-ink">Got an invite?</TextLink>
           <Button href="/start" className="ld-desk">Start a club</Button>
