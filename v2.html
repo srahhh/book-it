@@ -979,7 +979,7 @@ main { padding-top: calc(var(--topper) + 18px); }
   .side-clubs .clubtabs{max-width:none;width:max-content;overflow:visible;border:0;padding:3px;gap:3px;background:var(--paper)}
   .side-clubs .clubtabs button{min-height:27px;padding:0 11px;font-size:11px;font-weight:500}
   .side-clubs .clubtabs button[aria-selected="true"]{box-shadow:none}
-  .side-clubs .clubtabs .need{width:6px;height:6px;margin-left:6px;background:#FF6929;box-shadow:0 0 0 1.4px var(--line);vertical-align:1px}
+  .side-clubs .clubtabs .need{width:6px;height:6px;margin-left:6px;vertical-align:1px}
   main .clubtabs{display:none}
   .app.side main{padding:40px 32px 64px !important;padding-right:max(32px, calc(100% - var(--w) - 32px)) !important}
   .app.side main.full{padding-right:32px !important}
@@ -1003,6 +1003,27 @@ main { padding-top: calc(var(--topper) + 18px); }
   main.full .hostsec .rota{overflow-x:auto;scrollbar-width:thin}
 }
 h2{letter-spacing:-.02em}
+/* club switcher: compact at every size; on phones it runs off the right edge when it needs the room */
+.clubtabs{border:0;padding:3px;gap:3px}
+.clubtabs button{min-height:30px;padding:0 12px;font-size:12px;font-weight:500}
+.clubtabs button[aria-selected="true"]{box-shadow:none}
+.clubtabs .need{width:7px;height:7px;margin-left:6px;background:#FF6929;box-shadow:none;vertical-align:1px}
+@media (max-width:959px){ main .clubtabs{max-width:calc(100% + 24px);margin-right:-24px} }
+@media (min-width:600px) and (max-width:959px){ main .clubtabs{max-width:calc(100% + 48px);margin-right:-48px} }
+/* desktop: one heading scale — XL for the top of each page, 28px for sections */
+@media (min-width:960px){
+  main h1,main.full #first-meeting h1{font-size:var(--fs-xl) !important;font-weight:300;line-height:1.05;letter-spacing:-.02em}
+  main .vote h2,main .sech{font-size:28px !important;line-height:1.25}
+  /* happening now: the set-the-next-one banner puts its button beside the words */
+  main.full .banner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;row-gap:12px;align-items:center;padding:28px 32px}
+  main.full .banner>*{grid-column:1;margin:0}
+  main.full .banner>.btn{grid-column:2;grid-row:1 / span 3;min-width:240px}
+  /* nothing booked: the same two columns as the hero, art on the right */
+  main.full #first-meeting{display:grid;grid-template-columns:minmax(0,457fr) minmax(0,615fr);column-gap:48px;row-gap:16px;align-items:start}
+  main.full #first-meeting>*{grid-column:1;margin:0}
+  main.full #first-meeting>.illo{grid-column:2;grid-row:1 / span 3;align-self:stretch;width:100%;max-width:none;height:auto;min-height:420px;aspect-ratio:615/489}
+  main.full #first-meeting>h1{margin-top:8px}
+}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1208,7 +1229,7 @@ function count(){
   }
 }
 
-// next-meeting block on home: scheduled, three-hours-in reminder, or nothing booked
+// next-meeting block on home: scheduled, happening now (with the set-the-next-one banner), or nothing booked
 function hero(mode){
   const m = S.meeting, up = ROTA[(S.hostIdx+1) % ROTA.length][0];
   if (mode === 'unset' || !m) return `
@@ -1225,7 +1246,7 @@ function hero(mode){
     </div>
   </section>`;
   return `
-  ${mode === 'reminder' ? `<section class="banner stack"><p class="mono">Three hours in</p><h2>Set the next one before everyone leaves</h2>
+  ${mode === 'reminder' ? `<section class="banner stack"><p class="mono">While you're all here</p><h2>Set the next one before everyone leaves</h2>
     <p>You have everyone in one room. Pick a date and host now.</p><button class="btn p" data-go="unset">Pick a date and host</button></section>` : ''}
   <section class="hero">
     <div class="top-row"><span class="pill">${mode === 'reminder' ? 'Tonight' : S.eve ? 'Tomorrow' : m.pill}</span>${m.reading ? `<button class="rcover" data-act="open" data-v="${esc(m.reading.t)}" aria-label="Notes on ${esc(m.reading.t)}">${cover(m.reading, 48)}</button>` : ''}</div>
