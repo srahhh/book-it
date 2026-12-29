@@ -46,7 +46,7 @@ export function AnotherClub({ name, avatar }: { name: string; avatar: string | n
         <form method="post" className="stack" onSubmit={openInvite} noValidate>
           <div className="field">
             <label htmlFor="ac-link" className="label">Paste your invite link</label>
-            <input type="url" id="ac-link" name="link" placeholder="book-it-neon.vercel.app/join/…" autoComplete="off"
+            <input type="url" id="ac-link" name="link" placeholder="book-it.club/join/…" autoComplete="off"
               aria-invalid={badLink || undefined} aria-describedby="ac-help" onChange={() => setBadLink(false)} />
           </div>
           <p className={badLink ? "small error" : "small"} id="ac-help" role={badLink ? "alert" : undefined}>

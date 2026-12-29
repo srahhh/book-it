@@ -42,7 +42,7 @@ export async function sendReminders(now = new Date()) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
   if (!url || !key || !pub || !priv) throw new Error("Reminders aren't set up: missing SUPABASE_SECRET_KEY or VAPID keys.");
-  webpush.setVapidDetails("https://book-it-neon.vercel.app", pub, priv);
+  webpush.setVapidDetails("https://book-it.club", pub, priv);
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const soon = new Date(now.getTime() + 8 * 86400000).toISOString();
@@ -118,7 +118,7 @@ export async function sendLiveNudges(now = new Date()) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
   if (!url || !key || !pub || !priv) throw new Error("Reminders aren't set up: missing SUPABASE_SECRET_KEY or VAPID keys.");
-  webpush.setVapidDetails("https://book-it-neon.vercel.app", pub, priv);
+  webpush.setVapidDetails("https://book-it.club", pub, priv);
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const from = new Date(now.getTime() - 3 * 3600000).toISOString(), to = new Date(now.getTime() - 3600000).toISOString();
@@ -189,7 +189,7 @@ export async function sendReadHeadsUp(optionId: string, memberId: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
   if (!url || !key || !pub || !priv) return { sent: 0, skipped: "not set up" };
-  webpush.setVapidDetails("https://book-it-neon.vercel.app", pub, priv);
+  webpush.setVapidDetails("https://book-it.club", pub, priv);
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: mark } = await sb.from("option_reads").select("created_at").eq("option_id", optionId).eq("member_id", memberId).maybeSingle();

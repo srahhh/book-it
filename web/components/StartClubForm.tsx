@@ -117,7 +117,7 @@ export function StartClubForm() {
       {pasting ? (
         <form method="post" className="card stack" onSubmit={openInvite} noValidate>
           <label htmlFor="inv-link" className="label">Paste your invite link</label>
-          <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it-neon.vercel.app/join/…" autoComplete="off"
+          <input type="url" id="inv-link" name="link" autoFocus placeholder="book-it.club/join/…" autoComplete="off"
             aria-invalid={badLink || undefined} aria-describedby="inv-help" />
           <p className={badLink ? "small error" : "small"} id="inv-help" role={badLink ? "alert" : undefined}>
             {badLink ? "That doesn\u2019t look like a Book It invite. Ask whoever invited you to send the link again."
