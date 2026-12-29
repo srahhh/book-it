@@ -722,7 +722,7 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 /* Desktop: no logo either; the grey book spans the top of the window, a little bigger */
 @media (min-width: 960px) {
   :root { --dip-h: 48px; }  /* a touch shallower than on phones */
-  .tabs .side-logo, .wordmark, .appbar--bare .wordmark { display: none; }
+  .tabs .side-logo, .tabs .side-club, .wordmark, .appbar--bare .wordmark { display: none; }
   .tabs { padding-top: calc(var(--topper) + 40px); }
   .appbar--bare:not(:has(.link)) { display: none; }
 }
