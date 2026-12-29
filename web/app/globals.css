@@ -675,9 +675,7 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .wordmark { display: none; }
 .wordmark .logo { display: block; width: 104px; height: auto; color: var(--ink); }
 @media (min-width: 960px) {
-  .topper { display: none; }
-  .app main { padding-top: 40px; }
-  .appbar--bare .wordmark { display: block; margin: 0; }
+  .app main { padding-top: calc(var(--topper) + 64px); }
 }
 .side-logo .logo { display: block; width: 112px; height: auto; color: var(--ink); }
 
@@ -720,3 +718,11 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 .wlogo-type { display: flex; justify-content: flex-start; gap: calc(72 * var(--k)); height: calc(132.24 * var(--k)); }
 .wlogo-type svg { height: 100%; width: auto; display: block; }
 .wlogo-type svg:first-child { width: calc(397.26 * var(--k)); } .wlogo-type svg:last-child { width: calc(78.06 * var(--k)); }
+
+/* Desktop: no logo either; the grey book spans the top of the window, a little bigger */
+@media (min-width: 960px) {
+  :root { --dip-w: 220px; }
+  .tabs .side-logo, .wordmark, .appbar--bare .wordmark { display: none; }
+  .tabs { padding-top: calc(var(--topper) + 40px); }
+  .appbar--bare:not(:has(.link)) { display: none; }
+}

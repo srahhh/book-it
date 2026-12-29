@@ -804,9 +804,7 @@ main { padding-top: calc(var(--topper) + 18px); }
 .wordmark { display: none; }
 .wordmark .logo { display: block; width: 104px; height: auto; color: var(--ink); }
 @media (min-width: 960px) {
-  .topper { display: none; }
-  main { padding-top: 40px; }
-  .wordmark { display: block; }
+  main { padding-top: calc(var(--topper) + 64px); }
 }
 .side-logo .logo { display: block; width: 112px; height: auto; color: var(--ink); }
 
@@ -848,6 +846,11 @@ main { padding-top: calc(var(--topper) + 18px); }
 .wlogo-type { display: flex; justify-content: flex-start; gap: calc(72 * var(--k)); height: calc(132.24 * var(--k)); }
 .wlogo-type svg { height: 100%; width: auto; display: block; }
 .wlogo-type svg:first-child { width: calc(397.26 * var(--k)); } .wlogo-type svg:last-child { width: calc(78.06 * var(--k)); }
+@media (min-width: 960px) {
+  :root { --dip-w: 220px; }
+  .tabs .side-logo, .wordmark { display: none !important; }
+  .tabs { padding-top: calc(var(--topper) + 40px) !important; }
+}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
