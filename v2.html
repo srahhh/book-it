@@ -971,12 +971,15 @@ main { padding-top: calc(var(--topper) + 18px); }
 @media (min-width:960px){
   .topper,.status-strip{display:none !important}
   .app.side{grid-template-columns:273px minmax(0,1fr);background:linear-gradient(90deg,var(--side) 272px,#E6E3DF 272px 273px,#F5F3F0 273px)}
-  .tabs{padding:61px 34px 24px 17px !important;top:44px;height:calc(100vh - 44px)}
+  .tabs{padding:61px 34px 24px 17px !important;top:var(--proto-h,0px) !important;height:calc(100vh - var(--proto-h,0px)) !important}
   .tabs .side-dip{display:block;position:absolute;top:0;left:0;width:273px;height:36px;color:var(--dusk-grey)}
-  .side-clubs{display:block;margin-top:8px}
+  .side-clubs{display:block;margin:8px -34px 0 -14px;padding-left:18px;overflow-x:auto;scrollbar-width:none}
+  .side-clubs::-webkit-scrollbar{display:none}
   .side-clubs:empty{display:none}
-  .side-clubs .clubtabs{max-width:222px;border-width:1.5px}
-  .side-clubs .clubtabs button{min-height:30px;padding:4px 10px;font-size:12px}
+  .side-clubs .clubtabs{max-width:none;width:max-content;overflow:visible;border:0;padding:3px;gap:3px;background:var(--paper)}
+  .side-clubs .clubtabs button{min-height:27px;padding:0 11px;font-size:11px;font-weight:500}
+  .side-clubs .clubtabs button[aria-selected="true"]{box-shadow:none}
+  .side-clubs .clubtabs .need{width:6px;height:6px;margin-left:6px;background:#FF6929;box-shadow:0 0 0 1.4px var(--line);vertical-align:1px}
   main .clubtabs{display:none}
   .app.side main{padding:40px 32px 64px !important;padding-right:max(32px, calc(100% - var(--w) - 32px)) !important}
   .app.side main.full{padding-right:32px !important}
@@ -999,6 +1002,7 @@ main { padding-top: calc(var(--topper) + 18px); }
   main.full .invcard{max-width:none}
   main.full .hostsec .rota{overflow-x:auto;scrollbar-width:thin}
 }
+h2{letter-spacing:-.02em}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
@@ -1310,7 +1314,7 @@ function shelf(){
   const per = fullCols ? fullCols * 2 : matchMedia('(min-width:600px)').matches ? 8 : 9, pages = Math.max(1, Math.ceil(list.length / per)); S.shelfPage = Math.min(S.shelfPage, pages - 1);
   return `
     <div class="row between shelfbar">
-      <div class="row" style="gap:10px 20px"><div class="sortsel"><span class="lbl2" id="sort-lbl">Sort</span><div class="sortwrap"><button class="sortbtn" data-act="sortopen" aria-haspopup="listbox" aria-expanded="${!!S.sortOpen}" aria-labelledby="sort-lbl sort-val"><span id="sort-val">${SORTS.find(x => x[0] === S.sort)[1]}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div class="row" style="gap:10px 20px"><div class="sortsel"><span class="sr" id="sort-lbl">Sort books</span><div class="sortwrap"><button class="sortbtn" data-act="sortopen" aria-haspopup="listbox" aria-expanded="${!!S.sortOpen}" aria-labelledby="sort-lbl sort-val"><span id="sort-val">${SORTS.find(x => x[0] === S.sort)[1]}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
         ${S.sortOpen ? `<ul class="sortmenu" role="listbox" aria-labelledby="sort-lbl">${SORTS.map(([k,l]) => `<li role="option" aria-selected="${S.sort===k}" tabindex="-1" data-act="sort" data-v="${k}">${l}<svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 5.5l4 4 8-8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></li>`).join('')}</ul>` : ''}</div></div>
       </div>
       <div class="row shelfacts" style="gap:24px;align-items:center"><button class="back" data-act="editshelf">${S.editShelf ? 'Done' : 'Edit'}</button>${S.adding ? '' : `<button class="back ic" data-act="adding">Add a book${PLUS}</button>`}</div>
@@ -1878,6 +1882,8 @@ function placePill(still){
   pill.style.setProperty('--x', a.offsetLeft + 'px'); pill.style.setProperty('--y', a.offsetTop + 'px');
   if (pill.classList.contains('still')) requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.remove('still')));
 }
+const protoH = () => { const p = document.querySelector('.proto'); document.documentElement.style.setProperty('--proto-h', (p ? p.getBoundingClientRect().height : 0) + 'px'); };
+protoH(); addEventListener('resize', protoH);
 addEventListener('resize', () => placePill(true));
 let rsz; addEventListener('resize', () => { if (route !== 'books') return; clearTimeout(rsz); rsz = setTimeout(render, 150); });
 document.fonts && document.fonts.ready.then(() => placePill(true));
