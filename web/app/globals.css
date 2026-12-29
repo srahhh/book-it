@@ -712,7 +712,7 @@ a.book.tobook { display: flex; gap: 16px; align-items: center; }
 @media (min-width: 960px) { .status-strip { display: none; } }
 
 /* the stretched logo: mark 22px tall, "book  it" under it; 1 unit = 22/149.08 px */
-.wlogo { --k: calc(22px / 149.08); display: flex; flex-direction: column; gap: calc(21 * var(--k)); width: 100%; color: var(--ink); }
+.wlogo { --k: calc(22px / 149.08); display: flex; flex-direction: column; gap: calc(36 * var(--k)); width: 100%; color: var(--ink); }
 .wlogo-mark { display: flex; height: 22px; }
 .wlogo-mark i { flex: 1; background: currentColor; }
 .wlogo-mark i:first-child { margin-right: -1px; } .wlogo-mark i:last-child { margin-left: -1px; }
