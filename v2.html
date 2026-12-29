@@ -1030,6 +1030,10 @@ h2{letter-spacing:-.02em}
 .nbook h2{font-size:var(--fs-l) !important;line-height:1.1;letter-spacing:-.02em}
 .recent .rcover{background:none;border:0;padding:0;cursor:pointer;border-radius:4px;flex:none;transition:transform .2s}
 .recent .rcover:hover{transform:translateY(-2px)} .recent .rcover:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* links on white cards stay dark, even inside the dark band (rest, hover, focus) */
+.dark .card .back,.dark .card .back .ib,.dark .card .back:focus-visible{color:var(--line)}
+@media (hover:hover){ .dark .card .back:not(:disabled):hover,.dark .card .back:not(:disabled):hover .ib{color:var(--ink)} }
+.dark .card .back:focus-visible,.dark .card .back:focus-visible .ib{color:var(--ink)}
 </style>
 <script>try{var d=document.documentElement;if(sessionStorage.getItem('bk-splash')||innerWidth>=960||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('nosplash')}else{sessionStorage.setItem('bk-splash','1')}}catch(e){document.documentElement.classList.add('nosplash')}</script>
 </head>
