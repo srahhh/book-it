@@ -989,3 +989,5 @@ h2, .h2 { letter-spacing: -.02em; }
 .ld-card .ld-art img { max-width: none; }
 @media (min-width: 1100px) { .ld-card .ld-art { aspect-ratio: 362 / 200; height: auto; } }
 @media (max-width: 1099px) { .ld-logo img { width: 66px; height: 25.21px; } }
+/* Pages without the sidebar (start a club, invites, the clubs limit, privacy, left) sit in the middle on desktop */
+@media (min-width: 960px) { .app.app--bare main { width: 100%; box-sizing: border-box; padding-left: max(48px, calc((100% - var(--w)) / 2)); padding-right: max(48px, calc((100% - var(--w)) / 2)); } }
