@@ -991,3 +991,14 @@ h2, .h2 { letter-spacing: -.02em; }
 @media (max-width: 1099px) { .ld-logo img { width: 66px; height: 25.21px; } }
 /* Pages without the sidebar (start a club, invites, the clubs limit, privacy, left) sit in the middle on desktop */
 @media (min-width: 960px) { .app.app--bare main { width: 100%; box-sizing: border-box; padding-left: max(48px, calc((100% - var(--w)) / 2)); padding-right: max(48px, calc((100% - var(--w)) / 2)); } }
+/* Landing headings on the system's type styles: Heading/XL (hero, and the call to action on desktop),
+   Heading/H1 Large (Start your club), Heading/H1 (the call to action on phones) */
+.ld-hero h1, .ld-features h2, .ld-cta h2 { font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
+.ld-hero h1 { font-size: var(--fs-xl); }
+.ld-features h2, .ld-cta h2 { font-size: 34px; }
+.ld-features .ld-head .ld-lede { font-size: 20px; }
+@media (min-width: 1100px) {
+  .ld-hero h1 { font-size: var(--fs-xl); }
+  .ld-features h2 { font-size: 34px; }
+  .ld-cta h2 { font-size: var(--fs-xl); }
+}
